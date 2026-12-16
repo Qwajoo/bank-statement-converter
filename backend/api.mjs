@@ -1,11 +1,11 @@
-import {auth,session} from './auth.mjs';
+import {authApi,currentSession} from './auth.mjs';
 import {usage} from './usage.mjs';
 const json=(value,status=200)=>Response.json(value,{status,headers:{'Cache-Control':'no-store'}});
 export async function handleApi(request,env){
  const url=new URL(request.url),path=url.pathname;
  if(!path.startsWith('/api/'))return null;
- const authResponse=await auth(request,env);if(authResponse)return authResponse;
- if(path==='/api/entitlements'||path.startsWith('/api/usage/'))return usage(request,env,await session(request,env));
+ const authResponse=await authApi(request,env,url);if(authResponse)return authResponse;
+ if(path==='/api/entitlements'||path.startsWith('/api/usage/'))return usage(request,env,await currentSession(request,env));
  if(path==='/api/pay/status')return json({keysBound:false,mode:env.SHIPSITE_ENVIRONMENT==='production'?'live':'test',project:env.SHIPSITE_PROJECT_ID,products:[]});
  if(path==='/api/pay/plan')return json({plan:'free',publicSalesAllowed:false,plans:[{id:'free',limits:{monthlyConversions:100,pagesPerFile:20,mbPerFile:10}},{id:'professional',limits:{pages:1000,batches:100,reports:100,files:10,pagesPerFile:100,mbPerFile:25,presets:10}},{id:'practice',limits:{pages:3000,batches:300,reports:300,files:30,pagesPerFile:200,mbPerFile:50,presets:50}}]});
  if(path.startsWith('/api/pay/')){
