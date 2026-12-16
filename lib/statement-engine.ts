@@ -9,9 +9,10 @@ export function parseStatement(lines: SourceLine[]): Transaction[] {
   const match = raw.trim().match(/^(\d{4}-\d{2}-\d{2}|\d{1,2}[\/-]\d{1,2}(?:[\/-]\d{2,4})?|\d{1,2}\s+[A-Za-z]{3}(?:\s+\d{4})?)\s+(.+)$/); if (!match) continue;
   const rest = match[2]; const nums = [...rest.matchAll(/(?:^|\s)([-+]?[$£€]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{2})?|\([\d,.]+\))(?=\s|$)/g)];
   if (!nums.length) continue;
-  const description = rest.slice(0,nums[0].index).trim();
+  const columns = nums.length >= 3 ? nums.slice(-3) : nums;
+  const description = rest.slice(0,columns[0].index).trim();
   if (!description || /opening|closing|brought forward|carried forward/i.test(description)) continue;
-  const values = nums.map(n=>money(n[1])); let debit = 0, credit = 0, balance: number|null = null;
+  const values = columns.map(n=>money(n[1])); let debit = 0, credit = 0, balance: number|null = null;
   if (values.length >= 3) [debit,credit,balance] = values.slice(-3);
   else { const amount = values[0]; balance = values.length > 1 ? values[1] : null; if (/salary|deposit|credit|interest|refund/i.test(description) || amount>0 && /\+/.test(nums[0][1])) credit=Math.abs(amount); else debit=Math.abs(amount); }
   let date=match[1];

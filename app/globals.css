@@ -47,3 +47,18 @@
 .contact-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;margin-top:32px}.contact-form{background:#eef3f0;padding:28px;border-radius:8px;align-self:start;display:grid;gap:20px}.contact-form label{display:grid;gap:8px;font-weight:600}.contact-form input,.contact-form textarea{width:100%;border:2px solid #687d74;border-radius:4px;padding:12px;background:#fff;color:#162b24;font:inherit}.contact-form textarea{resize:vertical}.contact-form button{min-height:48px;border:0;border-radius:4px;background:#075b43;color:#fff;font:inherit;font-weight:600;padding:12px 20px;cursor:pointer}.contact-form button:hover{background:#034431}.contact-form button:active{background:#022e21}.contact-form button:disabled{background:#526d62}.contact-form input:focus-visible,.contact-form textarea:focus-visible,.contact-form button:focus-visible{outline:3px solid #137b58;outline-offset:3px}.contact-form p{margin:0}.contact-layout section+section{margin-top:48px}@media(max-width:720px){.contact-layout{grid-template-columns:1fr;gap:32px}.contact-form{padding:20px}}
 
 .inner-heading,.policy-heading{padding-block:48px 24px}.policy-heading p{max-width:78ch;margin-top:16px}.policy-document{max-width:900px!important;margin-inline:auto}.policy-page{padding-bottom:64px}.policy-document article+article,.security-document article+article{margin-top:24px}.policy-document h3,.security-document h3{font-size:20px;margin-bottom:8px}.security-document{display:grid;grid-template-columns:1fr 1fr;gap:48px}.security-page .policy-heading{background:#e8ecef;padding-block:48px;margin-bottom:32px}.policy-document p,.security-document p{margin-bottom:16px}@media(max-width:720px){.security-document{display:block}.policy-heading{padding-block:32px 16px}.policy-document{max-width:100%}}
+/* Standalone headings share the kit's feature edge, without a second gutter. */
+.inner-heading.ss-container,.policy-heading.ss-container,.security-document.ss-container{width:100%;padding-inline:0}
+.security-page .policy-heading{background:transparent}
+
+/* Keep the transaction review and exports in the same working area. */
+.statement-tool { padding:24px; background:#fff; border-radius:12px; }
+.statement-result .ss-scroll { max-height:260px; overflow:auto; }
+.statement-result table { width:100%; border-collapse:collapse; }
+.statement-result th { position:sticky; top:0; background:#edf0f2; text-align:left; }
+.statement-result td,.statement-result th { padding:10px 12px; }
+.result-actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:16px; }
+.statement-result { animation:statement-arrive .18s ease-out; }
+@keyframes statement-arrive { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+@media(max-width:600px) { .statement-tool { padding:16px; } .statement-result .ss-scroll { max-height:230px; } }
+@media(prefers-reduced-motion:reduce) { .statement-result { animation:none; } }

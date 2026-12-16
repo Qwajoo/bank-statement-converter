@@ -19,72 +19,72 @@
     {
       "id": "tool",
       "title": "Convert your statement",
-      "body": "Start with an existing English statement. Free use includes 100 conversions per month, one file at a time, with up to 20 pages and 10 MB per file.",
+      "body": "Choose an English text-based bank statement PDF, then press Convert statement. The free converter reads one file at a time, up to 20 pages and 10 MB. Keep the original available while you review the extracted table.",
       "items": [
         {
           "title": "Before you start",
-          "body": "Choose a document you have permission to process. Keep the original available so you can resolve questions about the extracted entries."
+          "body": "Choose a document you have permission to process. Open More options only if you need to change the output date format; otherwise dates are exported in year-month-day order."
         },
         {
           "title": "Reading your statement",
-          "body": "Reading pages and preparing transactions. Keep this page open while processing finishes; progress reflects the pages actually read."
+          "body": "A page counter and progress bar show how much of your document has been read. Cancel stops the current job without creating an export; you can then convert the selected file again."
         },
         {
           "title": "Unable to read this file",
-          "body": "No usable transactions were found. Check that the document contains readable transaction text, or obtain another copy from the issuer before trying again."
+          "body": "An unreadable PDF, a scan without text or a document with no recognised transactions produces an explanation rather than an invented table. Obtain a readable statement copy before trying again."
         },
         {
           "title": "Ready for review",
-          "body": "Your transaction table is ready to inspect. Resolve the entries marked for attention before using the result in your records."
+          "body": "The result shows the transaction count and the extracted rows. Each row includes a Source action so you can inspect the page number and original text behind that entry."
         }
       ]
     },
     {
       "id": "outputs",
       "title": "Choose your output",
-      "body": "Use the file that fits the next job, rather than changing extensions after download. Both outputs come from the transaction table you have reviewed.",
+      "body": "Download CSV and Download XLSX export the same extracted transactions without requiring sign-in. Both include the source page and original text alongside the transaction fields, keeping the evidence available after you leave the converter.",
       "items": [
         {
           "title": "Excel workbook",
-          "body": "XLSX is a native workbook, with numeric amounts for calculations and dates for chronological sorting. Use it when a person will examine the entries, total columns or prepare a reconciliation."
+          "body": "XLSX is a native workbook with numeric debit, credit and balance cells for calculations. Dates are written as text in the format selected under More options, so check that format before sorting or importing them."
         },
         {
           "title": "Import file",
-          "body": "CSV is a plain-text table for a destination that accepts delimited data. Check that destination's required column names, amount convention and date format before importing; acceptance varies between applications."
+          "body": "CSV is a quoted, comma-separated text table with date, description, debit, credit, balance, source page and source text columns. Check your destination's required field names and amount convention before importing; acceptance varies between applications."
         },
         {
           "title": "Confirm the saved file",
-          "body": "Open the download from your device and inspect its contents. A download action alone cannot confirm that a file was saved, as the [workbook export documentation](https://docs.sheetjs.com/docs/solutions/output) explains."
+          "body": "Open the download from your device and inspect its contents. A download action alone cannot confirm that a file was saved, as the [workbook export documentation](https://docs.sheetjs.com/docs/solutions/output) explains. Start again clears the selected file and result when you are finished."
         }
       ]
     },
     {
       "id": "review-and-limits",
       "title": "Review before export",
-      "body": "A readable document can still contain a difficult transaction layout. Treat the extracted rows as a working table to verify, not as an audited record or a promise of complete accuracy.",
+      "body": "The converter recognises transaction lines that begin with a date and contain amounts. A readable document can still have an unsupported layout. Treat the extracted rows as a working table to verify, not as an audited record or a guarantee of complete accuracy.",
       "steps": [
         {
           "title": "Count the entries",
-          "body": "Compare the activity in the original with the extracted rows. Pay particular attention to the end of a page, where a transaction can continue onto the next page."
+          "body": "Compare the statement's activity with the displayed transaction count. Inspect page boundaries carefully: a description or amount that continues on another line may not be recognised as part of the same transaction."
         },
         {
           "title": "Follow longer descriptions",
-          "body": "Check that a wrapped reference or merchant name belongs to the preceding transaction. Repeated headings and summary lines should not become additional entries."
+          "body": "Use Source on a row to read the original extracted line and its page number. Compare wrapped references with the actual PDF; the converter does not reliably join descriptions split across multiple lines."
         },
         {
           "title": "Check money direction",
-          "body": "Debit means money leaving the account; credit means money entering it. Confirm the statement's own convention, especially for reversals and refunds, rather than assuming a minus sign tells the whole story."
+          "body": "Debit means money leaving the account; credit means money entering it. Three-amount rows are read as debit, credit and balance. Simpler rows use wording and signs to infer direction, so check refunds, reversals and unfamiliar descriptions particularly carefully."
         },
         {
           "title": "Resolve ambiguous dates",
-          "body": "A date such as 04/05 can mean different days in different regions. Use the statement period and an unambiguous neighbouring entry to determine the intended order before relying on a chronological view."
+          "body": "A date such as 04/05 can mean different days in different regions. The output date setting changes presentation, not the interpretation of an ambiguous input. Compare with the statement period and correct uncertain dates in your downloaded working copy."
         }
       ]
     },
     {
       "id": "balance-check",
       "title": "Explain a balance difference",
-      "body": "An opening balance plus money in minus money out should explain the closing balance for the same period. A mismatch is a reason to investigate, not a reason to change a transaction until the totals agree.",
+      "body": "The converter displays extracted balances but does not certify a reconciliation. Independently check that opening balance plus money in minus money out explains the closing balance for the same period. Investigate a mismatch rather than changing an entry just to make totals agree.",
       "steps": [
         {
           "title": "Work a simple example",
@@ -103,7 +103,7 @@
     {
       "id": "file-suitability",
       "title": "Check file suitability",
-      "body": "This version reads text-based PDF documents, not scanned statements or photographs. Text that looks clear on screen is not necessarily available as readable characters underneath.",
+      "body": "This version reads English text-based PDF statements, not scanned statements or photographs. Text that looks clear on screen is not necessarily stored as readable characters underneath. The parser also needs a recognisable statement heading and dated transaction lines.",
       "items": [
         {
           "title": "Check selectable text",
@@ -115,7 +115,7 @@
         },
         {
           "title": "Use an accessible copy",
-          "body": "If the document is damaged, blank or inaccessible, obtain a readable copy you are authorised to use. The converter does not bypass document access restrictions."
+          "body": "If the document is damaged, blank or inaccessible, obtain a readable copy you are authorised to use. The converter does not bypass document access restrictions; remove a password in your own authorised PDF software before selecting the file."
         },
         {
           "title": "When a layout fails",
@@ -126,26 +126,26 @@
     {
       "id": "professional-work",
       "title": "For recurring client work",
-      "body": "Paid plans add batch processing, reusable export settings and review reports for work across clients. Compare the allowances on the [pricing page](/pricing/) when those tasks become part of your routine.",
+      "body": "The current launch provides single-file conversion, not batch processing or reusable client profiles. The [pricing page](/pricing/) separates this available free workflow from paid capabilities that are not yet for sale. Do not plan a client deadline around a future feature.",
       "items": [
         {
           "title": "Keep client work distinct",
-          "body": "A larger workload still needs clear account ownership and period boundaries. Organise the source documents before starting so that one client's activity is not mistaken for another's."
+          "body": "A larger workload still needs clear account ownership and period boundaries. Organise the source documents before starting so that one client's activity is not mistaken for another's. Convert and review each account separately."
         },
         {
           "title": "Keep the right evidence",
-          "body": "Retain the original statement alongside the reviewed output according to your own recordkeeping obligations. A converted table is a working derivative, not a replacement for the issuer's document."
+          "body": "Retain the original statement alongside the reviewed output according to your own recordkeeping obligations. A converted table is a working derivative, not a replacement for the issuer's document or professional accounting advice."
         }
       ]
     },
     {
       "id": "file-handling",
       "title": "Know the file boundary",
-      "body": "Statement processing takes place on your device; file contents and transactions are not uploaded. Read [file security](/security/) for handling details and [privacy information](/privacy/) for the separate account and payment records.",
+      "body": "Statement processing takes place on your device; file contents and transactions are not uploaded. Read [file security](/security/) for handling details and [privacy information](/privacy/) for the separate support and anonymous usage records.",
       "items": [
         {
           "title": "Working on a shared device",
-          "body": "Consider who can access your downloads and browser session. Close the task when finished and store the resulting documents somewhere appropriate for the sensitivity of the account information."
+          "body": "Consider who can access your downloads and browser session. Close the task when finished and store the resulting documents somewhere appropriate for the sensitivity of the account information. Clearing the result does not delete files already saved to your device."
         },
         {
           "title": "Know the operator",
@@ -156,25 +156,25 @@
     {
       "id": "return-to-tool",
       "title": "Return to tool",
-      "body": "Bring your statement back to the tool and prepare your transaction table."
+      "body": "Choose your statement and prepare a transaction table you can check against the original."
     }
   ],
   "faq": [
     {
-      "question": "Should I use a bank's own spreadsheet export instead?",
-      "answer": "Yes, if it supplies the entries and period you need. A native transaction export avoids reconstructing a table from a document. This tool is useful when the available source is a statement rather than a usable data export."
+      "question": "Is Bank Statement Converter free?",
+      "answer": "The current single-file converter is free, including full CSV and native XLSX downloads without sign-in. A file can contain up to 20 pages and be up to 10 MB. Paid plans are not currently for sale; see [pricing](/pricing/) for their status."
     },
     {
-      "question": "How do I avoid importing the same period twice?",
-      "answer": "Check the date range already present in your destination before importing. Overlapping statements can contain transactions you have previously entered; compare references and amounts as well as dates before removing anything that appears duplicated."
+      "question": "Can it convert scanned statements?",
+      "answer": "No. This version requires readable English text in a PDF. A photograph or image-only scan needs OCR before it can be used here, and even selectable text may have a layout the parser cannot recognise."
     },
     {
-      "question": "Can I combine different currencies into one total?",
-      "answer": "Do not add amounts in different currencies as if they shared a unit. Keep separate totals, or apply a documented exchange-rate method suitable for your accounting purpose. Conversion into a table does not perform currency reconciliation."
+      "question": "Are my bank statements uploaded?",
+      "answer": "No. The PDF is read on your device. Anonymous job summaries do not contain your file or transaction rows. Support messages are separate: do not include unredacted financial information when contacting us."
     },
     {
-      "question": "Does a transaction description determine its accounting category?",
-      "answer": "No. A merchant description alone may not establish the business purpose or tax treatment of an entry. Use invoices, receipts and client information to make that decision, and seek qualified advice where necessary."
+      "question": "Can I import the result straight into accounting software?",
+      "answer": "Check it first. Compare row counts, dates, debit and credit direction and balances with the original. CSV and XLSX are general-purpose exports, not a guarantee of compatibility with a particular accounting application's import requirements."
     }
   ],
   "schema": {
