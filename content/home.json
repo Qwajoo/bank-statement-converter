@@ -1,0 +1,231 @@
+{
+  "title": "Bank Statement Converter — Free PDF to Excel & CSV",
+  "description": "Free bank statement converter for text-based PDFs. Review transactions against the original, then download Excel or CSV without an account.",
+  "h1": "Bank Statement Converter",
+  "heroText": "Turn a text-based PDF into transactions you can check, rather than copying broken columns into a spreadsheet. Bank Statement Converter gives you free conversion, review against the original and basic downloads without an account.",
+  "ctas": [
+    {
+      "label": "Convert my statement",
+      "href": "/#tool",
+      "primary": true
+    },
+    {
+      "label": "Check file suitability",
+      "href": "/#file-suitability",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "tool",
+      "title": "Convert your statement",
+      "body": "Start with an existing English statement. Free use includes 100 conversions per month, one file at a time, with up to 20 pages and 10 MB per file.",
+      "items": [
+        {
+          "title": "Before you start",
+          "body": "Choose a document you have permission to process. Keep the original available so you can resolve questions about the extracted entries."
+        },
+        {
+          "title": "Reading your statement",
+          "body": "Reading pages and preparing transactions. Keep this page open while processing finishes; progress reflects the pages actually read."
+        },
+        {
+          "title": "Unable to read this file",
+          "body": "No usable transactions were found. Check that the document contains readable transaction text, or obtain another copy from the issuer before trying again."
+        },
+        {
+          "title": "Ready for review",
+          "body": "Your transaction table is ready to inspect. Resolve the entries marked for attention before using the result in your records."
+        }
+      ]
+    },
+    {
+      "id": "outputs",
+      "title": "Choose your output",
+      "body": "Use the file that fits the next job, rather than changing extensions after download. Both outputs come from the transaction table you have reviewed.",
+      "items": [
+        {
+          "title": "Excel workbook",
+          "body": "XLSX is a native workbook, with numeric amounts for calculations and dates for chronological sorting. Use it when a person will examine the entries, total columns or prepare a reconciliation."
+        },
+        {
+          "title": "Import file",
+          "body": "CSV is a plain-text table for a destination that accepts delimited data. Check that destination's required column names, amount convention and date format before importing; acceptance varies between applications."
+        },
+        {
+          "title": "Confirm the saved file",
+          "body": "Open the download from your device and inspect its contents. A download action alone cannot confirm that a file was saved, as the [workbook export documentation](https://docs.sheetjs.com/docs/solutions/output) explains."
+        }
+      ]
+    },
+    {
+      "id": "review-and-limits",
+      "title": "Review before export",
+      "body": "A readable document can still contain a difficult transaction layout. Treat the extracted rows as a working table to verify, not as an audited record or a promise of complete accuracy.",
+      "steps": [
+        {
+          "title": "Count the entries",
+          "body": "Compare the activity in the original with the extracted rows. Pay particular attention to the end of a page, where a transaction can continue onto the next page."
+        },
+        {
+          "title": "Follow longer descriptions",
+          "body": "Check that a wrapped reference or merchant name belongs to the preceding transaction. Repeated headings and summary lines should not become additional entries."
+        },
+        {
+          "title": "Check money direction",
+          "body": "Debit means money leaving the account; credit means money entering it. Confirm the statement's own convention, especially for reversals and refunds, rather than assuming a minus sign tells the whole story."
+        },
+        {
+          "title": "Resolve ambiguous dates",
+          "body": "A date such as 04/05 can mean different days in different regions. Use the statement period and an unambiguous neighbouring entry to determine the intended order before relying on a chronological view."
+        }
+      ]
+    },
+    {
+      "id": "balance-check",
+      "title": "Explain a balance difference",
+      "body": "An opening balance plus money in minus money out should explain the closing balance for the same period. A mismatch is a reason to investigate, not a reason to change a transaction until the totals agree.",
+      "steps": [
+        {
+          "title": "Work a simple example",
+          "body": "For an illustrative opening amount of 1,000, receipts of 250 and payments of 80, the expected closing amount is 1,170. These are example figures, not a result produced from your file."
+        },
+        {
+          "title": "Compare like with like",
+          "body": "Use the same account, currency and statement period throughout the calculation. Pending activity outside that period does not explain a difference in the statement's posted entries."
+        },
+        {
+          "title": "Trace the discrepancy",
+          "body": "Look for a missing charge, a duplicated receipt or an entry counted in the wrong direction. Fees and interest can appear separately from the main activity, so check those parts of the original too."
+        }
+      ]
+    },
+    {
+      "id": "file-suitability",
+      "title": "Check file suitability",
+      "body": "This version reads text-based PDF documents, not scanned statements or photographs. Text that looks clear on screen is not necessarily available as readable characters underneath.",
+      "items": [
+        {
+          "title": "Check selectable text",
+          "body": "Try selecting a transaction description in a document viewer. Selectable words are a useful first check, although they do not guarantee that a particular layout will convert correctly."
+        },
+        {
+          "title": "Understand text order",
+          "body": "Documents can position words separately on a page instead of storing a ready-made table. [Mozilla's page-reading documentation](https://mozilla.github.io/pdf.js/api/draft/module-pdfjsLib-PDFPageProxy.html) distinguishes page content from its rendered appearance."
+        },
+        {
+          "title": "Use an accessible copy",
+          "body": "If the document is damaged, blank or inaccessible, obtain a readable copy you are authorised to use. The converter does not bypass document access restrictions."
+        },
+        {
+          "title": "When a layout fails",
+          "body": "Do not rely on a partial table when essential entries are missing. Describe the layout and the problem through [conversion support](/contact/) without sending customer transactions or an unredacted statement."
+        }
+      ]
+    },
+    {
+      "id": "professional-work",
+      "title": "For recurring client work",
+      "body": "Paid plans add batch processing, reusable export settings and review reports for work across clients. Compare the allowances on the [pricing page](/pricing/) when those tasks become part of your routine.",
+      "items": [
+        {
+          "title": "Keep client work distinct",
+          "body": "A larger workload still needs clear account ownership and period boundaries. Organise the source documents before starting so that one client's activity is not mistaken for another's."
+        },
+        {
+          "title": "Keep the right evidence",
+          "body": "Retain the original statement alongside the reviewed output according to your own recordkeeping obligations. A converted table is a working derivative, not a replacement for the issuer's document."
+        }
+      ]
+    },
+    {
+      "id": "file-handling",
+      "title": "Know the file boundary",
+      "body": "Statement processing takes place on your device; file contents and transactions are not uploaded. Read [file security](/security/) for handling details and [privacy information](/privacy/) for the separate account and payment records.",
+      "items": [
+        {
+          "title": "Working on a shared device",
+          "body": "Consider who can access your downloads and browser session. Close the task when finished and store the resulting documents somewhere appropriate for the sensitivity of the account information."
+        },
+        {
+          "title": "Know the operator",
+          "body": "The [about page](/about/) explains the site's scope and ownership. This service is independent and is not affiliated with the banks or software brands it names."
+        }
+      ]
+    },
+    {
+      "id": "return-to-tool",
+      "title": "Return to tool",
+      "body": "Bring your statement back to the tool and prepare your transaction table."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Should I use a bank's own spreadsheet export instead?",
+      "answer": "Yes, if it supplies the entries and period you need. A native transaction export avoids reconstructing a table from a document. This tool is useful when the available source is a statement rather than a usable data export."
+    },
+    {
+      "question": "How do I avoid importing the same period twice?",
+      "answer": "Check the date range already present in your destination before importing. Overlapping statements can contain transactions you have previously entered; compare references and amounts as well as dates before removing anything that appears duplicated."
+    },
+    {
+      "question": "Can I combine different currencies into one total?",
+      "answer": "Do not add amounts in different currencies as if they shared a unit. Keep separate totals, or apply a documented exchange-rate method suitable for your accounting purpose. Conversion into a table does not perform currency reconciliation."
+    },
+    {
+      "question": "Does a transaction description determine its accounting category?",
+      "answer": "No. A merchant description alone may not establish the business purpose or tax treatment of an entry. Use invoices, receipts and client information to make that decision, and seek qualified advice where necessary."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://site.example/#application",
+        "name": "Bank Statement Converter",
+        "url": "https://site.example/",
+        "applicationCategory": "FinanceApplication",
+        "operatingSystem": "Web browser",
+        "description": "Convert text-based PDF bank statements into reviewed CSV and native XLSX transaction tables on your device."
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Should I use a bank's own spreadsheet export instead?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes, if it supplies the entries and period you need. A native transaction export avoids reconstructing a table from a document."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I avoid importing the same period twice?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Check the date range already present in your destination before importing. Compare references and amounts as well as dates before removing apparent duplicates."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I combine different currencies into one total?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Do not add amounts in different currencies as if they shared a unit. Keep separate totals, or apply a documented exchange-rate method suitable for your accounting purpose."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does a transaction description determine its accounting category?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Use invoices, receipts and client information to establish the business purpose and tax treatment of an entry."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

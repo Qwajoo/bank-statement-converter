@@ -1,0 +1,75 @@
+{
+  "title": "Bank Statement Converter — Privacy Policy",
+  "description": "How Bank Statement Converter handles statement information, account and billing records, and support messages.",
+  "h1": "Privacy Policy",
+  "heroText": "This policy covers personal information handled by Bank Statement Converter when you convert statements, purchase a plan or send a message.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "information",
+      "title": "Information and its purpose",
+      "body": "Statement information is used to produce the conversion you request. Avoid providing information that the task does not require.",
+      "items": [
+        {
+          "title": "Conversion content",
+          "body": "Statements may contain names, account identifiers and transaction descriptions. See [file security](/security/) for the distinction between local processing and paid processing."
+        },
+        {
+          "title": "Accounts and purchases",
+          "body": "Account and payment references are used to administer access, subscriptions and billing enquiries. Payment information belongs in the checkout, not in a support message."
+        },
+        {
+          "title": "Messages",
+          "body": "The contact form stores your message for the owner to respond and investigate the request. Redacted examples are preferable to complete financial documents."
+        }
+      ]
+    },
+    {
+      "id": "privacy-requests",
+      "title": "Your privacy requests",
+      "body": "Use the [contact form](/contact/) to request access, correction or deletion, identifying the information concerned. Information needed to meet legal obligations or resolve a dispute may need to be retained.",
+      "items": [
+        {
+          "title": "Browser storage",
+          "body": "Read the [cookie policy](/cookies/) for storage used by the site and how browser settings affect it."
+        },
+        {
+          "title": "Sensitive information",
+          "body": "Do not include another person's financial information unless you are authorised to process it. Removing a downloaded file from this service does not remove copies on your device."
+        }
+      ]
+    },
+    {
+      "id": "your-files",
+      "title": "Your Files",
+      "body": "Processing that runs on your device uploads no file. The site records only an anonymous summary of each job (such as its length, format and whether it succeeded), never a file's content or name."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "name": "Privacy Policy",
+        "url": "https://site.example/privacy/"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bank Statement Converter",
+            "item": "https://site.example/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Privacy",
+            "item": "https://site.example/privacy/"
+          }
+        ]
+      }
+    ]
+  }
+}

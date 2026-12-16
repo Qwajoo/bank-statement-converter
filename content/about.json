@@ -1,0 +1,66 @@
+{
+  "title": "Bank Statement Converter — About",
+  "description": "About Bank Statement Converter: who runs this independent site, how statement conversion works and what the service does not do.",
+  "h1": "About Bank Statement Converter",
+  "heroText": "Bank Statement Converter is for independent bookkeepers who receive English bank statements and need a transaction table they can check before using it in their records.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "method",
+      "title": "How results are made",
+      "body": "The [converter](/) reads text and its position on a PDF page, rebuilds transaction rows and associates them with the original. Processing runs in your browser and returns CSV or a native XLSX workbook; statement files and transactions are not uploaded.",
+      "items": [
+        {
+          "title": "Method limits",
+          "body": "It needs readable text, so image-only scans are outside this version's scope. Uncertain entries need human review; extracting characters is not proof that a bank's layout has been interpreted correctly."
+        },
+        {
+          "title": "Separate account records",
+          "body": "Professional access uses account and purchase records rather than storing statement contents. The [privacy policy](/privacy/) explains how those records are handled."
+        }
+      ]
+    },
+    {
+      "id": "scope",
+      "title": "What it leaves out",
+      "body": "This is a conversion service, not a bookkeeping system. It does not connect to bank accounts, provide financial advice or decide how transactions should be categorised for tax or accounting."
+    },
+    {
+      "id": "operator",
+      "title": "Who runs the site",
+      "body": "Bank Statement Converter is an independent site run by its owner. It is not affiliated with the banks or software brands it names; write through the [contact form](/contact/) with questions about the service or an issue you encountered."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "AboutPage",
+        "@id": "https://site.example/about/#page",
+        "name": "About Bank Statement Converter",
+        "url": "https://site.example/about/",
+        "about": {
+          "@type": "Organization",
+          "name": "Bank Statement Converter"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bank Statement Converter",
+            "item": "https://site.example/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "About",
+            "item": "https://site.example/about/"
+          }
+        ]
+      }
+    ]
+  }
+}

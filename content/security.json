@@ -1,0 +1,66 @@
+{
+  "title": "Bank Statement Converter — File Security",
+  "description": "Understand processing boundaries and protect sensitive statement information when using Bank Statement Converter.",
+  "h1": "File Security",
+  "heroText": "Treat bank statements as sensitive documents. Choose a processing approach appropriate to the information you are authorised to handle.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "processing-boundaries",
+      "title": "Understand processing boundaries",
+      "body": "Local processing takes place on your device; paid processing uses a cloud service. Do not assume that every conversion path keeps documents on your device.",
+      "items": [
+        {
+          "title": "Before paid processing",
+          "body": "Check whether your organisation permits external processing of financial documents. The [privacy policy](/privacy/) describes information use."
+        },
+        {
+          "title": "Downloaded results",
+          "body": "Exported spreadsheets can contain the same sensitive details as the original statement. Save them in an appropriate location and remove copies you no longer need."
+        }
+      ]
+    },
+    {
+      "id": "reduce-exposure",
+      "title": "Reduce unnecessary exposure",
+      "body": "Use a redacted example when reporting a problem through [support](/contact/). Never include access credentials or payment card details.",
+      "items": [
+        {
+          "title": "Shared devices",
+          "body": "Close statement previews when finished and check the downloads folder before leaving a shared computer."
+        },
+        {
+          "title": "No blanket guarantee",
+          "body": "No online service can promise zero risk. Read the [service terms](/terms/) and use your organisation's data-handling requirements when deciding what to process."
+        }
+      ]
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "name": "File Security",
+        "url": "https://site.example/security/"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bank Statement Converter",
+            "item": "https://site.example/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "File Security",
+            "item": "https://site.example/security/"
+          }
+        ]
+      }
+    ]
+  }
+}

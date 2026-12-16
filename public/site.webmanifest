@@ -1,0 +1,16 @@
+{
+  "name": "Bank Statement Converter",
+  "short_name": "Bank Statement Converter",
+  "description": "Convert text-based PDF bank statements locally. Review transactions against the original and download CSV or native XLSX files.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#802546",
+  "theme_color": "#802546",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any"
+    }
+  ]
+}

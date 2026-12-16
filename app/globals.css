@@ -1,0 +1,49 @@
+@import "tailwindcss";
+@import "./frame-theme.css";
+
+/* This site's stylesheet. It is the site's own file: its engineer writes the
+   look here (the :root colour, font, radius and motion values, the base
+   styles, anything else). The geometry is the platform's: app/frame.css
+   (imported first, by app/layout.tsx and components/Layout.tsx) sets the
+   page's lines, the spacing and type scale and the control sizes, and the
+   line above adds its names beside Tailwind's own (p-group, gap-related,
+   text-2, max-w-content; app/frame-theme.css lists them). The block below names Tailwind colour and
+   radius utilities after the site's CSS variables (bg-accent → var(--accent),
+   rounded-control → var(--radius-control), …); a variable the site does not
+   define paints nothing. Rename, extend or delete it as the design needs. */
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-alt: var(--surface-alt);
+  --color-foreground: var(--text);
+  --color-muted: var(--text-muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-on-accent: var(--on-accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-line: var(--accent-line);
+  --color-secondary: var(--secondary);
+  --color-secondary-ink: var(--secondary-ink);
+  --color-secondary-soft: var(--secondary-soft);
+  --color-secondary-line: var(--secondary-line);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+  --color-ok-ink: var(--ok-ink);
+  --color-warn-ink: var(--warn-ink);
+  --color-bad-ink: var(--bad-ink);
+  --color-ok-soft: var(--ok-soft);
+  --color-warn-soft: var(--warn-soft);
+  --color-bad-soft: var(--bad-soft);
+  --color-ok-line: var(--ok-line);
+  --color-warn-line: var(--warn-line);
+  --color-bad-line: var(--bad-line);
+
+  --radius-panel: var(--radius);
+  --radius-control: var(--radius-control);
+}
+:root{--ink:#202a32;--accent:#8b2549;--paper:#f6f7f8;--muted:#56616b;--ss-accent:#8b2549}body{background:var(--paper);color:var(--ink);font-family:'Public Sans',Arial,sans-serif;font-size:16px;line-height:1.6}h1,h2,h3{text-wrap:balance}h1{font-size:clamp(28px,3vw,42px)}a{color:inherit;text-underline-offset:4px}.brand{display:flex;gap:12px;align-items:center;text-decoration:none;font-weight:700}.brand img{flex:none}header{background:#fff}header a{min-height:44px;display:inline-flex;align-items:center}button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #8b2549;outline-offset:4px}button:active{transform:translateY(2px)}.skip-link{position:absolute;top:-100px}.skip-link:focus{top:8px;z-index:99;background:white;padding:12px}.footer-groups{display:flex;flex-wrap:wrap;gap:64px}.footer-groups h2{font-size:17px}.footer-groups a{display:block;padding:6px 0}footer{background:#e8ecef;padding-block:48px}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px;border-bottom:1px solid #aab3ba}input,select{border:1px solid #65727c;padding:10px;border-radius:4px}button{background:#8b2549;color:white;border:0;border-radius:5px;padding:12px 24px;min-height:44px}button:hover{background:#651936}button[aria-disabled=true]{opacity:.6}section p{max-width:85ch}@media(max-width:600px){.brand{font-size:15px}.footer-groups{gap:24px}h1{font-size:28px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important}}
+.contact-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;margin-top:32px}.contact-form{background:#eef3f0;padding:28px;border-radius:8px;align-self:start;display:grid;gap:20px}.contact-form label{display:grid;gap:8px;font-weight:600}.contact-form input,.contact-form textarea{width:100%;border:2px solid #687d74;border-radius:4px;padding:12px;background:#fff;color:#162b24;font:inherit}.contact-form textarea{resize:vertical}.contact-form button{min-height:48px;border:0;border-radius:4px;background:#075b43;color:#fff;font:inherit;font-weight:600;padding:12px 20px;cursor:pointer}.contact-form button:hover{background:#034431}.contact-form button:active{background:#022e21}.contact-form button:disabled{background:#526d62}.contact-form input:focus-visible,.contact-form textarea:focus-visible,.contact-form button:focus-visible{outline:3px solid #137b58;outline-offset:3px}.contact-form p{margin:0}.contact-layout section+section{margin-top:48px}@media(max-width:720px){.contact-layout{grid-template-columns:1fr;gap:32px}.contact-form{padding:20px}}
+
+.inner-heading,.policy-heading{padding-block:48px 24px}.policy-heading p{max-width:78ch;margin-top:16px}.policy-document{max-width:900px!important;margin-inline:auto}.policy-page{padding-bottom:64px}.policy-document article+article,.security-document article+article{margin-top:24px}.policy-document h3,.security-document h3{font-size:20px;margin-bottom:8px}.security-document{display:grid;grid-template-columns:1fr 1fr;gap:48px}.security-page .policy-heading{background:#e8ecef;padding-block:48px;margin-bottom:32px}.policy-document p,.security-document p{margin-bottom:16px}@media(max-width:720px){.security-document{display:block}.policy-heading{padding-block:32px 16px}.policy-document{max-width:100%}}

@@ -1,0 +1,74 @@
+{
+  "title": "Bank Statement Converter — Terms of Service",
+  "description": "Terms for using Bank Statement Converter, including authorised documents, review responsibilities and paid plans.",
+  "h1": "Terms of Service",
+  "heroText": "These terms apply to your use of Bank Statement Converter. Use the service only for statements you own or are authorised to process.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "responsibilities",
+      "title": "Use and review",
+      "body": "Conversion produces working data, not a replacement for the original bank record. You remain responsible for reviewing exported information before relying on it.",
+      "items": [
+        {
+          "title": "Permitted use",
+          "body": "Do not use the service unlawfully, interfere with its operation or attempt to access another user's information."
+        },
+        {
+          "title": "Your documents",
+          "body": "You retain your rights in submitted documents. You permit the processing necessary to provide your requested conversion."
+        },
+        {
+          "title": "Professional judgement",
+          "body": "The service does not provide financial, tax or accounting advice. Retain original documents for your own records."
+        }
+      ]
+    },
+    {
+      "id": "service-relationship",
+      "title": "Plans and service relationship",
+      "body": "Paid allowances and billing periods are set out on the [pricing page](/pricing/). The [refunds and cancellation policy](/refunds/) explains how to raise a payment concern.",
+      "items": [
+        {
+          "title": "Independent service",
+          "body": "Bank Statement Converter is an independent site run by its owner. It is not affiliated with or endorsed by banks or accounting software brands mentioned on the site."
+        },
+        {
+          "title": "Information handling",
+          "body": "The [privacy policy](/privacy/) explains how information is used. Do not send credentials or unrelated sensitive information."
+        },
+        {
+          "title": "Your legal rights",
+          "body": "Nothing in these terms excludes rights or remedies that applicable law does not allow to be excluded. Use the [contact form](/contact/) to raise a service dispute."
+        }
+      ]
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "name": "Terms of Service",
+        "url": "https://site.example/terms/"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bank Statement Converter",
+            "item": "https://site.example/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Terms",
+            "item": "https://site.example/terms/"
+          }
+        ]
+      }
+    ]
+  }
+}

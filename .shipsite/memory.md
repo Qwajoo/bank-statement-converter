@@ -1,0 +1,23 @@
+# Site memory
+
+<!-- site-memory/1 -->
+
+What this site's agents (the engineer, its repairs, the designer and the maker) decided and learned, so a mistake fixed once stays fixed.
+Every build, repair and design run reads it first. It is your file: edit, add or delete any line, and add sections of your own.
+One line per entry: `- date · what — why: reason (from where)`.
+An owner decision that relays your words reads `- date · intent — owner's words: "…" — examples, not rules: … — why: …`: your words kept verbatim, the intent in one sentence, and what you named only as an example.
+
+## Owner decisions
+_(none yet)_
+
+## Never do
+_(none yet)_
+
+## Product decisions
+- 2026-12-16 · 首页转换必须以英文文本型银行账单为输入，交易逐行关联原文，免费完整 CSV 与原生 XLSX 无登录门槛；不能用平台发票样本冒充银行账单成功案例。 — why: 已批准方案强调原文追溯；平台默认 PDF 验收样本是发票，不是银行账单。 (from run_3606fddf-5dd)
+
+## Open issues
+- 2026-12-16 · 设计成功验收样本的 PDF 沿用旧流长度和交叉引用，必须程序重建并实际解析；首页草稿因浏览器额度未渲染。 — why: 结构检查虽通过，但不能证明样本可解析或手机与桌面布局正确，构建验收不得引用为已通过证据。 (from run_3606fddf-5dd)
+
+## Lessons
+_(none yet)_

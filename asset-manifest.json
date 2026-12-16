@@ -1,0 +1,9 @@
+{
+  "available": [
+    "/images/entities/uses-per-month.svg",
+    "/images/entities/pages-per-month.svg",
+    "/images/entities/files-per-batch.svg",
+    "/images/entities/maximum-pages-per-file.svg"
+  ],
+  "missing": []
+}

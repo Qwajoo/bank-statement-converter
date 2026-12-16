@@ -1,0 +1,56 @@
+{
+  "title": "Bank Statement Converter — Refunds and Cancellation",
+  "description": "How to request cancellation or raise a refund request for a Bank Statement Converter purchase.",
+  "h1": "Refunds and Cancellation",
+  "heroText": "Cancellation and a refund request are different actions. Specify which you need when contacting Bank Statement Converter.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "cancel",
+      "title": "Stop a renewal",
+      "body": "Request cancellation through the [contact form](/contact/), including the account associated with the subscription and your purchase reference. Cancellation stops future renewal and does not itself refund a previous charge."
+    },
+    {
+      "id": "refund-request",
+      "title": "Raise a payment concern",
+      "body": "For a duplicate charge, an incorrect charge or a service that was not delivered, send the purchase reference, charge date and a description of the problem. Do not include full card details.",
+      "items": [
+        {
+          "title": "Assessment",
+          "body": "Refund requests are assessed against the purchase and reported issue. This policy does not promise an automatic refund or restrict mandatory consumer rights."
+        },
+        {
+          "title": "Related purchase information",
+          "body": "Check the billing period on the [pricing page](/pricing/) and the [service terms](/terms/) when describing your concern."
+        }
+      ]
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "name": "Refunds and Cancellation",
+        "url": "https://site.example/refunds/"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bank Statement Converter",
+            "item": "https://site.example/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Refunds and Cancellation",
+            "item": "https://site.example/refunds/"
+          }
+        ]
+      }
+    ]
+  }
+}

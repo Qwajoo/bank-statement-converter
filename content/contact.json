@@ -1,0 +1,64 @@
+{
+  "title": "Bank Statement Converter — Contact Support",
+  "description": "Contact Bank Statement Converter about conversion results, billing, feature requests or privacy. Send details through the support form.",
+  "h1": "Contact Support",
+  "heroText": "Write to Bank Statement Converter through the message form on this page. Include enough detail to identify the issue without sharing a full statement.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "message-details",
+      "title": "What to include",
+      "body": "Choose the details relevant to your message.",
+      "items": [
+        {
+          "title": "Conversion problems",
+          "body": "Include the input type, the result you expected, and what happened instead. For a CSV issue, describe the date format and whether the debit amount or another field looks wrong. Redact account details."
+        },
+        {
+          "title": "Billing and plans",
+          "body": "Include your purchase reference and the charge date, not card details. For a plan question, identify the option on the [pricing page](/pricing/)."
+        },
+        {
+          "title": "Privacy and deletion",
+          "body": "Describe the information involved and your requested action. See the [privacy policy](/privacy/) for the categories handled."
+        },
+        {
+          "title": "Feature requests",
+          "body": "Explain the task you cannot complete and the output you need. Include your accounting software's import requirements where relevant."
+        }
+      ]
+    },
+    {
+      "id": "support-boundaries",
+      "title": "What support cannot do",
+      "body": "Support cannot access your bank account, change bank records or provide accounting advice. Do not send passwords, payment credentials or an unredacted statement; consult the [file security guidance](/security/) before sharing an example."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "ContactPage",
+        "name": "Contact Support",
+        "url": "https://site.example/contact/"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bank Statement Converter",
+            "item": "https://site.example/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Contact Support",
+            "item": "https://site.example/contact/"
+          }
+        ]
+      }
+    ]
+  }
+}
