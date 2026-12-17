@@ -53,6 +53,10 @@
           "body": "CSV is a quoted, comma-separated text table with date, description, debit, credit, balance, source page and source text columns. Check your destination's required field names and amount convention before importing; acceptance varies between applications."
         },
         {
+          "title": "Keep commas inside a description",
+          "body": "Use the homepage bank statement converter to CSV for English text-based statements, then download CSV with the source page and original text retained. A description such as \"COFFEE SHOP, MAIN STREET\" must stay in one field, not split into two columns. When importing, choose a comma delimiter and a double quote (\") text qualifier. The CSV quotes that description so its internal comma is not a column separator. Check the import preview against the seven actual headers: Date, Description, Debit, Credit, Balance, Source page, Original text. Confirm each row still has seven columns and that debit, credit and balance amounts align under their own headers, with the source page and original text in the final two columns. If the description or amounts have shifted, correct the delimiter and qualifier before completing the import."
+        },
+        {
           "title": "Confirm the saved file",
           "body": "Open the download from your device and inspect its contents. A download action alone cannot confirm that a file was saved, as the [workbook export documentation](https://docs.sheetjs.com/docs/solutions/output) explains. Start again clears the selected file and result when you are finished."
         }
@@ -156,7 +160,7 @@
     {
       "id": "return-to-tool",
       "title": "Return to tool",
-      "body": "Choose your statement and prepare a transaction table you can check against the original."
+      "body": "Choose your statement and prepare a transaction table you can check against the original. Last updated: December 17, 2026."
     }
   ],
   "faq": [
