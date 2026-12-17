@@ -822,6 +822,10 @@
     ]
   },
   "analyticsTags": {
-    "ga4": "G-GPSLELDDEW"
+    "ga4": "G-GPSLELDDEW",
+    "plausible": {
+      "src": "https://plausible.shipsolo.io/js/script.js",
+      "domain": "bankstatementconverteronline.com"
+    }
   }
 }
