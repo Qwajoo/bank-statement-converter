@@ -140,7 +140,15 @@ export default function FrozenInteractions() {
       if (!r.ok) throw Error();
       const body = await r.json();
       csrf = body.csrf_token || "";
-      if (currentUser?.email !== body.user?.email) { orderRead++; document.getElementById("account-orders")!.replaceChildren(); closeMenu(); }
+      if (currentUser?.email !== body.user?.email) {
+        orderRead++;
+        document.getElementById("account-orders")!.replaceChildren();
+        plan.textContent = "Loading plan…";
+        document.getElementById("account-period")!.textContent = "";
+        document.getElementById("account-badge")!.textContent = "…";
+        document.getElementById("account-billing")!.hidden = true;
+        closeMenu();
+      }
       currentUser = body.user || null;
       trigger.textContent = currentUser ? currentUser.email[0].toUpperCase() : "Sign in";
       trigger.classList.toggle("is-signed-in", !!currentUser);
