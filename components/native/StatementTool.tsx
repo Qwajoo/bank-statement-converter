@@ -1,23 +1,1145 @@
 "use client";
-import { useRef, useState } from 'react';
-import type { UiStrings } from '@/lib/ui-strings';
-import { readStatement, csvBytes, type Transaction } from '@/lib/statement-engine';
-import { xlsxBytes } from '@/lib/statement-xlsx';
+import { useEffect, useRef, useState } from "react";
+import PdfSource from "../PdfSource";
+import {
+  readStatement,
+  statementPages,
+  balanceCheck,
+  csvBytes,
+  cents,
+  type Transaction,
+  type SourceLine,
+} from "@/lib/statement-engine";
+import { xlsxBytes } from "@/lib/statement-xlsx";
+import config from "@/config/approved.json";
+import { accountingBytes } from "@/lib/statement-accounting";
+import { event } from "@/lib/aggregate";
+import type { UiStrings } from "@/lib/ui-strings";
+type Account = {
+  plan: string;
+  remaining: number | null;
+  configured: boolean;
+  period?: { end: string };
+};
+const base = { lane: "free", input_source: "own_file" };
+async function api(path: string, body?: unknown) {
+  const r = await fetch(
+    path,
+    body
+      ? {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        }
+      : undefined,
+  );
+  const j = await r.json();
+  if (!r.ok) throw Error(j.error || "service_unavailable");
+  return j.data;
+}
+async function permit(
+  action: string,
+  pages: number,
+  files: number,
+  userId: string,
+) {
+  if (!userId) throw Error("unauthorized");
+  const idempotencyKey = crypto.randomUUID();
+  const data = await api("/api/entitlements/reserve", {
+    action,
+    pages,
+    files,
+    idempotency_key: idempotencyKey,
+  });
+  const [payload, sig] = data.permit.split(".");
+  const bytes = (s: string) =>
+    Uint8Array.from(atob(s.replaceAll("-", "+").replaceAll("_", "/")), (c) =>
+      c.charCodeAt(0),
+    );
+  const key = await crypto.subtle.importKey(
+    "jwk",
+    data.publicKey,
+    { name: "ECDSA", namedCurve: "P-256" },
+    false,
+    ["verify"],
+  );
+  const valid = await crypto.subtle.verify(
+    { name: "ECDSA", hash: "SHA-256" },
+    key,
+    bytes(sig),
+    new TextEncoder().encode(payload),
+  );
+  const claims = JSON.parse(new TextDecoder().decode(bytes(payload)));
+  if (
+    !valid ||
+    claims.user_id !== userId ||
+    claims.action !== action ||
+    claims.idempotency_key !== idempotencyKey ||
+    claims.reservationId !== data.reservationId ||
+    claims.exp <= Date.now()
+  )
+    throw Error("invalid_permit");
+  return data;
+}
+export function StatementTool(_: { s?: UiStrings }) {
+  const [files, setFiles] = useState<File[]>([]),
+    [rows, setRows] = useState<Transaction[]>([]),
+    [lines, setLines] = useState<SourceLine[]>([]),
+    [state, setState] = useState("empty"),
+    [message, setMessage] = useState(""),
+    [progress, setProgress] = useState({ page: 0, total: 0 }),
+    [selected, setSelected] = useState(0),
+    [password, setPassword] = useState(""),
+    [url, setUrl] = useState(""),
+    [balance, setBalance] = useState(true),
+    [delimiter, setDelimiter] = useState(","),
+    [dateFormat, setDateFormat] = useState("iso"),
+    [confirmed, setConfirmed] = useState(false),
+    [downloaded, setDownloaded] = useState(""),
+    [account, setAccount] = useState<Account | null>(null),
+    [userId, setUserId] = useState(""),
+    [signedIn, setSignedIn] = useState(false),
+    [accountError, setAccountError] = useState(false),
+    [batch, setBatch] = useState<
+      {
+        name: string;
+        rows: Transaction[];
+        lines: SourceLine[];
+        pages?: number;
+        error?: string;
+      }[]
+    >([]),
+    [use, setUse] = useState("skipped"),
+    [settingsApplied, setSettingsApplied] = useState(false);
+  const documentPassword = useRef("");
+  const paidResult = useRef(false);
+  const freeJob = useRef(crypto.randomUUID());
+  const [accounting, setAccounting] = useState({
+    bankId: "",
+    accountId: "",
+    currency: "USD",
+    intuBid: "",
+  });
+  const [batchIndex, setBatchIndex] = useState(0);
+  const input = useRef<HTMLInputElement>(null),
+    epoch = useRef(0),
+    jobEnded = useRef(true),
+    started = useRef(0),
+    lastExport = useRef<"csv" | "xlsx">("csv"),
+    taskNumber = useRef(0);
+  const device = () => (innerWidth < 700 ? "mobile" : "desktop");
+  const track = (name: string, p: Record<string, unknown> = {}) =>
+    event(name, {
+      ...base,
+      lane: files.length > 1 ? "paid" : "free",
+      device_class: device(),
+      ...p,
+    });
+  async function verify() {
+    try {
+      const s = await fetch("/api/auth/session").then((r) => r.json());
+      setSignedIn(!!s.user);
+      setUserId(s.user?.id || "");
+      if (s.user) setAccount(await api("/api/entitlements"));
+      setAccountError(false);
+    } catch {
+      setAccountError(true);
+    }
+  }
+  useEffect(() => {
+    void verify();
+    return () => {
+      epoch.current++;
+    };
+  }, []);
+  useEffect(() => {
+    if (!files.length) {
+      setUrl("");
+      return;
+    }
+    const u = URL.createObjectURL(files[0]);
+    setUrl(u);
+    return () => URL.revokeObjectURL(u);
+  }, [files]);
+  function end(outcome: string) {
+    if (jobEnded.current) return;
+    jobEnded.current = true;
+    track("tool_job", { outcome, use });
+  }
+  function clear() {
+    epoch.current++;
+    end("cancelled");
+    setFiles([]);
+    setBatch([]);
+    setBatchIndex(0);
+    paidResult.current=false;
+    freeJob.current = crypto.randomUUID();
+    setRows([]);
+    setLines([]);
+    setPassword("");
+    documentPassword.current = "";
+    setMessage("");
+    setConfirmed(false);
+    setDownloaded("");
+    setState("empty");
+    if (input.current) input.current.value = "";
+  }
+  function choose(list: FileList | null) {
+    if (!list?.length) return;
+    const f = Array.from(list);
+    clear();
+    if (f.some((x) => !x.name.toLowerCase().endsWith(".pdf"))) {
+      setMessage("Choose a readable PDF statement.");
+      setState("error");
+      return;
+    }
+    if (f.length > 1) {
+      track("cta_click", { moment: "batch", offer_id: "pack_200_once_v2" });
+      if (!account?.configured) {
+        setMessage(
+          "Batch processing requires a verified paid plan. Continue with one file.",
+        );
+        setFiles([f[0]]);
+        setState("quota");
+        return;
+      }
+    }
+    setFiles(f);
+    setState("ready");
+  }
+  async function run() {
+    if (!files.length) {
+      input.current?.click();
+      return;
+    }
+    const id = ++epoch.current;
+    jobEnded.current = false;
+    taskNumber.current++;
+    started.current = performance.now();
+    setConfirmed(false);
+    setDownloaded("");
+    setState("processing");
+    setRows([]);
+    setMessage("");
+    setProgress({ page: 0, total: 0 });
+    track("task_start", { route: "/" });
+    let conversionGrant:{reservationId:string}|undefined;
+    try {
+      if (files.length > 1) {
+        await runBatch(id);
+        return;
+      }
+      const expectedPages=await statementPages(files[0],password||undefined);
+      const usage=JSON.parse(localStorage.getItem('bsc:free-usage')||'null');const day=new Date().toISOString().slice(0,10);
+      if((usage?.day===day?usage.pages:0)+expectedPages>config.tiers[0].entitlements.daily_page_quota!){
+        try{conversionGrant=await permit('convert',expectedPages,1,userId);}catch{setState('quota');setMessage('Free: 5 pages/day. Buy 200-page pack ($10) or view options to process more pages.');end('cancelled');return;}
+      }
+      const result = await readStatement(
+        files[0],
+        (page, total, partial) => {
+          if (epoch.current !== id) return;
+          setProgress({ page, total });
+          setRows(partial);
+        },
+        () => epoch.current !== id,
+        password || undefined,
+      );
+      if (epoch.current !== id) {if(conversionGrant)await api("/api/entitlements/release",{reservationId:conversionGrant.reservationId}).catch(()=>{});return;}
+      documentPassword.current = password;
+      setPassword("");
+      setLines(result.lines);
+      setRows(result.rows);
+      track("statement_read", {
+        page_bucket:
+          result.pages === 1
+            ? "1"
+            : result.pages <= 5
+              ? "2-5"
+              : result.pages <= 20
+                ? "6-20"
+                : "21+",
+      });
+      if (!result.rows.length) {
+        if(conversionGrant)await api("/api/entitlements/release",{reservationId:conversionGrant.reservationId}).catch(()=>{});
+        setState("error");
+        setMessage(
+          result.lines.length
+            ? "No transaction rows identified. This layout is not yet readable."
+            : "Scanned or blank PDF: no selectable text. Download the original digital PDF from your bank.",
+        );
+        track("task_failed", {
+          stage: "rebuild",
+          reason_code: result.lines.length ? "no_rows" : "no_text",
+        });
+        end("failed");
+        return;
+      }
+      if(conversionGrant){await api("/api/entitlements/commit",{reservationId:conversionGrant.reservationId});paidResult.current=true;}
+      setState("review");
+    } catch (e) {
+      if(conversionGrant)await api("/api/entitlements/release",{reservationId:conversionGrant.reservationId}).catch(()=>{});
+      if (epoch.current !== id) {if(conversionGrant)await api("/api/entitlements/release",{reservationId:conversionGrant.reservationId}).catch(()=>{});return;}
+      const err = e as Error;
+      if (err.name === "PasswordException") {
+        setState("password");
+        setMessage("Enter the document password to open it locally.");
+        return;
+      }
+      setState("error");
+      setMessage("This PDF could not be read. Choose another PDF.");
+      track("task_failed", { stage: "read", reason_code: "unreadable" });
+      end("failed");
+    }
+  }
+  async function runBatch(id: number) {
+    let reservation: { reservationId: string } | undefined;
+    const results: {
+      name: string;
+      rows: Transaction[];
+      lines: SourceLine[];
+      pages?: number;
+      error?: string;
+    }[] = [];
+    let successfulPages = 0;
+    try {
+      const counts = await Promise.all(files.map((f) => statementPages(f)));
+      reservation = await permit(
+        "batch",
+        counts.reduce((a, b) => a + b, 0),
+        files.length,
+        userId,
+      );
+      for (let i = 0; i < files.length; i++) {
+        if (epoch.current !== id) throw Error("cancelled");
+        try {
+          const r = await readStatement(
+            files[i],
+            (page, total) => setProgress({ page, total }),
+            () => epoch.current !== id,
+          );
+          if (!r.rows.length) throw Error("No readable transactions");
+          track("statement_read", {
+            page_bucket:
+              r.pages === 1
+                ? "1"
+                : r.pages <= 5
+                  ? "2-5"
+                  : r.pages <= 20
+                    ? "6-20"
+                    : "21+",
+          });
+          results.push({
+            name: files[i].name,
+            rows: r.rows,
+            lines: r.lines,
+            pages: r.pages,
+          });
+          successfulPages += r.pages;
+          setBatch([...results]);
+          setRows(r.rows);
+          setBatchIndex(i);
+          setLines(r.lines);
+        } catch (e) {
+          if (epoch.current === id)
+            track("task_failed", { stage: "read", reason_code: "unreadable" });
+          results.push({
+            name: files[i].name,
+            rows: [],
+            lines: [],
+            error: (e as Error).message,
+          });
+          setBatch([...results]);
+        }
+      }
+      if (successfulPages) {
+        await api("/api/entitlements/commit", {
+          reservationId: reservation!.reservationId,
+          processedPages: successfulPages,
+        });
+        setState("review");
+      } else {
+        throw Error("No readable files");
+      }
+    } catch {
+      if (reservation)
+        await api("/api/entitlements/release", {
+          reservationId: reservation.reservationId,
+        }).catch(() => {});
+      setState(results.some((r) => r.rows.length) ? "warning" : "quota");
+      setMessage(
+        "Batch verification or processing interrupted. Successful local files remain available; continue with one file.",
+      );
+    } finally {
+      if (!successfulPages) end("failed");
+    }
+  }
+  function normalized() {
+    return rows.map((r) => {
+      let date = r.date;
+      if (dateFormat !== "iso") {
+        const original =
+          r.snippet.match(/^(\d{1,2}[/-]\d{1,2}(?:[/-]\d{4})?)/)?.[0] || date;
+        const sourceDate = /^\d{1,2}[/-]\d{1,2}$/.test(original)
+          ? original + "/" + r.date.slice(0, 4)
+          : original;
+        const m = sourceDate.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);
+        if (m) {
+          const a = dateFormat === "uk" ? m[2] : m[1],
+            b = dateFormat === "uk" ? m[1] : m[2];
+          date = m[3] + "-" + a.padStart(2, "0") + "-" + b.padStart(2, "0");
+        }
+      }
+      cents(r.debit);
+      cents(r.credit);
+      if (r.balance !== null) cents(r.balance);
+      return { ...r, date };
+    });
+  }
+  async function confirm() {
+    try {
+      const data = normalized();
+      if (!data.length) return;
+      setSelected(0);
+      await xlsxBytes(data, balance);
+      if (!csvBytes(data, balance, delimiter).length) throw Error();
+      setRows(data);
+      setConfirmed(true);
+      setState("complete");
+      track("review_complete", {
+        has_unresolved_flags: rows.some((r) => r.flags.length > 0),
+        settings_applied: settingsApplied,
+      });
+      track("task_complete", {
+        has_unresolved_flags: rows.some((r) => r.flags.length > 0),
+        output_available: true,
+      });
+      end("completed");
+    } catch {
+      setMessage("Check amount fields, or retry export with CSV.");
+      setState("export-oom");
+      track("task_failed", { stage: "export", reason_code: "export_failed" });
+      end("failed");
+    }
+  }
+  function save(bytes: BlobPart, name: string, type: string) {
+    const u = URL.createObjectURL(new Blob([bytes], { type }));
+    const a = document.createElement("a");
+    a.href = u;
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(u), 2000);
+  }
+  async function download(kind: "csv" | "xlsx" | "qbo" | "ofx") {
+    if (kind === "csv" || kind === "xlsx") lastExport.current = kind;
+    let license: { reservationId: string } | undefined;
+    try {
+      const data = normalized();
 
-export function StatementTool({s}:{s:UiStrings}) {
- const [file,setFile]=useState<File|null>(null),[rows,setRows]=useState<Transaction[]>([]),[state,setState]=useState('empty'),[error,setError]=useState(''),[progress,setProgress]=useState(0),[source,setSource]=useState<number|null>(null),[drag,setDrag]=useState(false);
- const input=useRef<HTMLInputElement>(null),cancel=useRef(false);
- function choose(f?:File){if(!f)return; cancel.current=true;setRows([]);setSource(null);setError(''); if(!f.name.toLowerCase().endsWith('.pdf')){setError(s.wrongType);setFile(null);setState('error');return;}setFile(f);setState('ready');}
- async function run(){if(!file){input.current?.focus();setState('error');setError(s.missing);return;}cancel.current=false;setState('working');setError('');setProgress(0);try{const result=await readStatement(file,(p,t)=>setProgress(Math.round(p/t*100)),()=>cancel.current);if(cancel.current)return;if(!result.rows.length){setState('error');setError(s.noRows);return;}setRows(result.rows);setState('success');}catch{if(!cancel.current){setState('error');setError(s.failed);}}}
- async function download(kind:'csv'|'xlsx'){const bytes=kind==='csv'?csvBytes(rows):await xlsxBytes(rows);const blob=new Blob([bytes as BlobPart],{type:kind==='csv'?'text/csv;charset=utf-8':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`statement.${kind}`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
- return <div id="statement-convert" className="statement-tool" data-capability="statement-convert" data-operation="convert" data-state={state} data-error={error?'invalid_pdf':undefined}>
- <div className={`ss-drop statement-upload ${drag?'is-dragging':''}`} data-over={drag?'':undefined} onDragOver={e=>{e.preventDefault();setDrag(true);}} onDragLeave={()=>setDrag(false)} onDrop={e=>{e.preventDefault();setDrag(false);choose(e.dataTransfer.files[0]);}}>
- <svg width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M11 5h13l6 6v24H11zM23 5v8h7M16 21h9M16 26h9" stroke="currentColor" strokeWidth="2"/></svg>
- <label className="file-button ss-file ss-secondary">{s.choose}<input ref={input} data-primary-upload data-tool-input="source" data-input="source" type="file" accept="application/pdf,.pdf" onChange={e=>choose(e.target.files?.[0])}/></label>
- {file&&<p className="file-name">{file.name}</p>}<p>{s.hint}</p></div>
- {error&&<p role="alert" className="tool-error">{error}</p>}
- <button className="primary" data-tool-primary data-jtbd-action="convert" data-action="convert" disabled={state==='working'} aria-disabled={state==='working'} aria-busy={state==='working'} onClick={()=>{if(state!=='working')void run();}}>{state==='working'?`${s.reading} ${progress}%`:file?s.convert:s.missing}</button>
- {state==='working'&&<div className="working"><progress max="100" value={progress}/><button onClick={()=>{cancel.current=true;setState('ready');}}>{s.cancel}</button></div>}
- {rows.length>0&&<div className="statement-result" data-tool-output="statement-convert"><div className="result-head"><h2>{s.review}</h2><span>{rows.length} {s.rows}</span></div><div className="ss-scroll"><table><thead><tr>{[s.date,s.description,s.debit,s.credit,s.balance,s.source].map(h=><th key={h}>{h}</th>)}</tr></thead><tbody>{rows.map((r,i)=><tr key={i}><td>{r.date}</td><td>{r.description}</td><td>{r.debit.toFixed(2)}</td><td>{r.credit.toFixed(2)}</td><td>{r.balance?.toFixed(2)??'—'}</td><td><button onClick={()=>setSource(source===i?null:i)}>{s.page} {r.page}</button></td></tr>)}</tbody></table></div>{source!==null&&<blockquote><strong>{s.source} — {s.page} {rows[source].page}</strong><p>{rows[source].snippet}</p></blockquote>}<div className="result-actions"><button onClick={()=>void download('csv')}>{s.csv}</button><button onClick={()=>void download('xlsx')}>{s.xlsx}</button><button onClick={()=>{cancel.current=true;setFile(null);setRows([]);setState('empty');setSource(null);if(input.current)input.current.value='';}}>{s.reset}</button></div></div>}
- </div>;
+      const day = new Date().toISOString().slice(0, 10),
+        stored = JSON.parse(localStorage.getItem("bsc:free-usage") || "null"),
+        used = stored?.day === day ? stored.pages : 0;
+      const stamp = freeJob.current;
+      const already = stored?.day === day && stored.jobs?.includes(stamp);
+      if (
+        kind === "qbo" ||
+        kind === "ofx" ||
+        (!already && !paidResult.current &&
+          used + progress.total >
+            config.tiers[0].entitlements.daily_page_quota!)
+      ) {
+        try {
+          license = await permit(
+            kind === "qbo" || kind === "ofx" ? kind : "convert",
+            Math.max(1, progress.total),
+            1,
+            userId,
+          );
+        } catch {
+          setMessage(
+            "Free daily allowance reached or paid format requires verification. Buy 200-page pack ($10) or view options.",
+          );
+          setState("quota");
+          return;
+        }
+      }
+      const bytes =
+        kind === "csv"
+          ? csvBytes(data, balance, delimiter)
+          : kind === "xlsx"
+            ? await xlsxBytes(data, balance)
+            : accountingBytes(data, kind, accounting);
+      save(
+        bytes as BlobPart,
+        "statement." + kind,
+        kind === "csv"
+          ? "text/csv;charset=utf-8"
+          : kind === "xlsx"
+            ? "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            : "application/x-ofx;charset=utf-8",
+      );
+      if (license)
+        await api("/api/entitlements/commit", {
+          reservationId: license.reservationId,
+        });
+      else if (!already && !paidResult.current)
+        localStorage.setItem(
+          "bsc:free-usage",
+          JSON.stringify({
+            day,
+            pages: used + progress.total,
+            jobs: [...(stored?.day === day ? stored.jobs || [] : []), stamp],
+          }),
+        );
+      setDownloaded(kind);
+      if (state === "export-oom") {
+        setState(confirmed ? "complete" : "warning");
+        setMessage("");
+      }
+      track("export", { format: kind, artifact_type: "transactions" });
+    } catch {
+      if (license)
+        await api("/api/entitlements/release", {
+          reservationId: license.reservationId,
+        }).catch(() => {});
+      setState("export-oom");
+      setMessage(
+        "Export interrupted. Your transactions are still intact. Retry export, or download CSV.",
+      );
+      track("task_failed", { stage: "export", reason_code: "export_failed" });
+    }
+  }
+  async function paid(action: "settings" | "report" | "batch") {
+    track("cta_click", {
+      moment: action === "settings" ? "reuse" : action,
+      offer_id: "pack_200_once_v2",
+    });
+    let p: { reservationId: string } | undefined;
+    try {
+      const pages = Math.max(1, progress.total);
+      p = await permit(action, pages, files.length, userId);
+      if (action === "settings") {
+        localStorage.setItem(
+          "bsc:preset",
+          JSON.stringify({ balance, delimiter, dateFormat }),
+        );
+        setMessage("Export settings saved on this device.");
+      }
+      if (action === "report") {
+        save(
+          JSON.stringify(
+            {
+              pages: progress.total,
+              transactions: rows.length,
+              balanceCheck: balanceCheck(lines, rows),
+              confirmed,
+              unresolvedWarnings: rows.filter((r) => r.flags.length).length,
+            },
+            null,
+            2,
+          ),
+          "review-report.json",
+          "application/json",
+        );
+        track("export", {
+          lane: "paid",
+          format: "report",
+          artifact_type: "review_report",
+        });
+      }
+      await api("/api/entitlements/commit", {
+        reservationId: p!.reservationId,
+      });
+    } catch (e) {
+      if (p)
+        await api("/api/entitlements/release", {
+          reservationId: p.reservationId,
+        }).catch(() => {});
+      setAccountError(true);
+      setMessage(
+        (e as Error).message === "quota_exceeded"
+          ? "Paid quota reached. Continue with one file."
+          : "Could not verify paid plan right now. Your free single-file results remain available.",
+      );
+    }
+  }
+  function edit(i: number, k: keyof Transaction, v: string) {
+    setRows((rs) => rs.map((r, j) => (j === i ? { ...r, [k]: v } : r)));
+    setConfirmed(false);
+    setState("warning");
+  }
+  const active = rows[selected] ?? rows[0];
+  const warning = rows.some((r) => r.flags.length > 0);
+  const accountState = accountError
+    ? "auth-error"
+    : account?.remaining === 0
+      ? "quota-exceeded"
+      : account?.plan && account.plan !== "free"
+        ? "paid"
+        : signedIn
+          ? "logged-in-free"
+          : "anonymous";
+  return (
+    <section
+      id="tool"
+      className="tool-stage"
+      data-state={state}
+      data-account-state={accountState}
+    >
+      <div className="container">
+        <div className="tool-heading-row">
+          <h1 className="tool-h1">Bank Statement Converter</h1>
+          {!signedIn && <span className="plan-status-pill">Free: 5 pages/day · Browser-local</span>}
+          {signedIn && (
+            <span className="plan-status-pill">
+              {config.tiers.find(t=>t.id===account?.plan)?.public_name || "Free"}
+              {account?.remaining !== null && account?.remaining !== undefined
+                ? " · " + account.remaining + " pages left"
+                : ""}
+            </span>
+          )}
+        </div>
+        <div className="tool-shell">
+          <input
+            ref={input}
+            type="file"
+            accept="application/pdf,.pdf"
+            multiple
+            hidden
+            onChange={(e) => choose(e.target.files)}
+          />
+          <div
+            className="upload-area"
+            role="button"
+            tabIndex={0}
+            aria-label="Choose PDF"
+            onClick={() => input.current?.click()}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                input.current?.click();
+              }
+            }}
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={(e) => {
+              e.preventDefault();
+              choose(e.dataTransfer.files);
+            }}
+          >
+            <div className="upload-copy">
+              <span className="upload-label">
+                {files.length
+                  ? files.map((f) => f.name).join(", ")
+                  : "Choose PDF"}
+              </span>
+              <span className="upload-sub">
+                Drop a text-based PDF bank statement here, or click to select
+                from your device.
+              </span>
+            </div>
+            <span className="upload-trigger-chip">Choose PDF</span>
+          </div>
+          <div className="tool-action-row">
+            <button
+              className="btn btn-primary"
+              aria-disabled={!files.length || state === "processing"}
+              onClick={() => {
+                if (state !== "processing") void run();
+              }}
+            >
+              Convert statement
+            </button>
+            {files.length > 0 && (
+              <button className="link-quiet" onClick={clear}>
+                Clear file
+              </button>
+            )}
+            <details style={{ marginLeft: "auto" }}>
+              <summary className="link-quiet">Export options</summary>
+              <div className="options">
+                {(["bankId", "accountId", "currency", "intuBid"] as const).map(
+                  (k) => (
+                    <label key={k}>
+                      {k}
+                      <input
+                        aria-label={k}
+                        value={accounting[k]}
+                        onChange={(e) =>
+                          setAccounting((a) => ({ ...a, [k]: e.target.value }))
+                        }
+                      />
+                    </label>
+                  ),
+                )}
+                <label>
+                  Date format{" "}
+                  <select
+                    value={dateFormat}
+                    onChange={(e) => setDateFormat(e.target.value)}
+                  >
+                    <option value="iso">YYYY-MM-DD</option>
+                    <option value="us">MM/DD/YYYY</option>
+                    <option value="uk">DD/MM/YYYY</option>
+                  </select>
+                </label>
+                <label>
+                  Delimiter{" "}
+                  <select
+                    value={delimiter}
+                    onChange={(e) => setDelimiter(e.target.value)}
+                  >
+                    <option value=",">Comma</option>
+                    <option value=";">Semicolon</option>
+                  </select>
+                </label>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={balance}
+                    onChange={(e) => setBalance(e.target.checked)}
+                  />{" "}
+                  Include running balance column
+                </label>
+                <button onClick={() => void paid("settings")}>
+                  Save settings
+                </button>
+                <button
+                  onClick={async () => {
+                    try {
+                      const s = JSON.parse(
+                        localStorage.getItem("bsc:preset") || "null",
+                      );
+                      if (s) {
+                        const permission = await permit(
+                          "settings",
+                          1,
+                          1,
+                          userId,
+                        );
+                        await api("/api/entitlements/commit", {
+                          reservationId: permission.reservationId,
+                        });
+                        setBalance(s.balance);
+                        setDelimiter(s.delimiter);
+                        setDateFormat(s.dateFormat);
+                        setSettingsApplied(true);
+                        track("settings_applied", {
+                          is_second_task: taskNumber.current > 1,
+                        });
+                      }
+                    } catch {
+                      setMessage("No saved settings available.");
+                    }
+                  }}
+                >
+                  Apply saved settings
+                </button>
+                <button
+                  onClick={() => {
+                    localStorage.removeItem("bsc:preset");
+                    setMessage("Saved settings cleared.");
+                  }}
+                >
+                  Delete saved settings
+                </button>
+              </div>
+            </details>
+          </div>
+          <p className="tool-helper-line">
+            {rows.length
+              ? "Review the extracted rows against the original PDF before exporting."
+              : files.length
+                ? "Ready to convert. Runs locally in your browser (5 free pages/day)."
+                : "Runs locally in your browser (5 free pages/day); closing this tab clears unsaved data."}
+          </p>
+          <div aria-live="polite">
+            {accountState === "quota-exceeded" && (
+              <div className="status-panel status-panel--warn">
+                <strong>Paid page quota reached</strong>
+                <p>
+                  Remaining: {account?.remaining}.{" "}
+                  {account?.period?.end
+                    ? "Restores on " +
+                      new Date(account.period.end).toLocaleDateString() +
+                      "."
+                    : ""}{" "}
+                  Free exports follow the 5 pages/day allowance.
+                </p>
+                <button
+                  className="link-quiet"
+                  onClick={() => {
+                    setFiles((f) => f.slice(0, 1));
+                    setState(files.length ? "ready" : "empty");
+                  }}
+                >
+                  Continue with one file
+                </button>
+                <a href="/pricing/">View options</a>
+              </div>
+            )}
+            {(message || accountError) && (
+              <div className="status-panel status-panel--warn">
+                <p>
+                  {message ||
+                    "Could not verify paid plan right now. Your local single-file results are still available to export."}
+                </p>
+                {accountError && (
+                  <button onClick={() => void verify()}>
+                    Retry verification
+                  </button>
+                )}
+                {state === "quota" && <a href="/pricing/" className="link-quiet" onClick={()=>track("cta_click",{moment:"quota",offer_id:"pack_200_once_v2"})}>Buy 200-page pack ($10) / View options</a>}
+                {state === "quota" && (
+                  <button
+                    onClick={() => {
+                      setState("ready");
+                      setMessage("");
+                    }}
+                  >
+                    Continue with one file
+                  </button>
+                )}
+              </div>
+            )}
+            {state === "processing" && (
+              <div className="status-panel">
+                <strong>
+                  Reading page {progress.page} of {progress.total || "..."}
+                </strong>
+                <div className="stage-chips">
+                  <span
+                    className={
+                      "stage-chip " + (progress.page ? "is-done" : "is-active")
+                    }
+                  >
+                    {progress.page ? "Done " : ""}Read PDF
+                  </span>
+                  <span className="stage-chip is-active">Rebuild rows</span>
+                  <span className="stage-chip">Check balances</span>
+                </div>
+                <progress max={progress.total || 1} value={progress.page} />
+                <p>
+                  {progress.page && performance.now() - started.current > 1000
+                    ? "About " +
+                      Math.ceil(
+                        (((performance.now() - started.current) /
+                          progress.page) *
+                          (progress.total - progress.page)) /
+                          1000,
+                      ) +
+                      " seconds remaining"
+                    : "Estimating remaining time..."}
+                </p>
+                <button
+                  className="btn btn-secondary"
+                  onClick={() => {
+                    epoch.current++;
+                    setState(rows.length ? "warning" : "ready");
+                    setPassword("");
+                    end("cancelled");
+                  }}
+                >
+                  Cancel
+                </button>
+                <label>
+                  What&apos;s this statement for?{" "}
+                  <select value={use} onChange={(e) => setUse(e.target.value)}>
+                    <option value="skipped">Skip</option>
+                    <option value="monthly_bookkeeping">
+                      Monthly bookkeeping
+                    </option>
+                    <option value="catch_up_bookkeeping">
+                      Catch-up bookkeeping
+                    </option>
+                    <option value="reconciliation">Reconciliation</option>
+                    <option value="other">Other</option>
+                  </select>
+                </label>
+              </div>
+            )}
+            {state === "password" && (
+              <div className="status-panel">
+                <strong>This PDF is password-protected</strong>
+                <p>Your password is never sent to any server.</p>
+                <input
+                  data-clarity-mask="true"
+                  type="password"
+                  aria-label="Document password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+                <button className="btn btn-primary" onClick={() => void run()}>
+                  Open PDF
+                </button>
+                <button onClick={clear}>Cancel</button>
+              </div>
+            )}
+            {state === "error" && (
+              <button
+                className="btn btn-secondary"
+                onClick={() => input.current?.click()}
+              >
+                Choose another PDF
+              </button>
+            )}
+            {state === "export-oom" && (
+              <button
+                className="btn btn-secondary"
+                onClick={() => void download(lastExport.current)}
+              >
+                Retry export
+              </button>
+            )}
+            {!rows.length &&
+              !["processing", "password", "error"].includes(state) && (
+                <div className="workbench-empty">
+                  <strong>Your transaction table will appear here</strong>
+                  <p>
+                    Select a text-based PDF statement to extract rows, inspect
+                    source coordinates, and export CSV or native XLSX.
+                  </p>
+                </div>
+              )}
+          </div>
+          {batch.length > 0 && (
+            <label>
+              Review file{" "}
+              <select
+                value={batchIndex}
+                onChange={(e) => {
+                  const r = batch[Number(e.target.value)];
+                  setBatchIndex(Number(e.target.value));
+                  setProgress({ page: r.pages || 0, total: r.pages || 0 });
+                  setRows(r.rows);
+                  setLines(r.lines);
+                  setSelected(0);
+                  setConfirmed(false);
+                  setMessage(r.error || "");
+                }}
+              >
+                {batch.map((r, i) => (
+                  <option key={i} value={i}>
+                    {r.name}
+                    {r.error ? " · failed" : ""}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {rows.length > 0 && (
+            <div data-clarity-mask="true">
+              <div
+                className={
+                  "status-panel " +
+                  (confirmed ? "status-panel--ok" : "status-panel--warn")
+                }
+              >
+                <strong>
+                  {rows.length} transactions found ·{" "}
+                  {confirmed ? "Ready to export" : "Review flagged rows"}
+                </strong>
+                <p>
+                  {balanceCheck(lines, rows)}
+                  {!confirmed
+                    ? " · Check dates, direction and candidate rows before downloading."
+                    : ""}
+                </p>
+              </div>
+              <div className="workbench-grid">
+                <div className="pane-card pane-card--source-desktop">
+                  <div className="pane-header">
+                    Original PDF · Page {active?.page}
+                  </div>
+                  {state !== "export-oom" && (
+                    <PdfSource
+                      file={files[batch.length ? batchIndex : 0]}
+                      page={active?.page || 1}
+                      password={documentPassword.current}
+                      y={
+                        lines.find(
+                          (l) =>
+                            l.page === active?.page &&
+                            l.text === active?.snippet,
+                        )?.y
+                      }
+                    />
+                  )}
+                  <p className="source-snippet">{active?.snippet}</p>
+                </div>
+                <div className="pane-card">
+                  <div className="pane-header">
+                    Extracted Transaction Table · Editable
+                  </div>
+                  <div className="tx-table-wrap">
+                    <table className="tx-table">
+                      <thead>
+                        <tr>
+                          {[
+                            "Date",
+                            "Description",
+                            "Debit",
+                            "Credit",
+                            ...(balance ? ["Balance"] : []),
+                          ].map((k) => (
+                            <th key={k}>{k}</th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {rows.map((r, i) => (
+                          <tr
+                            key={i}
+                            className={r.flags.length ? "is-flagged" : ""}
+                            onClick={() => setSelected(i)}
+                          >
+                            {(
+                              [
+                                "date",
+                                "description",
+                                "debit",
+                                "credit",
+                                ...(balance ? ["balance"] : []),
+                              ] as const
+                            ).map((k) => (
+                              <td key={k}>
+                                <input
+                                  aria-label={k + " row " + (i + 1)}
+                                  value={r[k] ?? ""}
+                                  onChange={(e) =>
+                                    edit(
+                                      i,
+                                      k as keyof Transaction,
+                                      e.target.value,
+                                    )
+                                  }
+                                />
+                              </td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <div className="tx-mobile-cards">
+                    {rows.map((r, i) => (
+                      <div className="tx-mobile-card" key={i}>
+                        {(
+                          [
+                            "date",
+                            "description",
+                            "debit",
+                            "credit",
+                            ...(balance ? ["balance"] : []),
+                          ] as const
+                        ).map((k) => (
+                          <label className="tx-mobile-row" key={k}>
+                            {k}
+                            <input
+                              aria-label={k + " mobile row " + (i + 1)}
+                              value={r[k] ?? ""}
+                              onChange={(e) =>
+                                edit(i, k as keyof Transaction, e.target.value)
+                              }
+                            />
+                          </label>
+                        ))}
+                        <details>
+                          <summary>Original PDF · Page {r.page}</summary>
+                          <p className="tx-mobile-snippet">{r.snippet}</p>
+                        </details>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="export-bar">
+                    <button
+                      className="link-quiet"
+                      onClick={() => void confirm()}
+                    >
+                      {confirmed
+                        ? "Rows and direction confirmed"
+                        : warning
+                          ? "Continue with warnings"
+                          : "Confirm rows and direction"}
+                    </button>
+                    <div className="download-actions">
+                      <button
+                        className="btn btn-secondary"
+                        onClick={() => void download("csv")}
+                      >
+                        Download CSV
+                      </button>
+                      <button
+                        className="btn btn-primary"
+                        onClick={() => void download("xlsx")}
+                      >
+                        Download XLSX
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              {rows.length > 0 && (
+                <div className="accounting-actions">
+                  <button
+                    className="link-quiet"
+                    onClick={() => void download("qbo")}
+                  >
+                    Download QBO
+                  </button>
+                  <button
+                    className="link-quiet"
+                    onClick={() => void download("ofx")}
+                  >
+                    Download OFX
+                  </button>
+                  <span>
+                    Accounting exports use the account details in Export
+                    options; verify them before import.
+                  </span>
+                </div>
+              )}
+              {downloaded && (
+                <div className="tool-action-row">
+                  <span>Did your file open and calculate properly?</span>
+                  {["Yes", "No"].map((a) => (
+                    <button
+                      key={a}
+                      className="link-quiet"
+                      onClick={() => {
+                        track("usability_confirmed", {
+                          usable: a === "Yes",
+                          format: downloaded,
+                        });
+                        setDownloaded("");
+                      }}
+                    >
+                      {a}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {confirmed && (
+                <button
+                  className="link-quiet"
+                  onClick={() => void paid("report")}
+                >
+                  Download review report
+                </button>
+              )}
+            </div>
+          )}
+          <button
+            className="link-quiet share-tool"
+            onClick={async () => {
+              await navigator.clipboard.writeText(
+                "https://bankstatementconverteronline.com/",
+              );
+              track("share_click", { destination_type: "tool" });
+            }}
+          >
+            Share this tool
+          </button>
+        </div>
+      </div>
+    </section>
+  );
 }

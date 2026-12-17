@@ -1,0 +1,199 @@
+{
+  "schema_version": "2.0.0",
+  "payment_provider": "pancake.waffo.ai",
+  "checkout_base_url": "https://pancake.waffo.ai",
+  "currency": "USD",
+  "tax_mode": "{{CONFIG:TAX_MODE}}",
+  "refund_policy": {
+    "window_days": "{{CONFIG:REFUND_WINDOW_DAYS}}",
+    "cancellation_effective": "{{CONFIG:CANCEL_EFFECTIVE_END_OF_BILLING_PERIOD}}",
+    "fulfillment_failure_refund": true
+  },
+  "capacity_scale_bar": [
+    {
+      "tier_id": "free",
+      "label": "Free",
+      "display_pages": 150,
+      "caption": "150 pages / mo (5/day)"
+    },
+    {
+      "tier_id": "pack_200",
+      "label": "200-page pack",
+      "display_pages": 200,
+      "caption": "200 pages (valid 12 mo)"
+    },
+    {
+      "tier_id": "plus",
+      "label": "Plus",
+      "display_pages": 500,
+      "caption": "500 pages / mo"
+    },
+    {
+      "tier_id": "studio",
+      "label": "Studio",
+      "display_pages": 1500,
+      "caption": "1,500 pages / mo"
+    }
+  ],
+  "tiers": [
+    {
+      "id": "free",
+      "public_name": "Free",
+      "billing_options": [
+        {
+          "offer_id": "free_v2",
+          "period": "free",
+          "first_charge_amount": 0,
+          "display_primary": "$0",
+          "pancake_offer_id": null
+        }
+      ],
+      "entitlements": {
+        "daily_page_quota": 5,
+        "monthly_visual_pages": 150,
+        "max_files_per_run": 1,
+        "batch_enabled": false,
+        "csv_export": true,
+        "native_xlsx_export": true,
+        "qbo_ofx_export": false,
+        "settings_reuse_enabled": false,
+        "review_report_enabled": false,
+        "ocr_enabled": false
+      },
+      "runtime": {
+        "kind": "on_device",
+        "provider": null,
+        "unit_cost_usd": 0
+      }
+    },
+    {
+      "id": "pack_200",
+      "public_name": "200-page pack",
+      "highlighted": true,
+      "badge": "Best for catch-up · No renewal",
+      "billing_options": [
+        {
+          "offer_id": "pack_200_once_v2",
+          "period": "one_time",
+          "validity_months": 12,
+          "first_charge_amount": 10,
+          "display_primary": "$10",
+          "display_note": "once · 200 pages, valid 12 months",
+          "pancake_offer_id": "PROD_6fQokqtjB7aBazLh3TAYiR"
+        }
+      ],
+      "entitlements": {
+        "pack_total_pages": 200,
+        "validity_months": 12,
+        "max_files_per_run": "{{CONFIG:PACK_MAX_BATCH_FILES}}",
+        "batch_enabled": true,
+        "csv_export": true,
+        "native_xlsx_export": true,
+        "qbo_ofx_export": true,
+        "settings_reuse_enabled": true,
+        "review_report_enabled": true,
+        "ocr_enabled": false
+      },
+      "runtime": {
+        "kind": "on_device",
+        "provider": null,
+        "unit_cost_usd": 0
+      }
+    },
+    {
+      "id": "plus",
+      "public_name": "Plus",
+      "billing_options": [
+        {
+          "offer_id": "plus_monthly_v3",
+          "period": "monthly",
+          "first_charge_amount": 15,
+          "recurring_amount": 15,
+          "display_primary": "$15/month",
+          "display_note": "Billed monthly · 500 pages/month",
+          "pancake_offer_id": "PROD_6VAkOv6Ox1P7lS6AqjzdM2"
+        },
+        {
+          "offer_id": "plus_yearly_v2",
+          "period": "yearly",
+          "first_charge_amount": 150,
+          "recurring_amount": 150,
+          "savings_vs_12m_regular_usd": 30,
+          "display_primary": "$150/year",
+          "display_note": "Billed yearly · Save $30 vs 12 monthly payments",
+          "pancake_offer_id": "PROD_2qmdDdcTk1OBjYSVfGrzV3"
+        }
+      ],
+      "entitlements": {
+        "monthly_page_quota": 500,
+        "quota_rollover": "{{CONFIG:QUOTA_ROLLOVER_POLICY}}",
+        "max_files_per_run": "{{CONFIG:PLUS_MAX_BATCH_FILES}}",
+        "batch_enabled": true,
+        "csv_export": true,
+        "native_xlsx_export": true,
+        "qbo_ofx_export": true,
+        "settings_reuse_enabled": true,
+        "review_report_enabled": true,
+        "ocr_enabled": false
+      },
+      "runtime": {
+        "kind": "on_device",
+        "provider": null,
+        "unit_cost_usd": 0
+      }
+    },
+    {
+      "id": "studio",
+      "public_name": "Studio",
+      "billing_options": [
+        {
+          "offer_id": "studio_monthly_v2",
+          "period": "monthly",
+          "first_charge_amount": 29,
+          "recurring_amount": 29,
+          "display_primary": "$29/month",
+          "display_note": "Billed monthly",
+          "pancake_offer_id": "PROD_3IsWr0FFmIWcEmcYljJ5Iz"
+        },
+        {
+          "offer_id": "studio_yearly_v2",
+          "period": "yearly",
+          "first_charge_amount": 290,
+          "recurring_amount": 290,
+          "savings_vs_12m_regular_usd": 58,
+          "display_primary": "$290/year",
+          "display_note": "Billed yearly · Save $58 vs 12 monthly payments",
+          "pancake_offer_id": "PROD_1EA6IwyXrvNa1EtGra0gCM"
+        }
+      ],
+      "entitlements": {
+        "monthly_page_quota": 1500,
+        "quota_rollover": "{{CONFIG:QUOTA_ROLLOVER_POLICY}}",
+        "max_files_per_run": "{{CONFIG:STUDIO_MAX_BATCH_FILES}}",
+        "batch_enabled": true,
+        "csv_export": true,
+        "native_xlsx_export": true,
+        "qbo_ofx_export": true,
+        "settings_reuse_enabled": true,
+        "review_report_enabled": true,
+        "ocr_enabled": false
+      },
+      "runtime": {
+        "kind": "on_device",
+        "provider": null,
+        "unit_cost_usd": 0
+      }
+    }
+  ],
+  "origin": "https://bankstatementconverteronline.com",
+  "PACK_MAX_BATCH_FILES": null,
+  "PLUS_MAX_BATCH_FILES": null,
+  "STUDIO_MAX_BATCH_FILES": null,
+  "QUOTA_ROLLOVER_POLICY": null,
+  "REFUND_WINDOW_DAYS": null,
+  "CANCEL_EFFECTIVE_END_OF_BILLING_PERIOD": null,
+  "OPERATOR_LEGAL_NAME": null,
+  "SUPPORT_EMAIL_OR_FORM_ENDPOINT": null,
+  "LAST_REVIEWED_DATE": null,
+  "pancake_environment": "test"
+}

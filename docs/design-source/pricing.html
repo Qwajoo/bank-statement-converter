@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pricing — Bank Statement Converter</title>
+  <meta name="description" content="Start free locally at 5 pages/day, buy a $10 200-page pack valid 12 months, or choose Plus ($15/mo, $150/yr) and Studio ($29/mo, $290/yr).">
+  <meta name="robots" content="index, follow">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <svg class="brand-mark" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <rect width="28" height="28" rx="6" fill="#9B1D42"/>
+          <path d="M8 6.5h6.5a4 4 0 0 1 0 8H8v-8Zm0 8h7.2a4.25 4.25 0 0 1 0 8.5H8v-8.5Z" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/>
+          <circle cx="14" cy="10.5" r="1.4" fill="#FFFFFF"/>
+          <circle cx="14.5" cy="18.75" r="1.4" fill="#FFFFFF"/>
+        </svg>
+        <span>Bank Statement Converter</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" onclick="document.getElementById('primary-nav').classList.toggle('is-open')">Menu</button>
+      <nav id="primary-nav" class="nav-links" aria-label="Primary">
+        <a href="pricing.html" aria-current="page">Pricing</a>
+        <a href="methodology.html">Methodology</a>
+        <button class="nav-account-btn" type="button" onclick="openCheckoutModal('Account &amp; Billing')">Account</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="prose-section">
+    <div class="container">
+      <h1 style="margin:0 0 10px;font-size:var(--text-3xl);line-height:1.2;letter-spacing:-0.02em;">Simple pricing for every reconciliation</h1>
+      <p style="margin:0;max-width:76ch;color:var(--color-ink-700);">Start free locally at 5 pages/day, grab a $10 200-page pack with no renewal, or subscribe for monthly client bookkeeping.</p>
+
+      <!-- Top Visual Page-Quota Comparison Bar (drawn to scale: 150 / 200 / 500 / 1,500) -->
+      <section class="scale-panel" aria-label="Page capacity comparison">
+        <div class="scale-header">
+          <span>Page capacity at a glance (drawn to scale)</span>
+          <span class="tabular" style="font-size:12px;color:var(--color-ink-500);font-weight:500;">100% = 1,500 pages</span>
+        </div>
+        <div class="scale-rows">
+          <div class="scale-row">
+            <strong>Free</strong>
+            <div class="scale-track"><div class="scale-bar scale-bar--free" style="width:10%;"></div></div>
+            <span class="tabular" style="text-align:right;color:var(--color-ink-700);">150 pages / mo (5/day)</span>
+          </div>
+          <div class="scale-row">
+            <strong style="color:var(--color-berry-600);">200-page pack</strong>
+            <div class="scale-track"><div class="scale-bar scale-bar--pack" style="width:13.33%;"></div></div>
+            <span class="tabular" style="text-align:right;color:var(--color-berry-600);font-weight:600;">200 pages (valid 12 mo)</span>
+          </div>
+          <div class="scale-row">
+            <strong>Plus</strong>
+            <div class="scale-track"><div class="scale-bar" style="width:33.33%;"></div></div>
+            <span class="tabular" style="text-align:right;color:var(--color-ink-700);">500 pages / mo</span>
+          </div>
+          <div class="scale-row">
+            <strong>Studio</strong>
+            <div class="scale-track"><div class="scale-bar scale-bar--studio" style="width:100%;"></div></div>
+            <span class="tabular" style="text-align:right;color:var(--color-ink-900);font-weight:600;">1,500 pages / mo</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Monthly / Yearly Toggle (P20: Yearly major numbers strictly $150/year & $290/year) -->
+      <div class="billing-toggle" role="group" aria-label="Billing period">
+        <button id="btn-monthly" type="button" aria-pressed="true" onclick="setBilling('monthly')">Monthly</button>
+        <button id="btn-yearly" type="button" aria-pressed="false" onclick="setBilling('yearly')">Yearly · Save up to $58/year</button>
+      </div>
+
+      <div class="pricing-grid">
+        <!-- Free -->
+        <section class="plan-card" aria-labelledby="tier-free">
+          <h2 id="tier-free" style="margin:0;font-size:var(--text-xl);">Free</h2>
+          <div>
+            <div class="plan-price-major">$0</div>
+            <div class="plan-price-note">No account required · 5 pages/day</div>
+          </div>
+          <ul class="plan-features">
+            <li>5 pages/day (up to 150/mo)</li>
+            <li>Row-by-row PDF source view</li>
+            <li>UTF-8 CSV and native XLSX export</li>
+            <li>100% browser-local, zero upload</li>
+          </ul>
+          <a class="btn btn-secondary" href="index.html">Start converting free</a>
+        </section>
+
+        <!-- 200-page pack (Berry Red Hero Recommended) -->
+        <section class="plan-card is-recommended" aria-labelledby="tier-pack">
+          <span class="plan-badge">Best for catch-up · No renewal</span>
+          <h2 id="tier-pack" style="margin:0;font-size:var(--text-xl);">200-page pack</h2>
+          <div>
+            <div class="plan-price-major">$10</div>
+            <div class="plan-price-note">once · 200 pages, valid 12 months</div>
+          </div>
+          <ul class="plan-features">
+            <li>200 pages valid for 12 months (text PDFs)</li>
+            <li>Local batch upload (up to {{CONFIG:PACK_MAX_BATCH_FILES}} files/run)</li>
+            <li>CSV, native XLSX, QBO &amp; OFX export</li>
+            <li>Saved local presets &amp; review reports</li>
+          </ul>
+          <button class="btn btn-primary" type="button" onclick="openCheckoutModal('200-page pack')">Buy 200-page pack</button>
+        </section>
+
+        <!-- Plus -->
+        <section class="plan-card" aria-labelledby="tier-plus">
+          <h2 id="tier-plus" style="margin:0;font-size:var(--text-xl);">Plus</h2>
+          <div>
+            <div id="price-plus" class="plan-price-major">$15/month</div>
+            <div id="note-plus" class="plan-price-note">Billed monthly · 500 pages/month</div>
+          </div>
+          <ul class="plan-features">
+            <li>500 pages/month</li>
+            <li>Local batch upload (up to {{CONFIG:PLUS_MAX_BATCH_FILES}} files/run)</li>
+            <li>CSV, native XLSX, QBO &amp; OFX export</li>
+            <li>Saved local presets &amp; review reports</li>
+          </ul>
+          <button id="cta-plus" class="btn btn-secondary" type="button" onclick="openCheckoutModal('Plus')">Choose Plus</button>
+        </section>
+
+        <!-- Studio -->
+        <section class="plan-card" aria-labelledby="tier-studio">
+          <h2 id="tier-studio" style="margin:0;font-size:var(--text-xl);">Studio</h2>
+          <div>
+            <div id="price-studio" class="plan-price-major">$29/month</div>
+            <div id="note-studio" class="plan-price-note">Billed monthly · 1,500 pages/month</div>
+          </div>
+          <ul class="plan-features">
+            <li>1,500 pages/month for multi-client bookkeeping</li>
+            <li>Higher batch limit (up to {{CONFIG:STUDIO_MAX_BATCH_FILES}} files/run)</li>
+            <li>CSV, native XLSX, QBO &amp; OFX export</li>
+            <li>Saved local presets &amp; review reports</li>
+          </ul>
+          <button id="cta-studio" class="btn btn-secondary" type="button" onclick="openCheckoutModal('Studio')">Choose Studio</button>
+        </section>
+      </div>
+
+      <!-- 5-Column Comparison Table -->
+      <h2 style="margin:0 0 14px;font-size:var(--text-xl);">Compare plans</h2>
+      <div style="overflow-x:auto;margin-bottom:40px;">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>Capability</th>
+              <th>Free</th>
+              <th>200-page pack</th>
+              <th>Plus</th>
+              <th>Studio</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Page quota</td><td>5/day (150/mo)</td><td>200 pages (12 mo)</td><td>500 pages/mo</td><td>1,500 pages/mo</td></tr>
+            <tr><td>Processing location</td><td>Browser-local</td><td>Browser-local</td><td>Browser-local</td><td>Browser-local</td></tr>
+            <tr><td>Local batch upload</td><td>1 file/run</td><td>{{CONFIG:PACK_MAX_BATCH_FILES}}</td><td>{{CONFIG:PLUS_MAX_BATCH_FILES}}</td><td>{{CONFIG:STUDIO_MAX_BATCH_FILES}}</td></tr>
+            <tr><td>Export formats</td><td>CSV, XLSX</td><td>CSV, XLSX, QBO, OFX</td><td>CSV, XLSX, QBO, OFX</td><td>CSV, XLSX, QBO, OFX</td></tr>
+            <tr><td>Saved presets &amp; review reports</td><td>—</td><td>Included</td><td>Included</td><td>Included</td></tr>
+            <tr><td>Quota rollover</td><td>Resets daily</td><td>Valid 12 months</td><td>{{CONFIG:QUOTA_ROLLOVER_POLICY}}</td><td>{{CONFIG:QUOTA_ROLLOVER_POLICY}}</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Billing FAQ (4 questions, pancake.waffo.ai checkout) -->
+      <div class="prose-single" style="margin:0;">
+        <h2 style="margin:0 0 14px;font-size:var(--text-xl);">Billing FAQ</h2>
+        <div class="faq-list">
+          <div class="faq-item">
+            <h4>How does the 200-page pack work?</h4>
+            <p>It is a one-time $10 purchase of 200 pages valid for 12 months (text-based PDFs) with no automatic renewal. It includes batch upload, QBO/OFX export, saved local presets, and review reports.</p>
+          </div>
+          <div class="faq-item">
+            <h4>What am I charged today on Plus or Studio?</h4>
+            <p>On Monthly billing, Plus is $15/month and Studio is $29/month. On Yearly billing, you pay the full annual amount upfront—$150/year for Plus or $290/year for Studio.</p>
+          </div>
+          <div class="faq-item">
+            <h4>How is checkout processed, and do paid plans upload my PDFs?</h4>
+            <p>Checkout and billing are handled securely via pancake.waffo.ai. Your bank statement PDFs never leave your browser on any plan—Free, 200-page pack, Plus, or Studio.</p>
+          </div>
+          <div class="faq-item">
+            <h4>How do cancellations, rollover, and refunds work?</h4>
+            <p>You can cancel Plus or Studio anytime from your Account panel; access continues until {{CONFIG:CANCEL_EFFECTIVE_END_OF_BILLING_PERIOD}}. Monthly quota rollover follows {{CONFIG:QUOTA_ROLLOVER_POLICY}}, and refunds follow our {{CONFIG:REFUND_WINDOW_DAYS}}-day policy on <a href="refunds.html">Refunds and Cancellation</a>.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Bank Statement Converter · Runs locally in your browser</span>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="index.html">Converter</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="methodology.html">Methodology</a>
+        <a href="contact.html">Contact</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="terms.html">Terms</a>
+        <a href="security.html">Security</a>
+        <a href="refunds.html">Refunds</a>
+      </nav>
+    </div>
+  </footer>
+
+  <!-- In-place Checkout / Account Modal (pancake.waffo.ai) -->
+  <div id="checkout-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="checkout-modal-title">
+    <div class="modal-dialog">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h2 id="checkout-modal-title" style="margin:0;font-size:20px;">Continue to Checkout</h2>
+        <button class="link-quiet" type="button" onclick="closeCheckoutModal()">Close</button>
+      </div>
+      <p id="checkout-summary" style="font-size:14px;color:var(--color-ink-700);margin:0 0 16px;"></p>
+      <label style="display:block;font-size:13px;font-weight:600;margin-bottom:6px;" for="chk-email">Account email</label>
+      <input id="chk-email" class="input-text" style="width:100%;margin-bottom:14px;" type="email" placeholder="bookkeeper@example.com">
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button class="link-quiet" type="button" onclick="closeCheckoutModal()">Cancel</button>
+        <button class="btn btn-primary" type="button" onclick="closeCheckoutModal()">Proceed to pancake.waffo.ai</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentBilling = 'monthly';
+    function setBilling(mode) {
+      currentBilling = mode;
+      const isYearly = mode === 'yearly';
+      document.getElementById('btn-monthly').setAttribute('aria-pressed', String(!isYearly));
+      document.getElementById('btn-yearly').setAttribute('aria-pressed', String(isYearly));
+      document.getElementById('price-plus').textContent = isYearly ? '$150/year' : '$15/month';
+      document.getElementById('note-plus').textContent = isYearly ? 'Billed yearly · Save $30 vs 12 monthly payments' : 'Billed monthly · 500 pages/month';
+      document.getElementById('cta-plus').textContent = isYearly ? 'Choose Plus Yearly' : 'Choose Plus';
+      document.getElementById('price-studio').textContent = isYearly ? '$290/year' : '$29/month';
+      document.getElementById('note-studio').textContent = isYearly ? 'Billed yearly · Save $58 vs 12 monthly payments' : 'Billed monthly · 1,500 pages/month';
+      document.getElementById('cta-studio').textContent = isYearly ? 'Choose Studio Yearly' : 'Choose Studio';
+    }
+    function openCheckoutModal(plan) {
+      document.getElementById('checkout-modal-title').textContent = plan;
+      const amt = plan === '200-page pack'
+        ? '$10 once · 200 pages, valid 12 months (no renewal)'
+        : plan === 'Plus'
+          ? (currentBilling === 'yearly' ? '$150/year (billed yearly · 500 pages/mo)' : '$15/month (billed monthly · 500 pages/mo)')
+          : plan === 'Studio'
+            ? (currentBilling === 'yearly' ? '$290/year (billed yearly · 1,500 pages/mo)' : '$29/month (billed monthly · 1,500 pages/mo)')
+            : 'Manage your pack balance, subscription, and billing via pancake.waffo.ai.';
+      document.getElementById('checkout-summary').textContent = amt;
+      document.getElementById('checkout-modal').classList.add('is-open');
+    }
+    function closeCheckoutModal() {
+      document.getElementById('checkout-modal').classList.remove('is-open');
+    }
+    if (new URLSearchParams(window.location.search).get('billing') === 'yearly') {
+      setBilling('yearly');
+    }
+  </script>
+</body>
+</html>

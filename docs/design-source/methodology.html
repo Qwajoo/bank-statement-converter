@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How We Check Conversions — Bank Statement Converter</title>
+  <meta name="description" content="See how coordinate extraction, opening-to-closing balance checks, and zero-upload browser processing work, plus where manual review is required.">
+  <meta name="robots" content="index, follow">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <svg class="brand-mark" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <rect width="28" height="28" rx="6" fill="#9B1D42"/>
+          <path d="M8 6.5h6.5a4 4 0 0 1 0 8H8v-8Zm0 8h7.2a4.25 4.25 0 0 1 0 8.5H8v-8.5Z" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/>
+          <circle cx="14" cy="10.5" r="1.4" fill="#FFFFFF"/>
+          <circle cx="14.5" cy="18.75" r="1.4" fill="#FFFFFF"/>
+        </svg>
+        <span>Bank Statement Converter</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" onclick="document.getElementById('primary-nav').classList.toggle('is-open')">Menu</button>
+      <nav id="primary-nav" class="nav-links" aria-label="Primary">
+        <a href="pricing.html">Pricing</a>
+        <a href="methodology.html" aria-current="page">Methodology</a>
+        <a href="index.html">Converter</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="prose-section">
+    <div class="container prose-layout">
+      <article class="prose">
+        <h1>How We Check Statement Conversions</h1>
+        <p>Accurate bookkeeping depends on knowing where every number came from. This page explains how Bank Statement Converter extracts transactions from text-based PDFs, checks mathematical consistency, and marks edge cases that require your review.</p>
+
+        <!-- Abstract Coordinate-to-Row Diagram (belongs to /methodology/, NOT /about/; P16) -->
+        <figure class="diagram-card">
+          <svg viewBox="0 0 720 170" width="100%" role="img" aria-label="Abstract diagram showing PDF text coordinates mapped to structured table rows and balance check inside browser memory">
+            <rect x="10" y="16" width="200" height="136" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
+            <text x="26" y="40" font-family="Public Sans, sans-serif" font-size="12" font-weight="700" fill="#111827">PDF Text Coordinates</text>
+            <rect x="26" y="54" width="168" height="22" rx="4" fill="#FDF2F5" stroke="#9B1D42" stroke-width="1.2"/>
+            <text x="34" y="69" font-family="monospace" font-size="11" fill="#111827">(x,y) Date · Desc · Amt</text>
+            <rect x="26" y="84" width="168" height="22" rx="4" fill="#FFFFFF" stroke="#CBD5E1"/>
+            <text x="34" y="99" font-family="monospace" font-size="11" fill="#526071">Wrapped memo line</text>
+            <rect x="26" y="114" width="168" height="22" rx="4" fill="#FFFFFF" stroke="#CBD5E1"/>
+            <text x="34" y="129" font-family="monospace" font-size="11" fill="#526071">Opening / Closing Bal</text>
+
+            <path d="M214 84 H258" stroke="#9B1D42" stroke-width="2" marker-end="url(#arrow)"/>
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#9B1D42"/>
+              </marker>
+            </defs>
+
+            <rect x="262" y="16" width="210" height="136" rx="8" fill="#FFFFFF" stroke="#9B1D42" stroke-width="1.5"/>
+            <text x="278" y="40" font-family="Public Sans, sans-serif" font-size="12" font-weight="700" fill="#9B1D42">Local Row &amp; Math Check</text>
+            <text x="278" y="66" font-family="Public Sans, sans-serif" font-size="12" fill="#334155">1. Strip repeated headers</text>
+            <text x="278" y="88" font-family="Public Sans, sans-serif" font-size="12" fill="#334155">2. Join multi-line memos</text>
+            <text x="278" y="110" font-family="Public Sans, sans-serif" font-size="12" fill="#334155">3. Flag ambiguous signs</text>
+            <text x="278" y="132" font-family="Public Sans, sans-serif" font-size="12" fill="#334155">4. Verify opening/closing</text>
+
+            <path d="M476 84 H520" stroke="#9B1D42" stroke-width="2" marker-end="url(#arrow)"/>
+
+            <rect x="524" y="16" width="186" height="136" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
+            <text x="540" y="40" font-family="Public Sans, sans-serif" font-size="12" font-weight="700" fill="#111827">Verified Exports</text>
+            <rect x="540" y="56" width="154" height="34" rx="5" fill="#FFFFFF" stroke="#CBD5E1"/>
+            <text x="552" y="77" font-family="Public Sans, sans-serif" font-size="12" font-weight="600" fill="#111827">UTF-8 CSV (safe)</text>
+            <rect x="540" y="102" width="154" height="34" rx="5" fill="#FDF2F5" stroke="#9B1D42"/>
+            <text x="552" y="123" font-family="Public Sans, sans-serif" font-size="12" font-weight="600" fill="#9B1D42">Native .XLSX</text>
+          </svg>
+          <figcaption style="font-size:12px;color:var(--color-ink-500);margin-top:8px;">Abstract illustration of browser-local coordinate extraction and balance reconciliation (not a screenshot or accuracy claim).</figcaption>
+        </figure>
+
+        <h2 id="extraction">1. Coordinate-based text extraction (zero server upload)</h2>
+        <p>When you select a PDF statement, the browser reads its raw text items and <code>(x, y)</code> page coordinates locally using PDF.js. We do not send your document to remote servers or external AI models.</p>
+        <ul>
+          <li><strong>Line reconstruction</strong>: Text fragments sharing a horizontal baseline are grouped into candidate lines. Repeated bank headers, page numbers, and legal footers detected across multiple pages are filtered out.</li>
+          <li><strong>Multi-line descriptions</strong>: Continuation lines that lack a date and amount are attached to the preceding transaction row so merchant names and memos stay intact.</li>
+          <li><strong>Candidate preservation</strong>: Lines that look partially structured but fail strict column matching are kept as reviewable candidate rows rather than silently discarded.</li>
+        </ul>
+
+        <h2 id="reconciliation">2. Balance reconciliation and sign verification</h2>
+        <p>Extracting text is only half the task; verifying financial direction prevents costly ledger errors.</p>
+        <ul>
+          <li><strong>Debit and credit determination</strong>: Transaction direction is assigned using explicit column headers (<code>Debit</code>/<code>Credit</code>, <code>Withdrawal</code>/<code>Deposit</code>), negative signs or parentheses <code>(123.45)</code>, trailing minus signs <code>123.45-</code>, and running balance deltas when present.</li>
+          <li><strong>Mathematical reconciliation check</strong>: Whenever your statement reports both an opening balance and a closing balance, the tool computes:</li>
+        </ul>
+        <div class="formula-box">Opening Balance + Total Credits - Total Debits = Expected Closing Balance</div>
+        <p>All calculations use exact integer minor currency units (or decimal arithmetic) to avoid floating-point rounding drift. If the computed closing balance differs from the printed closing balance, the exact difference is shown prominently. If a statement omits opening or closing balances, the tool explicitly displays <code>Balance check unavailable</code> instead of claiming a match.</p>
+        <ul>
+          <li><strong>Flagging without blocking</strong>: Ambiguous date formats (such as <code>03/04/2026</code>), unclear signs, or possible duplicate rows are highlighted for your inspection. You can edit any cell, restore excluded rows, or export with warnings visible.</li>
+        </ul>
+
+        <h2 id="exports">3. Native XLSX and safe CSV generation</h2>
+        <p>Free local alternatives sometimes rename tab-separated text to <code>.xls</code>, which triggers Excel warnings and breaks <code>SUM</code> formulas. Bank Statement Converter generates genuine OpenXML <code>.xlsx</code> workbooks via SheetJS with numeric amount cells and real date cells, alongside UTF-8 CSV files with proper quote escaping and formula-injection protection that leaves negative numbers intact.</p>
+
+        <h2 id="limits">4. Known limits and verification benchmark</h2>
+        <ul>
+          <li><strong>Text-based English PDFs only</strong>: Scanned image PDFs, camera photos, and handwritten statements are not supported in this version.</li>
+          <li><strong>Benchmark transparency</strong>: Before production release, every parser release is tested against a permissioned benchmark of 30 anonymized real-structure statements across at least 5 bank layouts (including 10 mobile runs), targeting at least 90% severe-error-free completion and at most 1% unflagged omission or sign error.</li>
+          <li><strong>Sample verification log</strong>: Public sample sources, expected tables, actual outputs, parser version, and last verification date (<code>{{CONFIG:LAST_REVIEWED_DATE}}</code>) are published here once our permissioned public sample set is finalized.</li>
+        </ul>
+
+        <p>Need to verify our zero-upload boundary? Review <a href="security.html">File Security</a> or <a href="index.html">convert a PDF statement</a> now.</p>
+      </article>
+
+      <aside class="toc-rail" aria-label="On this page">
+        <p class="toc-rail-title">Methodology</p>
+        <a href="#extraction">1. Coordinate extraction</a>
+        <a href="#reconciliation">2. Balance check</a>
+        <a href="#exports">3. Native XLSX &amp; CSV</a>
+        <a href="#limits">4. Limits &amp; benchmark</a>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Bank Statement Converter · Runs locally in your browser</span>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="index.html">Converter</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="methodology.html">Methodology</a>
+        <a href="contact.html">Contact</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="terms.html">Terms</a>
+        <a href="security.html">Security</a>
+        <a href="refunds.html">Refunds</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

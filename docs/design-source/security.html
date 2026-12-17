@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>File Security — Bank Statement Converter</title>
+  <meta name="description" content="Verify how PDF statements stay in browser memory with zero server upload and how paid features authorize locally.">
+  <meta name="robots" content="noindex, follow">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header"><div class="container header-inner"><a class="brand" href="index.html"><svg class="brand-mark" viewBox="0 0 28 28" fill="none" aria-hidden="true"><rect width="28" height="28" rx="6" fill="#9B1D42"/><path d="M8 6.5h6.5a4 4 0 0 1 0 8H8v-8Zm0 8h7.2a4.25 4.25 0 0 1 0 8.5H8v-8.5Z" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/><circle cx="14" cy="10.5" r="1.4" fill="#FFFFFF"/><circle cx="14.5" cy="18.75" r="1.4" fill="#FFFFFF"/></svg><span>Bank Statement Converter</span></a><nav class="nav-links"><a href="pricing.html">Pricing</a><a href="methodology.html">Methodology</a><a href="index.html">Converter</a></nav></div></header>
+  <main class="prose-section"><div class="container prose-single prose">
+    <h1>File Security</h1>
+    <h2>Zero-upload statement processing</h2>
+    <p>Every PDF statement you select is read in browser memory using client-side PDF.js and exported locally via SheetJS. Neither free nor paid conversions transmit your PDF bytes, PDF unlock passwords, or extracted transactions to our servers.</p>
+    <h2>How you can verify this yourself</h2>
+    <p>Open your browser Developer Tools (Network tab) while converting a statement. You will see zero network requests containing your PDF file or transaction rows. Paid plans make lightweight entitlement requests containing only your account session, action type, and page count—never file contents.</p>
+    <h2>Memory &amp; cleanup controls</h2>
+    <p>Closing or refreshing the tab clears in-memory statement data. Clicking "Clear file" immediately revokes local object URLs and wipes the active table and password from memory.</p>
+    <h2>Server-side authorization boundary</h2>
+    <p>Paid batch, QBO/OFX, and report features require a short-lived signed entitlement token issued after server-side quota verification. Checkout and payment processing are handled by <strong>pancake.waffo.ai</strong>.</p>
+  </div></main>
+  <footer class="site-footer"><div class="container footer-inner"><span>Bank Statement Converter · Runs locally in your browser</span><nav class="footer-links"><a href="index.html">Converter</a><a href="pricing.html">Pricing</a><a href="methodology.html">Methodology</a><a href="contact.html">Contact</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="security.html">Security</a><a href="refunds.html">Refunds</a></nav></div></footer>
+</body>
+</html>

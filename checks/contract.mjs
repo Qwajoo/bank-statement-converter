@@ -1,0 +1,40 @@
+﻿import {DatabaseSync} from 'node:sqlite';import {generateKeyPairSync,sign as rsaSign} from 'node:crypto';import fs from 'node:fs';import assert from 'node:assert/strict';import {pancake} from '../backend/pancake.mjs';import {usage} from '../backend/usage.mjs';
+const db=new DatabaseSync(':memory:');for(const name of fs.readdirSync('migrations').filter(n=>n.endsWith('.sql')).sort())db.exec(fs.readFileSync('migrations/'+name,'utf8'));
+const DB={prepare(sql){let args=[];return {bind(...a){args=a;return this},async first(){return db.prepare(sql).get(...args)||null},async run(){return {meta:{changes:Number(db.prepare(sql).run(...args).changes)}}}}},async batch(statements){db.exec('BEGIN');try{const r=[];for(const s of statements)r.push(await s.run());db.exec('COMMIT');return r;}catch(e){db.exec('ROLLBACK');throw e;}}};
+const keys=generateKeyPairSync('rsa',{modulusLength:2048}),env={DB,PANCAKE_ENV:'test',PANCAKE_STORE_ID:'store-fixture',PANCAKE_WEBHOOK_PUBLIC_KEY:keys.publicKey.export({type:'spki',format:'pem'})};db.prepare('INSERT INTO pancake_orders(id,user_id,offer_id,created_at) VALUES(?,?,?,?)').run('order-test','user-test','pack_200_once_v2',new Date().toISOString());
+const event={eventId:'event-test',eventType:'order.completed',data:{orderMerchantExternalId:'order-test',currency:'USD',amount:'10.00',taxAmount:'0.00'}};
+function req(e,valid=true,old=false){const raw=JSON.stringify({mode:'test',storeId:'store-fixture',...e}),t=String(Date.now()-(old?86400000:0)),sig=rsaSign('RSA-SHA256',Buffer.from(t+'.'+raw),keys.privateKey).toString('base64');return new Request('http://localhost/api/pancake/webhook',{method:'POST',headers:{'X-Waffo-Signature':`t=${t},v1=${valid?sig:'invalid'}`},body:raw});}
+assert.equal((await pancake(req(event,false),env)).status,401);assert.equal((await pancake(req(event,true,true),env)).status,401);assert.equal((await pancake(req({...event,eventId:'wrong-price',data:{...event.data,amount:'9.00'}}),env)).status,400);assert.equal((await pancake(req(event),env)).status,200);assert.equal((await pancake(req(event),env)).status,200);assert.equal((await pancake(req({...event,eventId:'duplicate-order-event'}),env)).status,200);assert.equal(db.prepare('SELECT count(*) n FROM bsc_subscriptions').get().n,1);assert.equal(db.prepare("SELECT count(*) n FROM shipsite_events WHERE name='purchase'").get().n,1);
+assert.equal((await usage(new Request('http://localhost/api/entitlements/reserve',{method:'POST',headers:{Origin:'http://localhost','Content-Type':'application/json'},body:JSON.stringify({action:'qbo',pages:1,files:1,idempotency_key:'test-key'})}),env,null)).status,401);
+assert.equal((await pancake(new Request('http://localhost/api/pancake/checkout',{method:'POST',body:'{}'}),env,null)).status,401);
+const result={signatureValid:true,signatureInvalidRejected:true,staleRejected:true,eventReplaySafe:true,orderDuplicateSafe:true,unauthorizedRejected:true,subscriptionRows:1,purchaseRows:1,externalCalls:0};fs.writeFileSync('implementation-evidence/v3/payment-results.json',JSON.stringify(result,null,2));console.log(result);
+const pair=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']);env.PERMIT_PRIVATE_JWK=JSON.stringify(await crypto.subtle.exportKey('jwk',pair.privateKey));
+const action=(path,b,user={user_id:'user-test'})=>usage(new Request('http://localhost/api/entitlements/'+path,{method:'POST',headers:{Origin:'http://localhost','Content-Type':'application/json'},body:JSON.stringify(b)}),env,user);
+const payload={action:'qbo',pages:1,files:1,idempotency_key:'quota-test-1'};let response=await action('reserve',payload);assert.equal(response.status,200);const permit=(await response.json()).data;response=await action('reserve',payload);assert.equal((await response.json()).data.reservationId,permit.reservationId);assert.equal((await action('commit',{reservationId:permit.reservationId},{user_id:'other-user'})).status,404);assert.equal((await action('commit',{reservationId:permit.reservationId})).status,200);assert.equal((await action('commit',{reservationId:permit.reservationId})).status,200);assert.equal((await action('reserve',{...payload,pages:200,idempotency_key:'too-many-pages'})).status,429);assert.equal((await action('reserve',{...payload,action:'batch',idempotency_key:'unconfigured-batch'})).status,503);
+result.quotaReservation=true;result.crossAccountBlocked=true;result.commitReplaySafe=true;result.batchPlaceholderBlocked=true;fs.writeFileSync('implementation-evidence/v3/payment-results.json',JSON.stringify(result,null,2));
+
+// Local SDK transport fixture: no request leaves this process.
+const approved=JSON.parse(fs.readFileSync('config/approved.json','utf8'));
+const originalFetch=globalThis.fetch;result.checkoutAmounts=[];
+try {
+ for(const tier of approved.tiers.filter(t=>t.id!=='free')) for(const offer of tier.billing_options){
+  const variable=offer.pancake_offer_id.match(/CONFIG:(\w+)/)?.[1];const productId=variable?'PROD_'+'A'.repeat(22):offer.pancake_offer_id;if(variable)env[variable]=productId;env.PANCAKE_MERCHANT_ID='MER_'+'B'.repeat(22);env.PANCAKE_PRIVATE_KEY=keys.privateKey.export({type:'pkcs8',format:'pem'});
+  let catalogueAmount=offer.first_charge_amount,created=0;
+  globalThis.fetch=async(url,options)=>{const body=JSON.parse(options.body);if(String(url).endsWith('/v1/graphql'))return Response.json({data:{[offer.period==='one_time'?'onetimeProduct':'subscriptionProduct']:{storeId:env.PANCAKE_STORE_ID,billingPeriod:offer.period,prices:[{currency:'USD',priceInfo:{amount:String(catalogueAmount)}}]}}},{headers:{'x-waffo-environment':'test'}});assert(String(url).endsWith('/v1/actions/checkout/create-session'));assert.equal(body.withTrial,false);assert.equal(body.productId,productId);created++;return Response.json({data:{checkoutUrl:'https://pancake.waffo.ai/local-test',sessionId:'local-session'}},{headers:{'x-waffo-environment':'test'}});};
+  const checkout=()=>pancake(new Request('http://localhost/api/pancake/checkout',{method:'POST',body:JSON.stringify({offer_id:offer.offer_id,amount:1})}),env,{user_id:'user-test',email:'local@example.invalid'});
+  assert.equal((await checkout()).status,200);catalogueAmount=1;assert.equal((await checkout()).status,503);assert.equal(created,1);
+  const orderId='amount-'+offer.offer_id;db.prepare('INSERT INTO pancake_orders(id,user_id,offer_id,created_at) VALUES(?,?,?,?)').run(orderId,'user-test',offer.offer_id,new Date().toISOString());
+  const paidEvent={eventId:'paid-'+offer.offer_id,eventType:'order.completed',data:{orderMerchantExternalId:orderId,currency:'USD',listPrice:{subtotal:String(offer.first_charge_amount)}}};
+  assert.equal((await pancake(req({...paidEvent,eventId:'bad-'+offer.offer_id,data:{...paidEvent.data,listPrice:{subtotal:'1.00'}}}),env)).status,400);
+  assert.equal((await pancake(req(paidEvent),env)).status,200);
+  result.checkoutAmounts.push({offer:offer.offer_id,amount:offer.first_charge_amount,trial:false,wrongCatalogueRejected:true,wrongWebhookAmountRejected:true});
+ }
+} finally {globalThis.fetch=originalFetch;}
+result.amountMismatchRejected=true;fs.writeFileSync('implementation-evidence/v3/payment-results.json',JSON.stringify(result,null,2));console.log(result.checkoutAmounts);
+
+// Signed fixtures must remain inside the configured store and environment.
+assert.equal((await pancake(req({...event,mode:'prod'}),env)).status,400);
+assert.equal((await pancake(req({...event,storeId:'other-store'}),env)).status,400);
+assert.equal((await pancake(req(event),{...env,SHIPSITE_ENVIRONMENT:'production'})).status,503);
+assert.equal((await pancake(new Request('http://localhost/api/pancake/checkout',{method:'POST',body:'{}'}),{...env,PANCAKE_ENV:'prod'},{user_id:'user-test'})).status,503);
+console.log('Store, mode and production test-config isolation fixtures passed');

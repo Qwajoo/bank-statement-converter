@@ -2,14 +2,14 @@
   "title": "Bank Statement Converter",
   "description": "Convert text-based PDF bank statements locally. Review transactions against the original and download CSV or native XLSX files.",
   "brandName": "Bank Statement Converter",
-  "domain": "bank-statement-converter.shipsite-preview.dev",
+  "domain": "bankstatementconverteronline.com",
   "language": "en",
   "locales": [],
   "routes": [
     {
       "path": "/",
       "contentKey": "home",
-      "title": "Bank Statement Converter — Free PDF to Excel & CSV",
+      "title": "Bank Statement Converter \u2014 Free PDF to Excel & CSV",
       "description": "Free bank statement converter for text-based PDFs. Review transactions against the original, then download Excel or CSV without an account.",
       "index": true,
       "canonical": "/",
@@ -48,7 +48,7 @@
       "path": "/pricing/",
       "contentKey": "pricing",
       "title": "Bank Statement Converter Pricing",
-      "description": "Bank Statement Converter pricing for regular statement work. Compare Professional and Practice plans, monthly or yearly billing, and processing limits.",
+      "description": "Bank Statement Converter pricing for regular statement work. Compare Free, 200-page pack, Plus and Studio, monthly or yearly billing and processing limits.",
       "index": true,
       "canonical": "/pricing/",
       "navLabel": "Pricing",
@@ -74,37 +74,9 @@
       "lastModified": "2026-12-16"
     },
     {
-      "path": "/about/",
-      "contentKey": "about",
-      "title": "Bank Statement Converter — About",
-      "description": "About Bank Statement Converter: who runs this independent site, how statement conversion works and what the service does not do.",
-      "index": false,
-      "canonical": "/about/",
-      "navLabel": "About",
-      "role": "about",
-      "routeArchetype": "article_guide",
-      "indexPolicy": "noindex",
-      "routeCompositionRequired": true,
-      "compositionIdOrTemplateFamily": null,
-      "coverageMode": "inherited_template",
-      "representativeScreenId": null,
-      "designIrHash": null,
-      "requiredStates": [
-        "ready"
-      ],
-      "requiredActions": [
-        "navigate_context",
-        "follow_contextual_cta"
-      ],
-      "copyContractRef": "copy:58aa02f4e375791fe70b9250db1e7c7cf616766df85fb2e6c7d0ebb0b56ee8f3",
-      "verdict": "not_applicable",
-      "publicExposure": true,
-      "lastModified": "2026-12-16"
-    },
-    {
       "path": "/contact/",
       "contentKey": "contact",
-      "title": "Bank Statement Converter — Contact Support",
+      "title": "Bank Statement Converter \u2014 Contact Support",
       "description": "Contact Bank Statement Converter about conversion results, billing, feature requests or privacy. Send details through the support form.",
       "index": false,
       "canonical": "/contact/",
@@ -132,7 +104,7 @@
     {
       "path": "/privacy/",
       "contentKey": "privacy",
-      "title": "Bank Statement Converter — Privacy Policy",
+      "title": "Bank Statement Converter \u2014 Privacy Policy",
       "description": "How Bank Statement Converter handles statement information, account and billing records, and support messages.",
       "index": false,
       "canonical": "/privacy/",
@@ -160,7 +132,7 @@
     {
       "path": "/terms/",
       "contentKey": "terms",
-      "title": "Bank Statement Converter — Terms of Service",
+      "title": "Bank Statement Converter \u2014 Terms of Service",
       "description": "Terms for using Bank Statement Converter, including authorised documents, review responsibilities and paid plans.",
       "index": false,
       "canonical": "/terms/",
@@ -188,7 +160,7 @@
     {
       "path": "/security/",
       "contentKey": "security",
-      "title": "Bank Statement Converter — File Security",
+      "title": "Bank Statement Converter \u2014 File Security",
       "description": "Understand processing boundaries and protect sensitive statement information when using Bank Statement Converter.",
       "index": false,
       "canonical": "/security/",
@@ -216,7 +188,7 @@
     {
       "path": "/refunds/",
       "contentKey": "refunds",
-      "title": "Bank Statement Converter — Refunds and Cancellation",
+      "title": "Bank Statement Converter \u2014 Refunds and Cancellation",
       "description": "How to request cancellation or raise a refund request for a Bank Statement Converter purchase.",
       "index": false,
       "canonical": "/refunds/",
@@ -242,55 +214,30 @@
       "lastModified": "2026-12-16"
     },
     {
-      "path": "/cookies/",
-      "contentKey": "cookies",
-      "title": "Bank Statement Converter — Cookie Policy",
-      "description": "Browser storage and cookie choices when using Bank Statement Converter.",
-      "index": false,
-      "canonical": "/cookies/",
-      "navLabel": "Bank Statement Converter — Cookie Policy",
-      "routeArchetype": "legal",
-      "indexPolicy": "noindex",
+      "path": "/methodology/",
+      "contentKey": "methodology",
+      "title": "How We Check Statement Conversions",
+      "description": "Bank Statement Converter pricing for regular statement work. Compare Free, 200-page pack, Plus and Studio, monthly or yearly billing and processing limits.",
+      "index": true,
+      "canonical": "/methodology/",
+      "navLabel": "Pricing",
+      "role": "pricing",
+      "routeArchetype": "pricing",
+      "indexPolicy": "index",
       "routeCompositionRequired": true,
-      "compositionIdOrTemplateFamily": null,
-      "coverageMode": "inherited_template",
+      "compositionIdOrTemplateFamily": "route:/pricing/",
+      "coverageMode": "direct_screen",
       "representativeScreenId": null,
-      "designIrHash": null,
+      "designIrHash": "e5e5997e5b3d6cf0b3c41e1f3903dacb1863766a4b0194e40d0cf2a4af948ac9",
       "requiredStates": [
-        "ready"
+        "plans_ready",
+        "checkout_unavailable_or_removed"
       ],
       "requiredActions": [
-        "navigate_document",
-        "return_to_product"
+        "inspect_plan_limits",
+        "select_plan_or_contact"
       ],
-      "copyContractRef": "copy:4ee610540974e092245f5207233b06f5bce4a1e301d06e68cc229a70747c672a",
-      "verdict": "not_applicable",
-      "publicExposure": true,
-      "lastModified": "2026-12-16"
-    },
-    {
-      "path": "/refund/",
-      "contentKey": "refund",
-      "title": "Bank Statement Converter — Refund Requests",
-      "description": "How to send a refund or cancellation request and describe a conversion problem without sharing unnecessary financial information.",
-      "index": false,
-      "canonical": "/refund/",
-      "navLabel": "Bank Statement Converter — Refund Requests",
-      "routeArchetype": "legal",
-      "indexPolicy": "noindex",
-      "routeCompositionRequired": true,
-      "compositionIdOrTemplateFamily": null,
-      "coverageMode": "inherited_template",
-      "representativeScreenId": null,
-      "designIrHash": null,
-      "requiredStates": [
-        "ready"
-      ],
-      "requiredActions": [
-        "navigate_document",
-        "return_to_product"
-      ],
-      "copyContractRef": "copy:d96cf3d77caa0df74c9b9796219adb359b3a3a86f465c407e55fda64aa768713",
+      "copyContractRef": "copy:b27e42ea312c41ff87be7f3708e3586a0da69153b627ab15632cb2ff253d0ff5",
       "verdict": "not_applicable",
       "publicExposure": true,
       "lastModified": "2026-12-16"
@@ -298,16 +245,12 @@
   ],
   "nav": [
     {
-      "label": "Converter",
-      "href": "/"
-    },
-    {
       "label": "Pricing",
       "href": "/pricing/"
     },
     {
-      "label": "File Security",
-      "href": "/security/"
+      "label": "Methodology",
+      "href": "/methodology/"
     }
   ],
   "navGroups": [],
@@ -406,11 +349,11 @@
           "children": [
             {
               "type": "hero",
-              "variant": "只放紧凑工具标题，简介在工具后"
+              "variant": "\u53ea\u653e\u7d27\u51d1\u5de5\u5177\u6807\u9898\uff0c\u7b80\u4ecb\u5728\u5de5\u5177\u540e"
             },
             {
               "type": "tool",
-              "variant": "空态单一文件面；成功后交易与原文对应双面；选中行与原文片段使用同一实色定位块",
+              "variant": "\u7a7a\u6001\u5355\u4e00\u6587\u4ef6\u9762\uff1b\u6210\u529f\u540e\u4ea4\u6613\u4e0e\u539f\u6587\u5bf9\u5e94\u53cc\u9762\uff1b\u9009\u4e2d\u884c\u4e0e\u539f\u6587\u7247\u6bb5\u4f7f\u7528\u540c\u4e00\u5b9e\u8272\u5b9a\u4f4d\u5757",
               "source": "tool",
               "emphasis": "lead",
               "capability": "statement-convert"
@@ -443,7 +386,7 @@
         },
         {
           "type": "actions",
-          "variant": "唯一结尾回到 #tool，文字为 Convert my statement",
+          "variant": "\u552f\u4e00\u7ed3\u5c3e\u56de\u5230 #tool\uff0c\u6587\u5b57\u4e3a Convert my statement",
           "source": "return-to-tool"
         },
         {
@@ -465,11 +408,11 @@
             "children": [
               {
                 "type": "hero",
-                "variant": "只放紧凑工具标题，简介在工具后"
+                "variant": "\u53ea\u653e\u7d27\u51d1\u5de5\u5177\u6807\u9898\uff0c\u7b80\u4ecb\u5728\u5de5\u5177\u540e"
               },
               {
                 "type": "tool",
-                "variant": "空态单一文件面；成功后交易与原文对应双面；选中行与原文片段使用同一实色定位块",
+                "variant": "\u7a7a\u6001\u5355\u4e00\u6587\u4ef6\u9762\uff1b\u6210\u529f\u540e\u4ea4\u6613\u4e0e\u539f\u6587\u5bf9\u5e94\u53cc\u9762\uff1b\u9009\u4e2d\u884c\u4e0e\u539f\u6587\u7247\u6bb5\u4f7f\u7528\u540c\u4e00\u5b9e\u8272\u5b9a\u4f4d\u5757",
                 "source": "tool",
                 "emphasis": "lead",
                 "capability": "statement-convert"
@@ -502,7 +445,7 @@
           },
           {
             "type": "actions",
-            "variant": "唯一结尾回到 #tool，文字为 Convert my statement",
+            "variant": "\u552f\u4e00\u7ed3\u5c3e\u56de\u5230 #tool\uff0c\u6587\u5b57\u4e3a Convert my statement",
             "source": "return-to-tool"
           },
           {
@@ -523,11 +466,11 @@
             "children": [
               {
                 "type": "hero",
-                "variant": "只放紧凑工具标题，简介在工具后"
+                "variant": "\u53ea\u653e\u7d27\u51d1\u5de5\u5177\u6807\u9898\uff0c\u7b80\u4ecb\u5728\u5de5\u5177\u540e"
               },
               {
                 "type": "tool",
-                "variant": "空态单一文件面；成功后交易与原文对应双面；选中行与原文片段使用同一实色定位块",
+                "variant": "\u7a7a\u6001\u5355\u4e00\u6587\u4ef6\u9762\uff1b\u6210\u529f\u540e\u4ea4\u6613\u4e0e\u539f\u6587\u5bf9\u5e94\u53cc\u9762\uff1b\u9009\u4e2d\u884c\u4e0e\u539f\u6587\u7247\u6bb5\u4f7f\u7528\u540c\u4e00\u5b9e\u8272\u5b9a\u4f4d\u5757",
                 "source": "tool",
                 "emphasis": "lead",
                 "capability": "statement-convert"
@@ -560,7 +503,7 @@
           },
           {
             "type": "actions",
-            "variant": "唯一结尾回到 #tool，文字为 Convert my statement",
+            "variant": "\u552f\u4e00\u7ed3\u5c3e\u56de\u5230 #tool\uff0c\u6587\u5b57\u4e3a Convert my statement",
             "source": "return-to-tool"
           },
           {
@@ -575,7 +518,7 @@
     {
       "id": "statement-convert",
       "title": "Convert statement",
-      "jtbd": "在设备内以 PDF.js 读取英文文本账单，重建交易并关联原文页码和片段；核对日期与借贷方向，导出真实 CSV 和带数值金额、日期单元格的原生 XLSX。不能把发票当账单。验收专用自制最小账单仅验证解析，不作为公开示例或银行覆盖证据。",
+      "jtbd": "\u5728\u8bbe\u5907\u5185\u4ee5 PDF.js \u8bfb\u53d6\u82f1\u6587\u6587\u672c\u8d26\u5355\uff0c\u91cd\u5efa\u4ea4\u6613\u5e76\u5173\u8054\u539f\u6587\u9875\u7801\u548c\u7247\u6bb5\uff1b\u6838\u5bf9\u65e5\u671f\u4e0e\u501f\u8d37\u65b9\u5411\uff0c\u5bfc\u51fa\u771f\u5b9e CSV \u548c\u5e26\u6570\u503c\u91d1\u989d\u3001\u65e5\u671f\u5355\u5143\u683c\u7684\u539f\u751f XLSX\u3002\u4e0d\u80fd\u628a\u53d1\u7968\u5f53\u8d26\u5355\u3002\u9a8c\u6536\u4e13\u7528\u81ea\u5236\u6700\u5c0f\u8d26\u5355\u4ec5\u9a8c\u8bc1\u89e3\u6790\uff0c\u4e0d\u4f5c\u4e3a\u516c\u5f00\u793a\u4f8b\u6216\u94f6\u884c\u8986\u76d6\u8bc1\u636e\u3002",
       "inputs": [
         {
           "id": "source",
@@ -584,14 +527,14 @@
           "required": true,
           "typical": {
             "kind": "document",
-            "profile": "含交易日期、借贷与余额的文本 PDF",
-            "content": "英文文本型银行账单"
+            "profile": "\u542b\u4ea4\u6613\u65e5\u671f\u3001\u501f\u8d37\u4e0e\u4f59\u989d\u7684\u6587\u672c PDF",
+            "content": "\u82f1\u6587\u6587\u672c\u578b\u94f6\u884c\u8d26\u5355"
           }
         }
       ],
       "output": {
         "label": "Transactions for review",
-        "description": "真实交易表、原文定位、可编辑日期与方向、余额差额提示；真实页数进度与取消；Download CSV 和 Download XLSX 无登录门槛。库按需加载。"
+        "description": "\u771f\u5b9e\u4ea4\u6613\u8868\u3001\u539f\u6587\u5b9a\u4f4d\u3001\u53ef\u7f16\u8f91\u65e5\u671f\u4e0e\u65b9\u5411\u3001\u4f59\u989d\u5dee\u989d\u63d0\u793a\uff1b\u771f\u5b9e\u9875\u6570\u8fdb\u5ea6\u4e0e\u53d6\u6d88\uff1bDownload CSV \u548c Download XLSX \u65e0\u767b\u5f55\u95e8\u69db\u3002\u5e93\u6309\u9700\u52a0\u8f7d\u3002"
       },
       "acceptance": [
         {
@@ -654,7 +597,7 @@
       ],
       "execution": "client",
       "privacy": "in-browser",
-      "privacyNote": "文件与交易不上传；账户与订阅资格由服务端单独验证。"
+      "privacyNote": "\u6587\u4ef6\u4e0e\u4ea4\u6613\u4e0d\u4e0a\u4f20\uff1b\u8d26\u6237\u4e0e\u8ba2\u9605\u8d44\u683c\u7531\u670d\u52a1\u7aef\u5355\u72ec\u9a8c\u8bc1\u3002"
     }
   ],
   "runtimeRequirements": {
@@ -762,10 +705,10 @@
   "brandLogo": "/brand/logo.svg",
   "footerGroups": [
     {
-      "title": "Product",
+      "title": "Pages",
       "links": [
         {
-          "label": "Converter",
+          "label": "Home",
           "href": "/"
         },
         {
@@ -773,18 +716,9 @@
           "href": "/pricing/"
         },
         {
-          "label": "About",
-          "href": "/about/"
-        },
-        {
-          "label": "Contact Support",
+          "label": "Contact",
           "href": "/contact/"
-        }
-      ]
-    },
-    {
-      "title": "Trust and policies",
-      "links": [
+        },
         {
           "label": "Privacy",
           "href": "/privacy/"
@@ -794,20 +728,16 @@
           "href": "/terms/"
         },
         {
-          "label": "File Security",
+          "label": "Security",
           "href": "/security/"
         },
         {
-          "label": "Refunds and Cancellation",
+          "label": "Refunds",
           "href": "/refunds/"
         },
         {
-          "label": "Cookie Policy",
-          "href": "/cookies/"
-        },
-        {
-          "label": "Refund Requests",
-          "href": "/refund/"
+          "label": "Methodology",
+          "href": "/methodology/"
         }
       ]
     }
@@ -821,11 +751,5 @@
       "payment_platform"
     ]
   },
-  "analyticsTags": {
-    "ga4": "G-GPSLELDDEW",
-    "plausible": {
-      "src": "https://plausible.shipsolo.io/js/script.js",
-      "domain": "bankstatementconverteronline.com"
-    }
-  }
+  "analyticsTags": {}
 }

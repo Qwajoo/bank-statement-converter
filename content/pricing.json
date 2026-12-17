@@ -1,100 +1,11 @@
 {
-  "title": "Bank Statement Converter Pricing",
-  "description": "Bank Statement Converter pricing for regular statement work. Compare Professional and Practice plans, monthly or yearly billing, and processing limits.",
-  "h1": "Bank Statement Converter Pricing",
-  "heroText": "Plans for professionals who prepare statements regularly and practices handling several clients.",
+  "title": "Pricing \u2014 Bank Statement Converter",
+  "description": "Start free locally at 5 pages/day, buy a $10 200-page pack valid 12 months, or choose Plus ($15/mo, $150/yr) and Studio ($29/mo, $290/yr).",
+  "h1": "Simple pricing for every reconciliation",
+  "heroText": "Free 5 pages/day, a 200-page pack, Plus, or Studio.",
   "ctas": [],
-  "sections": [
-    {
-      "id": "plans",
-      "title": "Plans for recurring statement work",
-      "body": "The free converter is available now. Paid plans are not open for purchase; the prices below describe the planned subscriptions, not an active checkout. Use the [PDF to Excel & CSV converter](/) to check whether your statement layout is readable before considering a future subscription.",
-      "items": [
-        {
-          "title": "Free — available now",
-          "body": "$0. Process one text-based PDF at a time on your device, inspect its transactions and download the complete CSV or native XLSX workbook without signing in. Scans and photographs are not supported."
-        },
-        {
-          "title": "Professional — planned monthly subscription",
-          "body": "Planned at $29/month for recurring statement work. Batch processing, reusable settings and review reports are not available in the current free converter."
-        },
-        {
-          "title": "Professional — planned yearly subscription",
-          "body": "Planned at $24.17/month, billed $290 yearly. The annual total would replace twelve monthly payments; yearly billing would keep the same monthly allowances."
-        },
-        {
-          "title": "Practice — planned monthly subscription",
-          "body": "Planned at $59/month for larger client workloads. This subscription is not currently sold, and selecting a file does not enrol you in a plan."
-        },
-        {
-          "title": "Practice — planned yearly subscription",
-          "body": "Planned at $49.17/month, billed $590 yearly. There is no payment or automatic renewal to cancel when using the current free tool."
-        }
-      ]
-    },
-    {
-      "id": "comparison",
-      "title": "Planned paid processing limits",
-      "body": "These are the proposed paid-plan allowances, not capabilities unlocked in the current converter. No subscription can be purchased here. The free tool accepts a single file and exports the table it extracts; it does not provide batch uploads or a monthly usage dashboard.",
-      "table": {
-        "caption": "Paid plan limits; yearly billing keeps monthly allowances",
-        "columns": [
-          "Limit",
-          "Professional",
-          "Practice"
-        ],
-        "rows": [
-          {
-            "cells": [
-              "Uses per month",
-              "100",
-              "300"
-            ]
-          },
-          {
-            "cells": [
-              "Pages per month",
-              "1000",
-              "3000"
-            ]
-          },
-          {
-            "cells": [
-              "Files per batch",
-              "10",
-              "30"
-            ]
-          },
-          {
-            "cells": [
-              "Maximum pages per file",
-              "100",
-              "200"
-            ]
-          }
-        ]
-      }
-    },
-    {
-      "id": "faq",
-      "title": "Availability and billing questions",
-      "body": "No payment details are required for free conversion. Read the [service terms](/terms/) for the scope of the current service, or ask [support](/contact/) about availability without attaching a financial document."
-    }
-  ],
-  "faq": [
-    {
-      "question": "Can I buy a yearly plan now?",
-      "answer": "No. Paid sales are paused. The yearly figures describe planned subscriptions only; there is no active checkout or payment collection on this page."
-    },
-    {
-      "question": "Do I need to cancel after trying the converter?",
-      "answer": "No. Using the free converter does not create a subscription. For an existing billing question, contact support with the receipt reference, not payment card details."
-    },
-    {
-      "question": "How do I request a refund for an existing payment?",
-      "answer": "Follow the [refunds and cancellation policy](/refunds/) and describe the billing or service issue through the contact form. Mandatory consumer rights are unaffected."
-    }
-  ],
+  "sections": [],
+  "faq": [],
   "schema": {
     "@context": "https://schema.org",
     "@graph": [

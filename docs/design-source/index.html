@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bank Statement Converter — PDF to CSV &amp; Native XLSX</title>
+  <meta name="description" content="Convert text-based PDF bank statements to CSV and native XLSX locally in your browser (5 free pages/day). Verify every row against the original PDF.">
+  <meta name="robots" content="index, follow">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <!-- Logo B: Double-aperture B mark (no shield/lock cliche) -->
+        <svg class="brand-mark" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <rect width="28" height="28" rx="6" fill="#9B1D42"/>
+          <path d="M8 6.5h6.5a4 4 0 0 1 0 8H8v-8Zm0 8h7.2a4.25 4.25 0 0 1 0 8.5H8v-8.5Z" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/>
+          <circle cx="14" cy="10.5" r="1.4" fill="#FFFFFF"/>
+          <circle cx="14.5" cy="18.75" r="1.4" fill="#FFFFFF"/>
+        </svg>
+        <span>Bank Statement Converter</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" onclick="document.getElementById('primary-nav').classList.toggle('is-open')">Menu</button>
+      <nav id="primary-nav" class="nav-links" aria-label="Primary">
+        <a href="pricing.html">Pricing</a>
+        <a href="methodology.html">Methodology</a>
+        <button class="nav-account-btn" type="button" onclick="openAccountModal()">Account</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- 首屏工具区：1440×900 一屏闭环（P04 / P29），工具上方无导语 -->
+    <section id="tool" class="tool-stage" aria-labelledby="tool-h1">
+      <div class="container">
+        <div class="tool-heading-row">
+          <h1 id="tool-h1" class="tool-h1">Bank Statement Converter</h1>
+          <span id="plan-pill" class="plan-status-pill">Free: 5 pages/day · Browser-local</span>
+        </div>
+
+        <div class="tool-shell">
+          <!-- Solid-border Upload Area: owns "Choose PDF" (NO duplicate primary button) -->
+          <div id="upload-area" class="upload-area" role="button" tabindex="0" aria-label="Choose a PDF bank statement from your device">
+            <div class="upload-copy">
+              <span id="upload-label" class="upload-label">Choose PDF</span>
+              <span id="upload-sub" class="upload-sub">Drop a text-based PDF bank statement here, or click to select from your device.</span>
+            </div>
+            <span class="upload-trigger-chip">Choose PDF</span>
+          </div>
+
+          <!-- Single Solid Primary Button + Max 1 Secondary Button -->
+          <div class="tool-action-row">
+            <button id="convert-btn" class="btn btn-primary" type="button" aria-disabled="true">Convert statement</button>
+            <!-- Try a sample: shown only when permissioned commercial-safe anonymized sample is ready (P24) -->
+            <button id="sample-btn" class="btn btn-secondary" type="button" title="Shown only when permissioned sample is ready">Try a sample</button>
+            <button id="clear-btn" class="link-quiet" type="button" hidden>Clear file</button>
+            <details style="margin-left:auto;">
+              <summary class="link-quiet" style="list-style:none;">Export options</summary>
+              <div style="margin-top:8px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+                <label style="font-size:13px;display:inline-flex;align-items:center;gap:6px;">
+                  <span>Date format</span>
+                  <select class="input-select" aria-label="Date format">
+                    <option value="iso">YYYY-MM-DD</option>
+                    <option value="us">MM/DD/YYYY</option>
+                    <option value="uk">DD/MM/YYYY</option>
+                  </select>
+                </label>
+                <label style="font-size:13px;display:inline-flex;align-items:center;gap:6px;">
+                  <input type="checkbox" checked>
+                  <span>Include running balance column</span>
+                </label>
+              </div>
+            </details>
+          </div>
+
+          <p id="tool-helper" class="tool-helper-line">Select a PDF statement to convert. Runs locally in your browser (5 free pages/day); closing this tab clears unsaved data.</p>
+
+          <!-- Dynamic State Container (renders any of the 13 PRD states) -->
+          <div id="state-slot" aria-live="polite">
+            <div class="workbench-empty">
+              <strong style="color:var(--color-ink-900);display:block;margin-bottom:4px;">Your transaction table will appear here</strong>
+              Select a text-based PDF statement to extract rows, inspect source coordinates, and export CSV or native XLSX.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- One Arc 工具下方正文（冻结 706 英文词，85–90ch 阅读宽，P30/P32/P34） -->
+    <section class="prose-section">
+      <div class="container prose-layout">
+        <article class="prose">
+          <h2 id="overview">Convert PDF bank statements to CSV and native XLSX without uploading files</h2>
+          <p>Drop a text-based PDF bank statement into the tool above to extract transactions into a clean, editable table. You can check each row against its exact page position in the original PDF, fix ambiguous dates or debit and credit signs, and export both a UTF-8 CSV and a true native XLSX workbook—with no signup and no server upload.</p>
+
+          <h3 id="how-it-works">How local statement conversion works</h3>
+          <ol>
+            <li><strong>Read text coordinates in your browser</strong>: The tool reads text positions directly from your PDF inside browser memory. Your statement, unlock password, and transaction lines stay on your device.</li>
+            <li><strong>Rebuild transaction rows</strong>: Repeated page headers and footers are filtered out, multi-line descriptions are joined across page breaks, and uncategorized candidate rows remain visible so nothing disappears silently.</li>
+            <li><strong>Verify against the original page</strong>: Select any transaction row to inspect its source location on the PDF page. When your statement includes opening and closing balances, the tool runs a balance check (opening balance plus credits minus debits compared to closing balance) and flags any difference.</li>
+            <li><strong>Export ready-to-calculate files</strong>: Download a clean UTF-8 CSV or a native XLSX spreadsheet with real numeric amounts and real date cells—ready for Excel formulas, sorting, QuickBooks, or Xero import.</li>
+          </ol>
+
+          <h3 id="why-verify">Why verify rows instead of trusting blind exports</h3>
+          <p>Most bookkeeping rework happens after download: a negative sign flips, a wrapped description splits into two rows, or a fake <code>.xls</code> file turns out to be plain tab-separated text that breaks Excel formulas. Keeping the source PDF beside your editable table lets you catch formatting edge cases before they reach your ledger.</p>
+          <p>When a date format or debit/credit direction is ambiguous, the tool highlights the row as a warning instead of guessing silently or locking your file. You stay in control of every adjustment before exporting.</p>
+
+          <h3 id="limits">Supported statements and honest limits</h3>
+          <ul>
+            <li><strong>Works with</strong>: English, text-based PDF bank statements downloaded directly from online banking portals, including password-protected PDFs when you enter your password locally.</li>
+            <li><strong>Does not support yet</strong>: Scanned image PDFs or phone photos of paper statements (no OCR in this release). If your PDF contains no selectable text, download the original digital statement from your bank portal instead.</li>
+            <li><strong>Independent tool</strong>: Bank Statement Converter is an independent utility and is not affiliated with any bank, Excel, QuickBooks, or Xero. Read our <a href="methodology.html">conversion methodology</a> and <a href="security.html">file security model</a> for full details.</li>
+          </ul>
+
+          <h3 id="faq">Frequently asked questions</h3>
+          <div class="faq-list">
+            <div class="faq-item">
+              <h4>Is my bank statement uploaded to a server?</h4>
+              <p>No. Both free single-file conversions and paid batch workflows run locally in your web browser. You can confirm zero file upload in your browser Network tab while converting.</p>
+            </div>
+            <div class="faq-item">
+              <h4>What is the difference between CSV and native XLSX output?</h4>
+              <p>Your CSV export uses UTF-8 encoding with standardized columns (<code>Date</code>, <code>Description</code>, <code>Debit</code>, <code>Credit</code>, <code>Balance</code>) and formula-injection protection that preserves negative numbers. Your XLSX export is a genuine OpenXML workbook where amounts are stored as numbers and dates as real Excel dates—not tab-separated text renamed to <code>.xls</code>.</p>
+            </div>
+            <div class="faq-item">
+              <h4>Do I need an account to convert a statement?</h4>
+              <p>No. Single-file conversion, row-by-row source verification, and both CSV and native XLSX downloads are free with no signup. Paid plans add local batch conversion, saved column and delimiter presets, and standalone review reports for recurring monthly bookkeeping.</p>
+            </div>
+            <div class="faq-item">
+              <h4>How does the tool handle password-protected PDFs?</h4>
+              <p>If your bank encrypts statements with a password, you can enter it in the local prompt to open the file inside browser memory. Your password is never transmitted or stored, and the tool never bypasses document encryption.</p>
+            </div>
+            <div class="faq-item">
+              <h4>What happens if a row looks uncertain or balances do not match?</h4>
+              <p>Uncertain dates, ambiguous debit or credit signs, and balance mismatches are flagged clearly for your review. You can edit values, restore excluded candidate rows, or proceed with warnings visible—nothing is hidden from you.</p>
+            </div>
+            <div class="faq-item">
+              <h4>Why does a scanned PDF fail to convert?</h4>
+              <p>This version extracts selectable text coordinates rather than running optical character recognition (OCR). When a PDF contains only scanned images, the tool stops clearly and advises exporting a text-based PDF from your bank.</p>
+            </div>
+          </div>
+
+          <!-- One Arc 页尾收口：用工具自身动词链回本页工具（P34，不推新 Offer） -->
+          <div class="arc-footer-cta">
+            <strong>Ready to reconcile your next statement?</strong>
+            <a class="btn btn-primary" href="#tool">Convert a PDF statement above</a>
+          </div>
+        </article>
+
+        <aside class="toc-rail" aria-label="On this page">
+          <p class="toc-rail-title">On this page</p>
+          <a href="#overview">Overview</a>
+          <a href="#how-it-works">How it works</a>
+          <a href="#why-verify">Row verification</a>
+          <a href="#limits">Scope &amp; limits</a>
+          <a href="#faq">FAQ</a>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer: Fixed 9-route contract; /about/ excluded in v1 until owner bio is confirmed -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Bank Statement Converter · Runs locally in your browser</span>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="index.html">Converter</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="methodology.html">Methodology</a>
+        <a href="contact.html">Contact</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="terms.html">Terms</a>
+        <a href="security.html">Security</a>
+        <a href="refunds.html">Refunds</a>
+      </nav>
+    </div>
+  </footer>
+
+  <!-- In-place Account / Billing Modal (No extra public routes) -->
+  <div id="account-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="account-modal-title">
+    <div class="modal-dialog">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h2 id="account-modal-title" style="margin:0;font-size:20px;">Account &amp; Billing</h2>
+        <button class="link-quiet" type="button" onclick="closeAccountModal()">Close</button>
+      </div>
+      <p style="font-size:14px;color:var(--color-ink-500);margin:0 0 16px;">Sign in to manage your 200-page pack, Plus, or Studio workflows and pancake.waffo.ai billing. Free 5 pages/day conversion never requires an account.</p>
+      <label style="display:block;font-size:13px;font-weight:600;margin-bottom:6px;" for="acc-email">Work email</label>
+      <input id="acc-email" class="input-text" style="width:100%;margin-bottom:14px;" type="email" placeholder="bookkeeper@example.com">
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <a class="btn btn-secondary" href="pricing.html">Compare options</a>
+        <button class="btn btn-primary" type="button" onclick="closeAccountModal()">Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function openAccountModal() { document.getElementById('account-modal').classList.add('is-open'); }
+    function closeAccountModal() { document.getElementById('account-modal').classList.remove('is-open'); }
+
+    // 13-State Design Source Preview Engine (controlled cleanly via ?state= for QA/screenshots)
+    (function () {
+      const state = new URLSearchParams(window.location.search).get('state') || 'empty';
+      const slot = document.getElementById('state-slot');
+      const btn = document.getElementById('convert-btn');
+      const clearBtn = document.getElementById('clear-btn');
+      const helper = document.getElementById('tool-helper');
+      const pill = document.getElementById('plan-pill');
+      const upLabel = document.getElementById('upload-label');
+
+      const workbenchHTML = (flaggedMode, completeMode) => `
+        <div class="status-panel ${completeMode ? 'status-panel--ok' : 'status-panel--warn'}">
+          <p class="status-title">${completeMode ? 'Ready to export (4 sample rows verified)' : '4 transactions found · 1 item to review'}</p>
+          <p class="status-desc">${completeMode
+            ? 'Balance check: Matched ($1,250.00 opening + $3,400.00 credits - $618.40 debits = $4,031.60 closing).'
+            : 'Check flagged dates, signs, and balance differences against the original PDF before downloading.'}</p>
+        </div>
+        <div class="workbench-grid">
+          <div class="pane-card pane-card--source-desktop">
+            <div class="pane-header"><span>Original PDF · Page 1 of 2 (Illustrative Layout)</span><span>Local memory</span></div>
+            <div class="pdf-source-preview">
+              <div class="pdf-line">Statement Period: 2026-11-01 to 2026-11-30 · Opening Balance: 1,250.00</div>
+              <div class="pdf-line">2026-11-02  CLIENT RETAINER DEPOSIT               +3,400.00   4,650.00</div>
+              <div class="pdf-line is-linked">2026-11-05  CLOUD HOSTING INVOICE #4421             (412.50)  4,237.50</div>
+              <div class="pdf-line">2026-11-11  OFFICE SUPPLIES WAREHOUSE               -145.90   4,091.60</div>
+              <div class="pdf-line">2026-11-18  MONTHLY BANK FEE                         -60.00   4,031.60</div>
+              <div class="pdf-line">Closing Balance: 4,031.60</div>
+            </div>
+          </div>
+          <div class="pane-card">
+            <div class="pane-header"><span>Extracted Transaction Table</span><span>Editable</span></div>
+            <div class="tx-table-wrap">
+              <table class="tx-table">
+                <thead>
+                  <tr><th>Date</th><th>Description</th><th class="num">Debit</th><th class="num">Credit</th><th class="num">Balance</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td class="tabular">2026-11-02</td><td>CLIENT RETAINER DEPOSIT</td><td class="num"></td><td class="num">3,400.00</td><td class="num">4,650.00</td></tr>
+                  <tr class="${flaggedMode ? 'is-flagged' : 'is-selected'}"><td class="tabular">2026-11-05</td><td>CLOUD HOSTING INVOICE #4421 ${flaggedMode ? '<span class="flag-tag">Check sign</span>' : ''}</td><td class="num">412.50</td><td class="num"></td><td class="num">4,237.50</td></tr>
+                  <tr><td class="tabular">2026-11-11</td><td>OFFICE SUPPLIES WAREHOUSE</td><td class="num">145.90</td><td class="num"></td><td class="num">4,091.60</td></tr>
+                  <tr><td class="tabular">2026-11-18</td><td>MONTHLY BANK FEE</td><td class="num">60.00</td><td class="num"></td><td class="num">4,031.60</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <!-- Mobile Labeled Cards with inline source snippet -->
+            <div class="tx-mobile-cards">
+              <div class="tx-mobile-card ${flaggedMode ? 'is-flagged' : ''}">
+                <div class="tx-mobile-row"><strong class="tabular">2026-11-05</strong><strong class="tabular">Debit 412.50</strong></div>
+                <div style="font-size:13px;margin-top:4px;">CLOUD HOSTING INVOICE #4421 ${flaggedMode ? '<span class="flag-tag">Check sign</span>' : ''}</div>
+                <div class="tx-mobile-snippet">PDF p.1 · 2026-11-05 CLOUD HOSTING INVOICE #4421 (412.50) 4,237.50</div>
+              </div>
+              <div class="tx-mobile-card">
+                <div class="tx-mobile-row"><strong class="tabular">2026-11-02</strong><strong class="tabular">Credit 3,400.00</strong></div>
+                <div style="font-size:13px;margin-top:4px;">CLIENT RETAINER DEPOSIT · Bal 4,650.00</div>
+              </div>
+            </div>
+            <div class="export-bar">
+              <span style="font-size:13px;color:var(--color-ink-500);">${completeMode ? 'Did your file open and calculate properly? <button class="link-quiet" style="min-height:32px;">Yes</button><button class="link-quiet" style="min-height:32px;">No</button>' : 'Warning does not block export (P23).'}</span>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                ${flaggedMode ? '<button class="btn btn-secondary" type="button">Continue with warnings</button>' : ''}
+                <button class="btn btn-secondary" type="button">Download CSV</button>
+                <button class="btn btn-primary" type="button">Download XLSX</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        ${completeMode ? `<div class="upsell-strip"><span>Need more than 5 pages/day, batch upload, or QBO/OFX export? Grab a $10 200-page pack (no renewal) or choose Plus ($15/mo).</span><a class="btn btn-secondary" href="pricing.html">See plans</a></div>` : ''}
+      `;
+
+      if (state === 'ready') {
+        upLabel.textContent = 'november-statement.pdf (5 pages · ready locally)';
+        btn.setAttribute('aria-disabled', 'false');
+        clearBtn.hidden = false;
+        helper.textContent = 'File loaded in browser memory. Click Convert statement to extract transactions locally.';
+      } else if (state === 'processing') {
+        upLabel.textContent = 'november-statement.pdf (5 pages)';
+        btn.setAttribute('aria-disabled', 'true');
+        clearBtn.hidden = false;
+        slot.innerHTML = `
+          <div class="status-panel">
+            <p class="status-title">Reading page 3 of 5</p>
+            <div class="stage-chips">
+              <span class="stage-chip is-done">✓ Read PDF</span>
+              <span class="stage-chip is-active">Rebuild rows</span>
+              <span class="stage-chip">Check balances</span>
+            </div>
+            <div class="progress-track" role="progressbar" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100">
+              <div class="progress-fill" style="width:60%;"></div>
+            </div>
+            <p class="status-desc">Estimating remaining time… Page remains usable while processing locally.</p>
+            <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--color-border-subtle);display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+              <span style="font-size:13px;font-weight:600;">What's this statement for?</span>
+              <button class="stage-chip" type="button">Monthly bookkeeping</button>
+              <button class="stage-chip" type="button">Catch-up bookkeeping</button>
+              <button class="stage-chip" type="button">Reconciliation</button>
+              <button class="link-quiet" type="button">Skip</button>
+              <button class="btn btn-secondary" type="button" style="margin-left:auto;">Cancel</button>
+            </div>
+          </div>`;
+      } else if (state === 'review' || state === 'warning') {
+        upLabel.textContent = 'november-statement.pdf (2 pages)';
+        btn.setAttribute('aria-disabled', 'false');
+        clearBtn.hidden = false;
+        slot.innerHTML = workbenchHTML(true, false);
+      } else if (state === 'complete') {
+        upLabel.textContent = 'november-statement.pdf (2 pages)';
+        btn.setAttribute('aria-disabled', 'false');
+        clearBtn.hidden = false;
+        slot.innerHTML = workbenchHTML(false, true);
+      } else if (state === 'password') {
+        upLabel.textContent = 'protected-statement.pdf (password required)';
+        slot.innerHTML = `
+          <div class="status-panel">
+            <p class="status-title">This PDF is password-protected</p>
+            <p class="status-desc" style="margin-bottom:12px;">Enter the document password to open it locally in your browser. Your password is never sent to any server.</p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <input class="input-text" type="password" placeholder="Document password" aria-label="Document password" style="min-width:240px;">
+              <button class="btn btn-primary" type="button">Open PDF</button>
+              <button class="link-quiet" type="button">Cancel</button>
+            </div>
+          </div>`;
+      } else if (state === 'error-scan') {
+        slot.innerHTML = `
+          <div class="status-panel status-panel--error">
+            <p class="status-title">Scanned PDF detected (no selectable text)</p>
+            <p class="status-desc" style="margin-bottom:12px;">This PDF contains images instead of selectable text. Download the original text-based PDF from your bank portal.</p>
+            <button class="btn btn-secondary" type="button">Choose another PDF</button>
+          </div>`;
+      } else if (state === 'quota-exceeded') {
+        pill.hidden = false;
+        pill.textContent = 'Daily free limit (5 pages) reached';
+        slot.innerHTML = `
+          <div class="status-panel status-panel--warn">
+            <p class="status-title">Daily free limit (5 pages) reached</p>
+            <p class="status-desc" style="margin-bottom:12px;">Grab a one-time $10 200-page pack (valid 12 months, no renewal) or choose Plus ($15/month, 500 pages/mo).</p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <a class="btn btn-primary" href="pricing.html">Buy 200-page pack ($10)</a>
+              <a class="btn btn-secondary" href="pricing.html">View options</a>
+            </div>
+          </div>`;
+      } else if (state === 'auth-error') {
+        slot.innerHTML = `
+          <div class="status-panel status-panel--error">
+            <p class="status-title">Could not verify paid plan right now</p>
+            <p class="status-desc" style="margin-bottom:12px;">Your local single-file results are still available to export. Retry verification or contact support if this persists.</p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button class="btn btn-primary" type="button">Retry verification</button>
+              <a class="btn btn-secondary" href="contact.html">Contact support</a>
+            </div>
+          </div>`;
+      } else if (state === 'export-oom') {
+        slot.innerHTML = `
+          <div class="status-panel status-panel--error">
+            <p class="status-title">Export interrupted</p>
+            <p class="status-desc" style="margin-bottom:12px;">Your verified transactions are still intact. Free page previews and retry export, or download CSV instead.</p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button class="btn btn-primary" type="button">Retry export</button>
+              <button class="btn btn-secondary" type="button">Download CSV</button>
+            </div>
+          </div>`;
+      } else if (state === 'paid') {
+        pill.hidden = false;
+        pill.textContent = 'Plus · 482 of 500 pages left';
+        upLabel.textContent = 'Choose PDFs (Batch mode active)';
+        slot.innerHTML = workbenchHTML(false, true);
+      } else if (state === 'logged-in-free') {
+        pill.hidden = false;
+        pill.textContent = 'Signed in · Free (5 pages/day)';
+      }
+    })();
+  </script>
+</body>
+</html>

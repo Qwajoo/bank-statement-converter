@@ -1,37 +1,227 @@
-const reply=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store'}});
-const capacities={professional:{pages:1000,batches:100,reports:100,files:10,pagesPerFile:100,bytes:25*1024*1024,presets:10},practice:{pages:3000,batches:300,reports:300,files:30,pagesPerFile:200,bytes:50*1024*1024,presets:50}};
-async function entitlement(env,user){
- const sub=await env.DB.prepare("SELECT * FROM subscriptions WHERE user_id=? AND status IN ('active','trialing') AND period_end>? ORDER BY period_end DESC LIMIT 1").bind(user.id,new Date().toISOString()).first();
- if(!sub||!capacities[sub.plan_id])return {plan:'free',period:null,limits:{pages:0,batches:0,reports:0,files:1,pagesPerFile:20,bytes:10485760,presets:0},remaining:{pages:0,batches:0,reports:0},features:{batch:false,presets:false,reconciliationReport:false}};
- const cap=capacities[sub.plan_id];const used=await env.DB.prepare("SELECT COALESCE(SUM(pages),0) pages,COALESCE(SUM(batches),0) batches,COALESCE(SUM(reports),0) reports FROM usage_reservations WHERE user_id=? AND period_start=? AND (status='committed' OR (status='reserved' AND expires_at>?))").bind(user.id,sub.period_start,new Date().toISOString()).first();
- return {plan:sub.plan_id,period:{start:sub.period_start,end:sub.period_end},limits:cap,remaining:{pages:Math.max(0,cap.pages-used.pages),batches:Math.max(0,cap.batches-used.batches),reports:Math.max(0,cap.reports-used.reports)},features:{batch:true,presets:true,reconciliationReport:true}};
+import config from "../config/approved.json" with { type: "json" };
+const reply = (data, status = 200) =>
+  Response.json(data, {
+    status,
+    headers: { "Cache-Control": "private, no-store" },
+  });
+const enc = new TextEncoder();
+const b64 = (bytes) =>
+  btoa(String.fromCharCode(...bytes))
+    .replaceAll("+", "-")
+    .replaceAll("/", "_")
+    .replaceAll("=", "");
+export async function entitlement(env, user) {
+  if (!env.DB) throw Error("configuration_unavailable");
+  const sub = await env.DB.prepare(
+    "SELECT * FROM bsc_subscriptions WHERE user_id=? AND status='active' AND tier IN ('pack_200','plus','studio') AND period_end>? ORDER BY period_end DESC LIMIT 1",
+  )
+    .bind(user.user_id, new Date().toISOString())
+    .first();
+  if (!sub)
+    return { plan: "free", remaining: null, period: null, configured: false };
+  // Subscription allowance windows remain monthly on annual billing.
+  const anchor = new Date(sub.period_start),
+    now = new Date();
+  let cycle = new Date(anchor);
+  const shift = (n) => {
+    const d = new Date(anchor);
+    d.setUTCDate(1);
+    d.setUTCMonth(anchor.getUTCMonth() + n);
+    const last = new Date(
+      Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0),
+    ).getUTCDate();
+    d.setUTCDate(Math.min(anchor.getUTCDate(), last));
+    return d;
+  };
+  let n =
+    (now.getUTCFullYear() - anchor.getUTCFullYear()) * 12 +
+    now.getUTCMonth() -
+    anchor.getUTCMonth();
+  cycle = shift(n);
+  if (cycle > now) cycle = shift(--n);
+  const reset = new Date(
+    Math.min(shift(n + 1).valueOf(), Date.parse(sub.period_end)),
+  );
+  if (sub.tier !== "pack_200") sub.period_start = cycle.toISOString();
+  const tier = config.tiers.find((t) => t.id === sub.tier);
+  const pages =
+    tier.entitlements.pack_total_pages || tier.entitlements.monthly_page_quota;
+  const files =
+    config[
+      { pack_200: "PACK", plus: "PLUS", studio: "STUDIO" }[sub.tier] +
+        "_MAX_BATCH_FILES"
+    ];
+  const configured =
+    !!env.PERMIT_PRIVATE_JWK &&
+    (sub.tier === "pack_200" || config.QUOTA_ROLLOVER_POLICY === "none");
+  const used = await env.DB.prepare(
+    "SELECT COALESCE(SUM(pages),0) n FROM bsc_reservations WHERE user_id=? AND period_start=? AND (status='committed' OR (status='reserved' AND expires_at>?))",
+  )
+    .bind(user.user_id, sub.period_start, new Date().toISOString())
+    .first();
+  return {
+    plan: sub.tier,
+    period: {
+      start: sub.period_start,
+      end: sub.tier === "pack_200" ? sub.period_end : reset.toISOString(),
+    },
+    remaining: configured ? Math.max(0, pages - used.n) : null,
+    configured,
+    limit: pages,
+    files,
+  };
 }
-export async function usage(request,env,user){
- const url=new URL(request.url);if(!user)return reply({data:null,error:'unauthorized'},401);
- const current=await entitlement(env,user);
- if(url.pathname==='/api/entitlements')return reply({data:current,error:null});
- if(request.method!=='POST')return reply({error:'method_not_allowed'},405);
- if(request.headers.get('Origin')!==url.origin)return reply({error:'forbidden'},403);
- let b;try{b=await request.json();}catch{return reply({error:'invalid_request'},400);}
- if(url.pathname==='/api/usage/reserve'){
-  if(!['batch','report'].includes(b.operation)||!Array.isArray(b.files)||!b.files.length||b.files.some(f=>!Number.isInteger(f.pages)||f.pages<1||!Number.isInteger(f.bytes)||f.bytes<1)||typeof b.idempotencyKey!=='string'||!b.idempotencyKey||b.idempotencyKey.length>160)return reply({error:'invalid_request'},400);
-  if(current.plan==='free')return reply({data:{plan:'free'},error:'plan_required'},403);
-  const pages=b.files.reduce((n,f)=>n+f.pages,0),batches=b.operation==='batch'?1:0,reports=b.operation==='report'?1:0;
-  const old=await env.DB.prepare('SELECT * FROM usage_reservations WHERE user_id=? AND idempotency_key=?').bind(user.id,b.idempotencyKey).first();if(old)return reply({data:{reservationId:old.id,expiresAt:old.expires_at,remaining:current.remaining},error:null});
-  if(b.files.length>current.limits.files||b.files.some(f=>f.pages>current.limits.pagesPerFile||f.bytes>current.limits.bytes))return reply({data:{plan:current.plan,remaining:current.remaining},error:'file_limit'},413);
-  const id=crypto.randomUUID(),now=new Date().toISOString(),expires=new Date(Date.now()+900000).toISOString(),start=current.period.start;
-  // A single conditional INSERT makes quota comparison and reservation atomic in D1.
-  const result=await env.DB.prepare(`INSERT INTO usage_reservations (id,user_id,idempotency_key,operation,pages,batches,reports,status,period_start,expires_at) SELECT ?,?,?,?,?,?,?,'reserved',?,? WHERE (SELECT COALESCE(SUM(pages),0) FROM usage_reservations WHERE user_id=? AND period_start=? AND (status='committed' OR(status='reserved' AND expires_at>?)))+?<=? AND (SELECT COALESCE(SUM(batches),0) FROM usage_reservations WHERE user_id=? AND period_start=? AND (status='committed' OR(status='reserved' AND expires_at>?)))+?<=? AND (SELECT COALESCE(SUM(reports),0) FROM usage_reservations WHERE user_id=? AND period_start=? AND (status='committed' OR(status='reserved' AND expires_at>?)))+?<=?`).bind(id,user.id,b.idempotencyKey,b.operation,pages,batches,reports,start,expires,user.id,start,now,pages,current.limits.pages,user.id,start,now,batches,current.limits.batches,user.id,start,now,reports,current.limits.reports).run();
-  if(!result.meta.changes)return reply({data:{plan:current.plan,remaining:current.remaining},error:'quota_exceeded'},429);
-  return reply({data:{reservationId:id,expiresAt:expires,remaining:(await entitlement(env,user)).remaining},error:null});
- }
- if(!['/api/usage/commit','/api/usage/release'].includes(url.pathname))return reply({error:'not_found'},404);
- const row=await env.DB.prepare('SELECT * FROM usage_reservations WHERE id=? AND user_id=?').bind(b.reservationId||'',user.id).first();if(!row)return reply({error:'reservation_not_found'},404);
- const commit=url.pathname.endsWith('/commit');
- if(commit){
-  if(!b.success||!Number.isInteger(b.processedPages)||b.processedPages<1||b.processedPages>row.pages)return reply({error:'invalid_request'},400);
-  if(row.status!=='committed'&&(row.status!=='reserved'||row.expires_at<new Date().toISOString()))return reply({error:'reservation_expired'},409);
-  await env.DB.prepare("UPDATE usage_reservations SET status='committed',pages=?,committed_at=? WHERE id=? AND user_id=? AND status='reserved'").bind(b.processedPages,new Date().toISOString(),row.id,user.id).run();
- }else await env.DB.prepare("UPDATE usage_reservations SET status='released' WHERE id=? AND user_id=? AND status='reserved'").bind(row.id,user.id).run();
- return reply({data:{committed:commit,released:!commit,remaining:(await entitlement(env,user)).remaining},error:null});
+async function sign(env, row) {
+  const jwk = JSON.parse(env.PERMIT_PRIVATE_JWK);
+  const key = await crypto.subtle.importKey(
+    "jwk",
+    jwk,
+    { name: "ECDSA", namedCurve: "P-256" },
+    false,
+    ["sign"],
+  );
+  const payload = b64(
+    enc.encode(
+      JSON.stringify({
+        user_id: row.user_id,
+        action: row.action,
+        idempotency_key: row.idempotency_key,
+        reservationId: row.id,
+        exp: Date.parse(row.expires_at),
+      }),
+    ),
+  );
+  const signature = b64(
+    new Uint8Array(
+      await crypto.subtle.sign(
+        { name: "ECDSA", hash: "SHA-256" },
+        key,
+        enc.encode(payload),
+      ),
+    ),
+  );
+  const { d, ...publicKey } = jwk;
+  return {
+    permit: payload + "." + signature,
+    publicKey: { ...publicKey, key_ops: ["verify"] },
+    reservationId: row.id,
+    expiresAt: row.expires_at,
+  };
+}
+export async function usage(request, env, user) {
+  if (!user) return reply({ error: "unauthorized" }, 401);
+  const path = new URL(request.url).pathname;
+  const current = await entitlement(env, user);
+  if (request.method === "GET" && path === "/api/entitlements")
+    return reply({ data: current });
+  if (request.method !== "POST")
+    return reply({ error: "method_not_allowed" }, 405);
+  if (request.headers.get("Origin") !== new URL(request.url).origin)
+    return reply({ error: "forbidden" }, 403);
+  const b = await request.json().catch(() => null);
+  if (!b) return reply({ error: "invalid_request" }, 400);
+  if (path.endsWith("/reserve")) {
+    if (
+      !["batch", "report", "settings", "qbo", "ofx", "convert"].includes(
+        b.action,
+      ) ||
+      !Number.isSafeInteger(b.pages) ||
+      b.pages < 1 ||
+      !Number.isSafeInteger(b.files) ||
+      b.files < 1 ||
+      typeof b.idempotency_key !== "string" ||
+      b.idempotency_key.length < 8 ||
+      b.idempotency_key.length > 160
+    )
+      return reply({ error: "invalid_request" }, 400);
+    if (current.plan === "free") return reply({ error: "plan_required" }, 403);
+    if (!current.configured)
+      return reply({ error: "configuration_unavailable" }, 503);
+    if (b.action === "batch" && !Number.isInteger(current.files))
+      return reply({ error: "batch_limit_unconfigured" }, 503);
+    if (Number.isInteger(current.files) && b.files > current.files)
+      return reply({ error: "file_limit" }, 429);
+    let row = await env.DB.prepare(
+      "SELECT * FROM bsc_reservations WHERE user_id=? AND idempotency_key=?",
+    )
+      .bind(user.user_id, b.idempotency_key)
+      .first();
+    if (
+      row &&
+      (row.status !== "reserved" ||
+        row.action !== b.action ||
+        row.pages !== b.pages ||
+        Date.parse(row.expires_at) <= Date.now())
+    )
+      return reply({ error: "reservation_conflict" }, 409);
+    if (!row) {
+      row = {
+        id: crypto.randomUUID(),
+        user_id: user.user_id,
+        action: b.action,
+        idempotency_key: b.idempotency_key,
+        pages: b.pages,
+        period_start: current.period.start,
+        expires_at: new Date(
+          Math.min(Date.now() + 300000, Date.parse(current.period.end)),
+        ).toISOString(),
+      };
+      const result = await env.DB.prepare(
+        "INSERT INTO bsc_reservations(id,user_id,action,idempotency_key,pages,status,period_start,expires_at) SELECT ?,?,?,?,?,'reserved',?,? WHERE (SELECT COALESCE(SUM(pages),0) FROM bsc_reservations WHERE user_id=? AND period_start=? AND(status='committed' OR(status='reserved' AND expires_at>?)))+?<=?",
+      )
+        .bind(
+          row.id,
+          row.user_id,
+          row.action,
+          row.idempotency_key,
+          row.pages,
+          row.period_start,
+          row.expires_at,
+          user.user_id,
+          row.period_start,
+          new Date().toISOString(),
+          b.pages,
+          current.limit,
+        )
+        .run();
+      if (!result.meta.changes) return reply({ error: "quota_exceeded" }, 429);
+    }
+    return reply({ data: await sign(env, row) });
+  }
+  if (!path.endsWith("/commit") && !path.endsWith("/release"))
+    return reply({ error: "not_found" }, 404);
+  const row = await env.DB.prepare(
+    "SELECT * FROM bsc_reservations WHERE id=? AND user_id=?",
+  )
+    .bind(b.reservationId || "", user.user_id)
+    .first();
+  if (!row) return reply({ error: "reservation_not_found" }, 404);
+  const status = path.endsWith("/commit") ? "committed" : "released";
+  if (row.status === status) return reply({ data: { status } });
+  if (row.status !== "reserved" || Date.parse(row.expires_at) <= Date.now())
+    return reply({ error: "reservation_conflict" }, 409);
+  if (
+    status === "committed" &&
+    b.processedPages !== undefined &&
+    (!Number.isSafeInteger(b.processedPages) ||
+      b.processedPages < 1 ||
+      b.processedPages > row.pages)
+  )
+    return reply({ error: "invalid_request" }, 400);
+  if (
+    status === "committed" &&
+    (!current.configured || current.plan === "free")
+  )
+    return reply({ error: "plan_required" }, 403);
+  await env.DB.prepare(
+    "UPDATE bsc_reservations SET status=?,pages=? WHERE id=? AND user_id=? AND status='reserved'",
+  )
+    .bind(
+      status,
+      status === "committed" ? (b.processedPages ?? row.pages) : row.pages,
+      row.id,
+      user.user_id,
+    )
+    .run();
+  return reply({ data: { status } });
 }

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact Support — Bank Statement Converter</title>
+  <meta name="description" content="Reach support for billing questions, statement layout issues, or bug reports.">
+  <meta name="robots" content="noindex, follow">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <svg class="brand-mark" viewBox="0 0 28 28" fill="none" aria-hidden="true"><rect width="28" height="28" rx="6" fill="#9B1D42"/><path d="M8 6.5h6.5a4 4 0 0 1 0 8H8v-8Zm0 8h7.2a4.25 4.25 0 0 1 0 8.5H8v-8.5Z" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/><circle cx="14" cy="10.5" r="1.4" fill="#FFFFFF"/><circle cx="14.5" cy="18.75" r="1.4" fill="#FFFFFF"/></svg>
+        <span>Bank Statement Converter</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="pricing.html">Pricing</a>
+        <a href="methodology.html">Methodology</a>
+        <a href="index.html">Converter</a>
+      </nav>
+    </div>
+  </header>
+  <main class="prose-section">
+    <div class="container prose-single prose">
+      <h1>Contact Support</h1>
+      <p>Questions about billing, a bank layout issue, or a bug? Send us a message below or email <code>{{CONFIG:SUPPORT_EMAIL_OR_FORM_ENDPOINT}}</code>.</p>
+      <form class="tool-shell" style="margin-top:20px;display:grid;gap:14px;" action="{{CONFIG:SUPPORT_EMAIL_OR_FORM_ENDPOINT}}" method="post">
+        <div>
+          <label for="c-email" style="display:block;font-size:13px;font-weight:600;margin-bottom:6px;">Your email</label>
+          <input id="c-email" class="input-text" style="width:100%;" type="email" required placeholder="you@example.com">
+        </div>
+        <div>
+          <label for="c-topic" style="display:block;font-size:13px;font-weight:600;margin-bottom:6px;">Topic</label>
+          <select id="c-topic" class="input-select" style="width:100%;">
+            <option>Billing &amp; Refunds</option>
+            <option>Statement Layout Issue</option>
+            <option>Bug Report</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div>
+          <label for="c-msg" style="display:block;font-size:13px;font-weight:600;margin-bottom:6px;">Message</label>
+          <textarea id="c-msg" class="input-text" style="width:100%;min-height:130px;padding:10px 12px;" required placeholder="Describe the issue. Do not paste sensitive client account numbers or full statements."></textarea>
+        </div>
+        <div>
+          <button class="btn btn-primary" type="submit">Send message</button>
+        </div>
+      </form>
+      <p style="font-size:14px;margin-top:16px;">We monitor this inbox directly. Include your browser version and bank statement format notes (without confidential client data) for faster help.</p>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Bank Statement Converter · Runs locally in your browser</span>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="index.html">Converter</a><a href="pricing.html">Pricing</a><a href="methodology.html">Methodology</a><a href="contact.html">Contact</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="security.html">Security</a><a href="refunds.html">Refunds</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

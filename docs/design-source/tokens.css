@@ -1,0 +1,84 @@
+/* ==========================================================================
+   Bank Statement Converter — Design Tokens (06 Design Source)
+   1+1+1 Formula:
+   - 1 Palette: Berry Red accent + Cool White canvas + Crisp White work surface
+   - 1 Typography: Public Sans + tabular-nums for financial figures
+   - 1 Signature Element: B-Aperture mark & synchronized source-to-row rail
+   ========================================================================== */
+
+:root {
+  /* Palette — Brand Accent (Berry Red) */
+  --color-berry-50: #fdf2f5;
+  --color-berry-100: #fbe4eb;
+  --color-berry-200: #f6c7d5;
+  --color-berry-600: #9b1d42; /* Primary CTA & focus accent (WCAG AA 7.4:1 on white) */
+  --color-berry-700: #7d1535; /* Hover */
+  --color-berry-800: #610e28; /* Active / Pressed */
+  --color-berry-disabled-bg: #d9a7b6;
+  --color-berry-disabled-text: #ffffff;
+
+  /* Palette — Neutrals (Cool White & Ink) */
+  --color-canvas: #f4f6f9;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #f8fafc;
+  --color-surface-hover: #eef2f6;
+  --color-ink-900: #111827;
+  --color-ink-700: #334155;
+  --color-ink-500: #526071;
+  --color-border-strong: #94a3b8;
+  --color-border: #cbd5e1;
+  --color-border-subtle: #e2e8f0;
+
+  /* Semantic Status Colors */
+  --color-ok-bg: #ecfdf5;
+  --color-ok-border: #a7f3d0;
+  --color-ok-text: #065f46;
+  --color-warn-bg: #fffbeb;
+  --color-warn-border: #fcd34d;
+  --color-warn-text: #92400e;
+  --color-err-bg: #fef2f2;
+  --color-err-border: #fecaca;
+  --color-err-text: #991b1b;
+
+  /* Typography */
+  --font-sans: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  --text-xs: 0.75rem;    /* 12px */
+  --text-sm: 0.875rem;   /* 14px */
+  --text-base: 1rem;     /* 16px */
+  --text-lg: 1.125rem;   /* 18px */
+  --text-xl: 1.375rem;   /* 22px */
+  --text-2xl: 1.75rem;   /* 28px */
+  --text-3xl: 2.25rem;   /* 36px */
+
+  --leading-tight: 1.25;
+  --leading-body: 1.6;
+
+  /* Layout & Measure */
+  --container-max: 1200px;
+  --prose-measure: 86ch; /* P32: 85-90 character reading measure */
+  --touch-min: 44px;     /* P06: >=44px touch target */
+
+  /* Spacing Scale (4px base) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* Radii & Elevation (Restrained, crisp) */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --shadow-surface: 0 1px 2px rgba(17, 24, 39, 0.05), 0 4px 16px rgba(17, 24, 39, 0.04);
+  --shadow-modal: 0 20px 48px rgba(17, 24, 39, 0.18);
+
+  /* Focus Ring (Dual-layer high contrast) */
+  --focus-ring: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-berry-600);
+}
