@@ -32,6 +32,13 @@ export async function currentSession(request, env) {
     .bind(await digest(value), new Date().toISOString())
     .first();
 }
+export function safeReturnPath(value, origin) {
+  try {
+    if (!value?.startsWith('/') || /[\\\u0000-\u0020]/.test(decodeURIComponent(value)) || decodeURIComponent(value).startsWith('//')) return '/';
+    const target = new URL(value, origin);
+    return target.origin === origin ? target.pathname + target.search + target.hash : '/';
+  } catch { return '/'; }
+}
 export async function authApi(request, env, url) {
   const path = url.pathname;
   if (path === "/api/auth/config")
@@ -45,7 +52,7 @@ export async function authApi(request, env, url) {
       csrf_token: s?.csrf_token || null,
     });
   }
-  if (path === "/api/auth/google") {
+  if (path === "/api/auth/google" || path === "/api/auth/google/start") {
     if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET)
       return request.headers.get("Accept")?.includes("text/html")
         ? Response.redirect(
@@ -54,9 +61,8 @@ export async function authApi(request, env, url) {
           )
         : json({ error: "google_auth_not_configured" }, 409);
     const state = token(),
-      returnTo = url.searchParams.get("return_to") || "/";
-    const safeReturn =
-      returnTo.startsWith("/") && !returnTo.startsWith("//") ? returnTo : "/";
+      returnTo = url.searchParams.get("returnTo") || url.searchParams.get("return_to") || "/";
+    const safeReturn = safeReturnPath(returnTo, url.origin);
     await env.DB.prepare(
       "INSERT INTO oauth_states(id,return_to,expires_at) VALUES(?,?,?)",
     )
@@ -142,7 +148,7 @@ export async function authApi(request, env, url) {
         )
         .run();
       const headers = new Headers({
-        Location: url.origin + saved.return_to,
+        Location: url.origin + safeReturnPath(saved.return_to, url.origin),
         "Cache-Control": "no-store",
       });
       headers.append("Set-Cookie", cookie("bsc_session", session, 2592000));

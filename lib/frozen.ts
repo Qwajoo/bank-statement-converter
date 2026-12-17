@@ -27,6 +27,10 @@ export function frozen(path: string) {
   if (path === "/contact/") {
     html = html.replace('action="{{CONFIG:SUPPORT_EMAIL_OR_FORM_ENDPOINT}}"', 'action="/api/_site/contact"');
   }
+  html = html.replace(/<div id="(?:account|checkout)-modal"[\s\S]*?(?=<script|<\/body>)/, "");
+  if (!html.includes('class="menu-toggle"')) html = html.replace(/<nav class="nav-links"/, '<button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" onclick="togglePrimaryNav()">Menu</button><nav id="primary-nav" class="nav-links"');
+  if (!html.includes('nav-account-btn')) html = html.replace(/(<nav[^>]*class="nav-links"[^>]*>)([\s\S]*?)(<\/nav>)/, '$1$2<button class="nav-account-btn" type="button" onclick="openAccountModal()">Account</button>$3');
+  html = html.replace('</body>', `<div id="account-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="account-modal-title"><div class="modal-dialog"><div style="display:flex;justify-content:space-between;align-items:center"><h2 id="account-modal-title">Account &amp; Billing</h2><button class="link-quiet" type="button" onclick="closeAccountModal()">Close</button></div><p id="checkout-summary">Sign in to manage your account.</p><p id="account-identity"></p><p id="account-status" role="status" aria-live="polite"></p><a id="account-google" class="btn btn-primary" href="/api/auth/google/start?returnTo=%2F%3Faccount%3D1">Continue with Google</a><button id="account-proceed" class="btn btn-primary" type="button" hidden>Proceed to pancake.waffo.ai</button></div></div></body>`);
   const title = html
     .match(/<title>(.*?)<\/title>/s)![1]
     .replaceAll("&amp;", "&");

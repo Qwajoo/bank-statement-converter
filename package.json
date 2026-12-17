@@ -15,7 +15,7 @@
     "cf-build": "opennextjs-cloudflare build",
     "cf-preview": "opennextjs-cloudflare preview",
     "local": "wrangler dev --env preview --local --port 8787 --ip 127.0.0.1",
-    "test": "node checks/engine.mjs && node checks/contract.mjs"
+    "test": "node checks/engine.mjs && node checks/contract.mjs && node checks/account-flow.mjs && node checks/share-tool.mjs"
   },
   "dependencies": {
     "@opennextjs/cloudflare": "1.20.16",
