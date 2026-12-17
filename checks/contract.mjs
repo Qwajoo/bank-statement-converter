@@ -49,3 +49,11 @@ db.prepare('INSERT INTO bsc_subscriptions(id,user_id,tier,status,period_start,pe
 const plus=await usage(new Request('http://localhost/api/entitlements'),env,{user_id:'plus-user'});
 assert.equal((await plus.json()).data.configured,true);
 console.log('Approved monthly reset policy and persisted contact validation passed');
+const {authApi,currentSession,digest}=await import('../backend/auth.mjs');
+db.prepare('INSERT INTO users(id,email,created_at) VALUES(?,?,?)').run('logout-fixture','fixture@example.com',new Date().toISOString());
+db.prepare('INSERT INTO sessions(id,user_id,csrf_token,expires_at) VALUES(?,?,?,?)').run(await digest('local-fixture-session'),'logout-fixture','fixture-csrf',new Date(Date.now()+60000).toISOString());
+const logoutRequest=csrf=>new Request('http://localhost/api/auth/logout',{method:'POST',headers:{Origin:'http://localhost',Cookie:'bsc_session=local-fixture-session','X-CSRF-Token':csrf}});
+assert.equal((await authApi(logoutRequest('bad'),env,new URL('http://localhost/api/auth/logout'))).status,403);
+assert.equal((await authApi(logoutRequest('fixture-csrf'),env,new URL('http://localhost/api/auth/logout'))).status,200);
+assert.equal(await currentSession(logoutRequest('fixture-csrf'),env),null);
+console.log('CSRF-protected logout invalidates server session');

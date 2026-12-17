@@ -1,4 +1,4 @@
-﻿import { readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import config from "../config/approved.json";
 export const paths = [
   "/",
@@ -30,6 +30,8 @@ export function frozen(path: string) {
   html = html.replace(/<div id="(?:account|checkout)-modal"[\s\S]*?(?=<script|<\/body>)/, "");
   if (!html.includes('class="menu-toggle"')) html = html.replace(/<nav class="nav-links"/, '<button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" onclick="togglePrimaryNav()">Menu</button><nav id="primary-nav" class="nav-links"');
   if (!html.includes('nav-account-btn')) html = html.replace(/(<nav[^>]*class="nav-links"[^>]*>)([\s\S]*?)(<\/nav>)/, '$1$2<button class="nav-account-btn" type="button" onclick="openAccountModal()">Account</button>$3');
+  html = html.replace(/<button class="nav-account-btn"[\s\S]*?<\/button>/, "");
+  html = html.replace('</nav>', '</nav><div class="account-area"><button class="account-trigger" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="header-account-menu" data-action="openAccountModal()">Sign in</button><div id="header-account-menu" class="header-account-menu" role="menu" aria-label="Your account" hidden><p id="header-account-email"></p><p id="header-account-plan" role="status" aria-live="polite"></p><a href="/pricing/" role="menuitem">Pricing / Upgrade</a><button id="account-sign-out" class="link-quiet" role="menuitem" type="button">Sign out</button></div></div>');
   html = html.replace('</body>', `<div id="account-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="account-modal-title"><div class="modal-dialog"><div style="display:flex;justify-content:space-between;align-items:center"><h2 id="account-modal-title">Account &amp; Billing</h2><button class="link-quiet" type="button" onclick="closeAccountModal()">Close</button></div><p id="checkout-summary">Sign in to manage your account.</p><p id="account-identity"></p><p id="account-status" role="status" aria-live="polite"></p><a id="account-google" class="btn btn-primary" href="/api/auth/google/start?returnTo=%2F%3Faccount%3D1">Continue with Google</a><button id="account-proceed" class="btn btn-primary" type="button" hidden>Proceed to pancake.waffo.ai</button></div></div></body>`);
   const title = html
     .match(/<title>(.*?)<\/title>/s)![1]

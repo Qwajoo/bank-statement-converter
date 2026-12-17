@@ -145,6 +145,7 @@ export function StatementTool(_: { s?: UiStrings }) {
       setSignedIn(!!s.user);
       setUserId(s.user?.id || "");
       if (s.user) setAccount(await api("/api/entitlements"));
+      else setAccount(null);
       setAccountError(false);
     } catch {
       setAccountError(true);
@@ -152,7 +153,9 @@ export function StatementTool(_: { s?: UiStrings }) {
   }
   useEffect(() => {
     void verify();
+    window.addEventListener("bsc:account-changed", verify);
     return () => {
+      window.removeEventListener("bsc:account-changed", verify);
       epoch.current++;
     };
   }, []);
@@ -494,6 +497,7 @@ export function StatementTool(_: { s?: UiStrings }) {
             jobs: [...(stored?.day === day ? stored.jobs || [] : []), stamp],
           }),
         );
+      window.dispatchEvent(new Event("bsc:usage-changed"));
       setDownloaded(kind);
       if (state === "export-oom") {
         setState(confirmed ? "complete" : "warning");
