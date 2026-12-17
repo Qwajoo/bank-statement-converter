@@ -1182,3 +1182,4 @@ input[type="checkbox"] {
   .site-header .account-area { margin-left: 12px; }
   .site-header .header-inner { gap: 10px; }
 }
+.account-trigger { min-width: 44px; color: #9B1D42; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }

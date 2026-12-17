@@ -58,7 +58,9 @@ export default function FrozenInteractions() {
         return;
       }
       if (a.includes("open")) {
+        if (el.classList.contains("account-trigger") && !currentUser) return;
         if (el.classList.contains("account-trigger") && currentUser) {
+          e.preventDefault();
           menu.hidden = !menu.hidden;
           trigger.setAttribute("aria-expanded", String(!menu.hidden));
           void refreshQuota();
@@ -83,7 +85,7 @@ export default function FrozenInteractions() {
     const status = document.getElementById("account-status")!;
     let currentUser: {email: string; name?: string} | null = null;
     let csrf = "";
-    const trigger = document.querySelector<HTMLButtonElement>(".account-trigger")!;
+    const trigger = document.querySelector<HTMLAnchorElement>(".account-trigger")!;
     const menu = document.getElementById("header-account-menu")!;
     const plan = document.getElementById("header-account-plan")!;
     const closeMenu = () => { menu.hidden = true; trigger.setAttribute("aria-expanded", "false"); };
@@ -154,7 +156,10 @@ export default function FrozenInteractions() {
       trigger.classList.toggle("is-signed-in", !!currentUser);
       trigger.setAttribute("aria-label", currentUser ? "Account menu" : "Sign in");
       document.getElementById("header-account-email")!.textContent = currentUser?.email || "";
-      trigger.setAttribute("aria-haspopup", currentUser ? "menu" : "dialog");
+      trigger.setAttribute("role", currentUser ? "button" : "link");
+      if (!currentUser) trigger.href = '/api/auth/google/start?returnTo=' + encodeURIComponent(location.pathname + location.search + location.hash);
+      if (currentUser) trigger.setAttribute("aria-haspopup", "menu");
+      else trigger.removeAttribute("aria-haspopup");
       document.getElementById("account-initial")!.textContent = currentUser?.email[0].toUpperCase() || "";
       document.getElementById("header-account-name")!.textContent = currentUser?.name || currentUser?.email.split("@")[0] || "";
       if (!currentUser) { closeMenu(); orderRead++; document.getElementById("account-orders")!.replaceChildren(); }
@@ -206,6 +211,7 @@ export default function FrozenInteractions() {
       finally { button.disabled = false; }
     };
     const keydown = (e: KeyboardEvent) => {
+      if (e.target === trigger && e.key === " " && currentUser) { e.preventDefault(); trigger.click(); return; }
       if (e.key === "Escape") document.querySelector(".modal-backdrop")?.classList.remove("is-open");
       if (menu.hidden) return;
       if (e.key === "Escape") { closeMenu(); trigger.focus(); }
