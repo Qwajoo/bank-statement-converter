@@ -1,6 +1,6 @@
 import {DatabaseSync} from 'node:sqlite';import {generateKeyPairSync,sign as rsaSign} from 'node:crypto';import fs from 'node:fs';import assert from 'node:assert/strict';import {pancake} from '../backend/pancake.mjs';import {usage} from '../backend/usage.mjs';
 const db=new DatabaseSync(':memory:');for(const name of fs.readdirSync('migrations').filter(n=>n.endsWith('.sql')).sort())db.exec(fs.readFileSync('migrations/'+name,'utf8'));
-const DB={prepare(sql){let args=[];return {bind(...a){args=a;return this},async first(){return db.prepare(sql).get(...args)||null},async run(){return {meta:{changes:Number(db.prepare(sql).run(...args).changes)}}}}},async batch(statements){db.exec('BEGIN');try{const r=[];for(const s of statements)r.push(await s.run());db.exec('COMMIT');return r;}catch(e){db.exec('ROLLBACK');throw e;}}};
+const DB={prepare(sql){let args=[];return {bind(...a){args=a;return this},async all(){return {results:db.prepare(sql).all(...args)}},async first(){return db.prepare(sql).get(...args)||null},async run(){return {meta:{changes:Number(db.prepare(sql).run(...args).changes)}}}}},async batch(statements){db.exec('BEGIN');try{const r=[];for(const s of statements)r.push(await s.run());db.exec('COMMIT');return r;}catch(e){db.exec('ROLLBACK');throw e;}}};
 const keys=generateKeyPairSync('rsa',{modulusLength:2048}),env={DB,PANCAKE_ENV:'test',PANCAKE_STORE_ID:'store-fixture',PANCAKE_WEBHOOK_PUBLIC_KEY:keys.publicKey.export({type:'spki',format:'pem'})};db.prepare('INSERT INTO pancake_orders(id,user_id,offer_id,created_at) VALUES(?,?,?,?)').run('order-test','user-test','pack_200_once_v2',new Date().toISOString());
 const event={eventId:'event-test',eventType:'order.completed',data:{orderMerchantExternalId:'order-test',currency:'USD',amount:'10.00',taxAmount:'0.00'}};
 function req(e,valid=true,old=false){const raw=JSON.stringify({mode:'test',storeId:'store-fixture',...e}),t=String(Date.now()-(old?86400000:0)),sig=rsaSign('RSA-SHA256',Buffer.from(t+'.'+raw),keys.privateKey).toString('base64');return new Request('http://localhost/api/pancake/webhook',{method:'POST',headers:{'X-Waffo-Signature':`t=${t},v1=${valid?sig:'invalid'}`},body:raw});}
@@ -20,7 +20,7 @@ try {
  for(const tier of approved.tiers.filter(t=>t.id!=='free')) for(const offer of tier.billing_options){
   const variable=offer.pancake_offer_id.match(/CONFIG:(\w+)/)?.[1];const productId=variable?'PROD_'+'A'.repeat(22):offer.pancake_offer_id;if(variable)env[variable]=productId;env.PANCAKE_MERCHANT_ID='MER_'+'B'.repeat(22);env.PANCAKE_PRIVATE_KEY=keys.privateKey.export({type:'pkcs8',format:'pem'});
   let catalogueAmount=offer.first_charge_amount,created=0;
-  globalThis.fetch=async(url,options)=>{const body=JSON.parse(options.body);if(String(url).endsWith('/v1/graphql'))return Response.json({data:{[offer.period==='one_time'?'onetimeProduct':'subscriptionProduct']:{storeId:env.PANCAKE_STORE_ID,billingPeriod:offer.period,prices:[{currency:'USD',priceInfo:{amount:String(catalogueAmount)}}]}}},{headers:{'x-waffo-environment':'test'}});assert(String(url).endsWith('/v1/actions/checkout/create-session'));assert.equal(body.withTrial,false);assert.equal(body.productId,productId);created++;return Response.json({data:{checkoutUrl:'https://pancake.waffo.ai/local-test',sessionId:'local-session'}},{headers:{'x-waffo-environment':'test'}});};
+  globalThis.fetch=async(url,options)=>{const body=JSON.parse(options.body);if(String(url).endsWith('/v1/actions/auth/issue-session-token')){assert.equal(body.buyerIdentity,'user-test');return Response.json({data:{token:'fixture-only',expiresAt:new Date().toISOString()}},{headers:{'x-waffo-environment':'test'}});}if(String(url).endsWith('/v1/graphql'))return Response.json({data:{[offer.period==='one_time'?'onetimeProduct':'subscriptionProduct']:{storeId:env.PANCAKE_STORE_ID,billingPeriod:offer.period,prices:[{currency:'USD',priceInfo:{amount:String(catalogueAmount)}}]}}},{headers:{'x-waffo-environment':'test'}});assert(String(url).endsWith('/v1/actions/checkout/create-session'));assert.equal(body.withTrial,false);assert.equal(body.productId,productId);created++;return Response.json({data:{checkoutUrl:'https://pancake.waffo.ai/local-test',sessionId:'local-session'}},{headers:{'x-waffo-environment':'test'}});};
   const checkout=()=>pancake(new Request('http://localhost/api/pancake/checkout',{method:'POST',body:JSON.stringify({offer_id:offer.offer_id,amount:1})}),env,{user_id:'user-test',email:'local@example.invalid'});
   assert.equal((await checkout()).status,200);catalogueAmount=1;assert.equal((await checkout()).status,503);assert.equal(created,1);
   const orderId='amount-'+offer.offer_id;db.prepare('INSERT INTO pancake_orders(id,user_id,offer_id,created_at) VALUES(?,?,?,?)').run(orderId,'user-test',offer.offer_id,new Date().toISOString());
@@ -57,3 +57,26 @@ assert.equal((await authApi(logoutRequest('bad'),env,new URL('http://localhost/a
 assert.equal((await authApi(logoutRequest('fixture-csrf'),env,new URL('http://localhost/api/auth/logout'))).status,200);
 assert.equal(await currentSession(logoutRequest('fixture-csrf'),env),null);
 console.log('CSRF-protected logout invalidates server session');
+const {accountApi}=await import('../backend/account.mjs');
+for(const [id,owner] of [['history-a','owner-a'],['history-b','owner-b']])db.prepare('INSERT INTO pancake_orders(id,user_id,offer_id,created_at) VALUES(?,?,?,?)').run(id,owner,'pack_200_once_v2','2026-12-18T00:00:00Z');
+const historyRequest=new Request('http://localhost/api/account/orders?user_id=owner-b');
+assert.equal((await accountApi(historyRequest,env,null)).status,401);
+const history=await accountApi(historyRequest,env,{user_id:'owner-a'});
+assert.match(history.headers.get('Cache-Control'),/no-store/);
+assert.equal(history.headers.get('Vary'),'Cookie');
+assert.equal((await history.json()).orders.length,1);
+db.prepare('UPDATE pancake_orders SET offer_id=? WHERE id=?').run('plus_yearly_v2','history-b');
+const aHistory=(await (await accountApi(historyRequest,env,{user_id:'owner-a'})).json()).orders;
+const bHistory=(await (await accountApi(historyRequest,env,{user_id:'owner-b'})).json()).orders;
+assert.equal(aHistory[0].amount,10);assert.equal(bHistory[0].amount,150);
+assert.equal((await (await accountApi(historyRequest,env,{user_id:'no-orders'})).json()).orders.length,0);
+assert.equal((await accountApi(new Request('http://localhost/api/account/billing',{method:'POST',headers:{Origin:'http://localhost','X-CSRF-Token':'bad'}}),env,{user_id:'owner-a',csrf_token:'right'})).status,403);
+assert.equal((await accountApi(new Request('http://localhost/api/account/billing',{method:'POST',headers:{Origin:'http://localhost','X-CSRF-Token':'right'}}),env,{user_id:'owner-a',csrf_token:'right'})).status,403);
+console.log('Recent orders session ownership, anonymous rejection, empty state, private no-store and billing guard passed');
+try {
+ globalThis.fetch=async(url,options)=>{const b=JSON.parse(options.body);assert.equal(b.buyerIdentity,'plus-user');assert.equal(b.storeId,'STO_'+'A'.repeat(22));return Response.json({data:{portalUrl:'https://pancake.waffo.ai/fixture-portal',token:'fixture-only'}},{headers:{'x-waffo-environment':'test'}});};
+ const req=new Request('http://localhost/api/account/billing',{method:'POST',headers:{Origin:'http://localhost','X-CSRF-Token':'right'}});
+ assert.equal((await accountApi(req,{...env,SHIPSITE_ENVIRONMENT:'production'},{user_id:'plus-user',csrf_token:'right'})).status,503);
+ assert.equal((await accountApi(req,{...env,PANCAKE_STORE_ID:'STO_'+'A'.repeat(22)},{user_id:'plus-user',csrf_token:'right'})).status,200);
+} finally {globalThis.fetch=originalFetch;}
+console.log('Billing portal scoped to session identity and production test isolation passed; no cancellation performed');

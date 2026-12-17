@@ -212,7 +212,8 @@ export async function pancake(request, env, user) {
       (o.period !== "one_time" && entry.billingPeriod !== o.period) ||
       Number(price.priceInfo?.amount) !== o.first_charge_amount)
     return json({ error: "product_price_mismatch" }, 503);
-  const session = await client.checkout.createSession({
+  const session = await client.checkout.authenticated.create({
+    buyerIdentity: user.user_id,
     productId: product,
     currency: "USD",
     withTrial: false,

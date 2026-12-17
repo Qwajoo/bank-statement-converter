@@ -62,6 +62,7 @@ export default function FrozenInteractions() {
           menu.hidden = !menu.hidden;
           trigger.setAttribute("aria-expanded", String(!menu.hidden));
           void refreshQuota();
+          void refreshOrders();
           if (!menu.hidden) menu.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
           return;
         }
@@ -72,21 +73,22 @@ export default function FrozenInteractions() {
         const s = document.getElementById("checkout-summary");
         if (s)
           s.textContent = offer
-            ? "Continue with secure pancake.waffo.ai checkout."
-            : "Manage your account.";
+            ? "Sign in to continue with your selected plan."
+            : "Free conversion does not require an account. Sign in only to keep your paid page credits and orders.";
       }
     };
     const google = document.getElementById("account-google") as HTMLAnchorElement;
     const proceed = document.getElementById("account-proceed") as HTMLButtonElement;
     const identity = document.getElementById("account-identity")!;
     const status = document.getElementById("account-status")!;
-    let currentUser: {email: string} | null = null;
+    let currentUser: {email: string; name?: string} | null = null;
     let csrf = "";
     const trigger = document.querySelector<HTMLButtonElement>(".account-trigger")!;
     const menu = document.getElementById("header-account-menu")!;
     const plan = document.getElementById("header-account-plan")!;
     const closeMenu = () => { menu.hidden = true; trigger.setAttribute("aria-expanded", "false"); };
     const refreshQuota = async () => {
+      const quotaEmail = currentUser?.email;
       let stored = null;
       try { stored = JSON.parse(localStorage.getItem("bsc:free-usage") || "null"); } catch {}
       const free = freeAllowance(stored, config.tiers[0].entitlements.daily_page_quota!, new Date().toISOString().slice(0,10));
@@ -94,20 +96,60 @@ export default function FrozenInteractions() {
       try {
         const r = await fetch("/api/entitlements", {cache:"no-store"});
         if (!r.ok) throw Error();
-        plan.textContent = planLabel((await r.json()).data, free);
+        const data = (await r.json()).data;
+        if (quotaEmail !== currentUser?.email) return;
+        plan.textContent = planLabel(data, free);
+        document.getElementById("account-badge")!.textContent = ({free:"FREE",pack_200:"PACK",plus:"PLUS",studio:"STUDIO"} as Record<string,string>)[data.plan] || "UNKNOWN";
+        document.getElementById("account-period")!.textContent = data.period?.end ? (data.plan === "pack_200" ? "Pack expires " : "Current period ends ") + new Date(data.period.end).toLocaleDateString() + (data.plan === "pack_200" ? "" : " · Renewal status in billing portal") : "Daily allowance resets at 00:00 UTC";
+        document.getElementById("account-billing")!.hidden = !["plus","studio"].includes(data.plan);
       } catch { plan.textContent = "Plan and remaining pages unavailable"; }
+    };
+    let orderRead = 0;
+    const refreshOrders = async () => {
+      const attempt = ++orderRead, email = currentUser?.email;
+      const target = document.getElementById("account-orders")!;
+      target.textContent = "Loading orders…";
+      try {
+        const r = await fetch("/api/account/orders", {cache:"no-store"});
+        if (!r.ok) throw Error();
+        const body = await r.json();
+        if (attempt !== orderRead || currentUser?.email !== email) return;
+        target.replaceChildren();
+        if (!body.orders.length) { target.textContent = "No orders yet"; return; }
+        for (const order of body.orders) {
+          const row = document.createElement("p");
+          row.textContent = new Date(order.date).toLocaleDateString() + " · " + order.plan + " · " + (order.amount == null ? "Amount not recorded" : order.currency + " " + order.amount + " plan price") + " · " + order.status;
+          target.append(row);
+        }
+      } catch { if (attempt === orderRead) target.textContent = "Could not load orders. Please retry."; }
+    };
+    document.getElementById("account-billing")!.onclick = async () => {
+      const button = document.getElementById("account-billing") as HTMLButtonElement;
+      if (button.disabled) return;
+      button.disabled = true;
+      try {
+        const r = await fetch("/api/account/billing", {method:"POST",headers:{"X-CSRF-Token":csrf}});
+        const body = await r.json();
+        if (!r.ok || !body.url) throw Error();
+        location.href = body.url;
+      } catch { document.getElementById("account-period")!.textContent = "Billing portal unavailable. Please retry."; }
+      finally { button.disabled = false; }
     };
     const readUser = async () => {
       const r = await fetch("/api/auth/session", { cache: "no-store" });
       if (!r.ok) throw Error();
       const body = await r.json();
       csrf = body.csrf_token || "";
+      if (currentUser?.email !== body.user?.email) { orderRead++; document.getElementById("account-orders")!.replaceChildren(); closeMenu(); }
       currentUser = body.user || null;
       trigger.textContent = currentUser ? currentUser.email[0].toUpperCase() : "Sign in";
       trigger.classList.toggle("is-signed-in", !!currentUser);
       trigger.setAttribute("aria-label", currentUser ? "Account menu" : "Sign in");
       document.getElementById("header-account-email")!.textContent = currentUser?.email || "";
-      if (!currentUser) closeMenu();
+      trigger.setAttribute("aria-haspopup", currentUser ? "menu" : "dialog");
+      document.getElementById("account-initial")!.textContent = currentUser?.email[0].toUpperCase() || "";
+      document.getElementById("header-account-name")!.textContent = currentUser?.name || currentUser?.email.split("@")[0] || "";
+      if (!currentUser) { closeMenu(); orderRead++; document.getElementById("account-orders")!.replaceChildren(); }
       return currentUser;
     };
     const renderAccount = async () => {
@@ -123,7 +165,7 @@ export default function FrozenInteractions() {
           google.hidden = true;
           proceed.hidden = !offer;
           document.getElementById("checkout-summary")!.textContent = offer ? "Confirm your selected plan." : "Your account";
-          if (!offer) { document.querySelector(".modal-backdrop")?.classList.remove("is-open"); menu.hidden = false; await refreshQuota(); }
+          if (!offer) { void refreshOrders(); document.querySelector(".modal-backdrop")?.classList.remove("is-open"); menu.hidden = false; await refreshQuota(); }
         }
       } catch { status.textContent = "Could not verify your account. You can sign in with Google."; }
     };
@@ -156,6 +198,7 @@ export default function FrozenInteractions() {
       finally { button.disabled = false; }
     };
     const keydown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") document.querySelector(".modal-backdrop")?.classList.remove("is-open");
       if (menu.hidden) return;
       if (e.key === "Escape") { closeMenu(); trigger.focus(); }
       const items = Array.from(menu.querySelectorAll<HTMLElement>('[role="menuitem"]'));
@@ -165,7 +208,10 @@ export default function FrozenInteractions() {
         items[e.key === "Home" ? 0 : e.key === "End" ? items.length-1 : (index + (e.key === "ArrowUp" ? -1 : 1) + items.length) % items.length]?.focus();
       }
     };
-    const outside = (e: MouseEvent) => { if (!(e.target as HTMLElement).closest(".account-area")) closeMenu(); };
+    const outside = (e: MouseEvent) => {
+      if (!(e.target as HTMLElement).closest(".account-area")) closeMenu();
+      if ((e.target as HTMLElement).classList.contains("modal-backdrop")) (e.target as HTMLElement).classList.remove("is-open");
+    };
     const update = () => { void readUser().then(refreshQuota).catch(() => {}); };
     update();
     window.addEventListener("bsc:usage-changed", refreshQuota);

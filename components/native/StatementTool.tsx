@@ -14,7 +14,6 @@ import { xlsxBytes } from "@/lib/statement-xlsx";
 import config from "@/config/approved.json";
 import { accountingBytes } from "@/lib/statement-accounting";
 import { event } from "@/lib/aggregate";
-import { copyToolLink, toolUrl } from "@/lib/share-tool.mjs";
 import type { UiStrings } from "@/lib/ui-strings";
 type Account = {
   plan: string;
@@ -129,9 +128,6 @@ export function StatementTool(_: { s?: UiStrings }) {
     lastExport = useRef<"csv" | "xlsx">("csv"),
     taskNumber = useRef(0);
   const device = () => (innerWidth < 700 ? "mobile" : "desktop");
-  const [shareStatus, setShareStatus] = useState("");
-  const shareTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(() => () => { if (shareTimer.current) clearTimeout(shareTimer.current); }, []);
   const track = (name: string, p: Record<string, unknown> = {}) =>
     event(name, {
       ...base,
@@ -1135,20 +1131,7 @@ export function StatementTool(_: { s?: UiStrings }) {
               )}
             </div>
           )}
-          <button
-            className="link-quiet share-tool"
-            onClick={async () => {
-              track("share_click", { destination_type: "tool" });
-              if (shareTimer.current) clearTimeout(shareTimer.current);
-              const result = await copyToolLink();
-              setShareStatus(result === "copied" ? "Link copied" : result === "shared" ? "Link shared" : "Copy failed. Select and copy the link below.");
-              if (result !== "failed") shareTimer.current = setTimeout(() => setShareStatus(""), 2500);
-            }}
-          >
-            {shareStatus === "Link copied" || shareStatus === "Link shared" ? shareStatus : "Share this tool"}
-          </button>
-          <span role="status" aria-live="polite">{shareStatus}</span>
-          {shareStatus.startsWith("Copy failed") && <input aria-label="Tool link to copy manually" readOnly value={toolUrl} onFocus={e => e.currentTarget.select()} />}
+
         </div>
       </div>
     </section>

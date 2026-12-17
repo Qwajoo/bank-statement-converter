@@ -1,4 +1,5 @@
 import { pancake } from "./pancake.mjs";
+import { accountApi } from "./account.mjs";
 import { authApi, currentSession } from "./auth.mjs";
 import { usage } from "./usage.mjs";
 import { cleanEvent } from "../lib/event-contract.mjs";
@@ -27,6 +28,8 @@ export async function handleApi(request, env) {
       );
     const auth = await authApi(request, env, url);
     if (auth) return auth;
+    if (path === '/api/account/orders' || path === '/api/account/billing')
+      return await accountApi(request,env,await currentSession(request,env));
     if (
       path === "/api/entitlements" ||
       path.startsWith("/api/entitlements/") ||
