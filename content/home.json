@@ -227,5 +227,20 @@
         ]
       }
     ]
+  },
+  "verificationExample": {
+    "updatedDate": "2026-12-17",
+    "updatedLabel": "Last updated: December 17, 2026",
+    "title": "How to check one transaction against the original",
+    "intro": "This bank statement converter keeps a source reference with each exported transaction. This illustrative example explains the bank statement conversion methodology: compare the original line with every exported field, then check the running balance. It is not a result from your file.",
+    "originalTitle": "Original statement — page 2",
+    "originalNote": "Illustrative account activity, with amounts in the same currency.",
+    "previousBalance": "Previous posted balance: 1,000.00.",
+    "exportTitle": "Corresponding exported row",
+    "exportNote": "CSV and Excel use these same seven column names. Shown vertically here so each value is easy to compare.",
+    "arithmeticTitle": "Previous balance − debit + credit = new balance:",
+    "arithmetic": "1,000.00 − 45.50 + 0.00 = 954.50. The debit reduces the balance; the zero credit adds nothing. Compare the previous balance with the preceding posted entry in the original, not with this row’s balance.",
+    "check": "In your result, open Source on the matching row to check page 2 and the original text, then compare against the PDF itself. If a field differs or the arithmetic fails, investigate before exporting.",
+    "cta": "Convert and check your own statement"
   }
 }
