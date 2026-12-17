@@ -1,4 +1,4 @@
-﻿import {DatabaseSync} from 'node:sqlite';import {generateKeyPairSync,sign as rsaSign} from 'node:crypto';import fs from 'node:fs';import assert from 'node:assert/strict';import {pancake} from '../backend/pancake.mjs';import {usage} from '../backend/usage.mjs';
+import {DatabaseSync} from 'node:sqlite';import {generateKeyPairSync,sign as rsaSign} from 'node:crypto';import fs from 'node:fs';import assert from 'node:assert/strict';import {pancake} from '../backend/pancake.mjs';import {usage} from '../backend/usage.mjs';
 const db=new DatabaseSync(':memory:');for(const name of fs.readdirSync('migrations').filter(n=>n.endsWith('.sql')).sort())db.exec(fs.readFileSync('migrations/'+name,'utf8'));
 const DB={prepare(sql){let args=[];return {bind(...a){args=a;return this},async first(){return db.prepare(sql).get(...args)||null},async run(){return {meta:{changes:Number(db.prepare(sql).run(...args).changes)}}}}},async batch(statements){db.exec('BEGIN');try{const r=[];for(const s of statements)r.push(await s.run());db.exec('COMMIT');return r;}catch(e){db.exec('ROLLBACK');throw e;}}};
 const keys=generateKeyPairSync('rsa',{modulusLength:2048}),env={DB,PANCAKE_ENV:'test',PANCAKE_STORE_ID:'store-fixture',PANCAKE_WEBHOOK_PUBLIC_KEY:keys.publicKey.export({type:'spki',format:'pem'})};db.prepare('INSERT INTO pancake_orders(id,user_id,offer_id,created_at) VALUES(?,?,?,?)').run('order-test','user-test','pack_200_once_v2',new Date().toISOString());
@@ -10,8 +10,8 @@ assert.equal((await pancake(new Request('http://localhost/api/pancake/checkout',
 const result={signatureValid:true,signatureInvalidRejected:true,staleRejected:true,eventReplaySafe:true,orderDuplicateSafe:true,unauthorizedRejected:true,subscriptionRows:1,purchaseRows:1,externalCalls:0};fs.writeFileSync('implementation-evidence/v3/payment-results.json',JSON.stringify(result,null,2));console.log(result);
 const pair=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']);env.PERMIT_PRIVATE_JWK=JSON.stringify(await crypto.subtle.exportKey('jwk',pair.privateKey));
 const action=(path,b,user={user_id:'user-test'})=>usage(new Request('http://localhost/api/entitlements/'+path,{method:'POST',headers:{Origin:'http://localhost','Content-Type':'application/json'},body:JSON.stringify(b)}),env,user);
-const payload={action:'qbo',pages:1,files:1,idempotency_key:'quota-test-1'};let response=await action('reserve',payload);assert.equal(response.status,200);const permit=(await response.json()).data;response=await action('reserve',payload);assert.equal((await response.json()).data.reservationId,permit.reservationId);assert.equal((await action('commit',{reservationId:permit.reservationId},{user_id:'other-user'})).status,404);assert.equal((await action('commit',{reservationId:permit.reservationId})).status,200);assert.equal((await action('commit',{reservationId:permit.reservationId})).status,200);assert.equal((await action('reserve',{...payload,pages:200,idempotency_key:'too-many-pages'})).status,429);assert.equal((await action('reserve',{...payload,action:'batch',idempotency_key:'unconfigured-batch'})).status,503);
-result.quotaReservation=true;result.crossAccountBlocked=true;result.commitReplaySafe=true;result.batchPlaceholderBlocked=true;fs.writeFileSync('implementation-evidence/v3/payment-results.json',JSON.stringify(result,null,2));
+const payload={action:'qbo',pages:1,files:1,idempotency_key:'quota-test-1'};let response=await action('reserve',payload);assert.equal(response.status,200);const permit=(await response.json()).data;response=await action('reserve',payload);assert.equal((await response.json()).data.reservationId,permit.reservationId);assert.equal((await action('commit',{reservationId:permit.reservationId},{user_id:'other-user'})).status,404);assert.equal((await action('commit',{reservationId:permit.reservationId})).status,200);assert.equal((await action('commit',{reservationId:permit.reservationId})).status,200);assert.equal((await action('reserve',{...payload,pages:200,idempotency_key:'too-many-pages'})).status,429);assert.equal((await action('reserve',{...payload,action:'batch',files:21,idempotency_key:'over-batch-limit'})).status,429);
+result.quotaReservation=true;result.crossAccountBlocked=true;result.commitReplaySafe=true;result.batchLimitBlocked=true;fs.writeFileSync('implementation-evidence/v3/payment-results.json',JSON.stringify(result,null,2));
 
 // Local SDK transport fixture: no request leaves this process.
 const approved=JSON.parse(fs.readFileSync('config/approved.json','utf8'));
@@ -38,3 +38,14 @@ assert.equal((await pancake(req({...event,storeId:'other-store'}),env)).status,4
 assert.equal((await pancake(req(event),{...env,SHIPSITE_ENVIRONMENT:'production'})).status,503);
 assert.equal((await pancake(new Request('http://localhost/api/pancake/checkout',{method:'POST',body:'{}'}),{...env,PANCAKE_ENV:'prod'},{user_id:'user-test'})).status,503);
 console.log('Store, mode and production test-config isolation fixtures passed');
+const {handleApi}=await import('../backend/api.mjs');
+const contact=(body,origin='http://localhost')=>handleApi(new Request('http://localhost/api/_site/contact',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify(body)}),env);
+const message={email:'release-check@example.com',subject:'Release test',message:'Automated support form verification; no reply required.'};
+assert.equal((await contact(message,'https://other.example')).status,403);
+assert.equal((await contact({...message,message:''})).status,400);
+assert.equal((await contact(message)).status,201);
+assert.equal(db.prepare('SELECT COUNT(*) n FROM contact_messages').get().n,1);
+db.prepare('INSERT INTO bsc_subscriptions(id,user_id,tier,status,period_start,period_end) VALUES(?,?,?,?,?,?)').run('plus-policy-test','plus-user','plus','active',new Date(Date.now()-86400000).toISOString(),new Date(Date.now()+86400000*30).toISOString());
+const plus=await usage(new Request('http://localhost/api/entitlements'),env,{user_id:'plus-user'});
+assert.equal((await plus.json()).data.configured,true);
+console.log('Approved monthly reset policy and persisted contact validation passed');

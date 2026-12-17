@@ -53,7 +53,7 @@ export async function entitlement(env, user) {
     ];
   const configured =
     !!env.PERMIT_PRIVATE_JWK &&
-    (sub.tier === "pack_200" || config.QUOTA_ROLLOVER_POLICY === "none");
+    (sub.tier === "pack_200" || config.QUOTA_ROLLOVER_POLICY === "no_rollover_monthly_reset");
   const used = await env.DB.prepare(
     "SELECT COALESCE(SUM(pages),0) n FROM bsc_reservations WHERE user_id=? AND period_start=? AND (status='committed' OR (status='reserved' AND expires_at>?))",
   )

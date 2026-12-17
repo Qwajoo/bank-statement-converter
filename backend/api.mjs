@@ -53,8 +53,18 @@ export async function handleApi(request, env) {
         .run();
       return json({ ok: true });
     }
-    if (path === "/api/_site/contact")
-      return json({ error: "support_configuration_required" }, 503);
+    if (path === "/api/_site/contact") {
+      if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+      if (!env.DB || !config.SUPPORT_EMAIL_OR_FORM_ENDPOINT)
+        return json({ error: "support_configuration_required" }, 503);
+      const b = await request.json().catch(() => null);
+      if (!b || typeof b.email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(b.email) || b.email.length > 254 || typeof b.message !== "string" || !b.message.trim() || b.message.length > 5000 || typeof b.subject !== "string" || b.subject.length > 120)
+        return json({ error: "invalid_request" }, 400);
+      const id = crypto.randomUUID();
+      await env.DB.prepare("INSERT INTO contact_messages(id,created_at,email,subject,message,page_url) VALUES(?,?,?,?,?,?)")
+        .bind(id, new Date().toISOString(), b.email, b.subject, b.message.trim(), url.origin + "/contact/").run();
+      return json({ received: true, id }, 201);
+    }
     return json({ error: "not_found" }, 404);
   } catch {
     return json({ error: "service_unavailable" }, 503);

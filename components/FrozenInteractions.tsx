@@ -109,23 +109,35 @@ export default function FrozenInteractions() {
     }
     const form = document.querySelector<HTMLFormElement>("form");
     if (form)
-      form.onsubmit = (e) => {
+      form.onsubmit = async (e) => {
         e.preventDefault();
-        const t = config.SUPPORT_EMAIL_OR_FORM_ENDPOINT as string | null;
-        if (t?.includes("@"))
-          location.href =
-            "mailto:" +
-            t +
-            "?body=" +
-            encodeURIComponent(
-              (document.getElementById("c-msg") as HTMLTextAreaElement)
-                ?.value || "",
-            );
-        else
-          form.insertAdjacentHTML(
-            "beforeend",
-            '<p role="alert">Support is awaiting configuration. This local preview has not sent your message.</p>',
-          );
+        let status = form.querySelector<HTMLElement>('[role="status"]');
+        if (!status) {
+          status = document.createElement("p");
+          status.setAttribute("role", "status");
+          form.append(status);
+        }
+        const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+        button.disabled = true;
+        status.textContent = "Sending your message…";
+        try {
+          const r = await fetch("/api/_site/contact", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              email: (document.getElementById("c-email") as HTMLInputElement).value,
+              subject: (document.getElementById("c-topic") as HTMLSelectElement).value,
+              message: (document.getElementById("c-msg") as HTMLTextAreaElement).value,
+            }),
+          });
+          if (!r.ok) throw Error();
+          status.textContent = "Message received. You can also email " + config.SUPPORT_EMAIL_OR_FORM_ENDPOINT + ".";
+          form.reset();
+        } catch {
+          status.textContent = "Your message could not be sent. Please email " + config.SUPPORT_EMAIL_OR_FORM_ENDPOINT + ".";
+        } finally {
+          button.disabled = false;
+        }
       };
     document.addEventListener("click", click);
     return () => document.removeEventListener("click", click);

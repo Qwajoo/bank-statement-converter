@@ -11,12 +11,22 @@ export const paths = [
   "/refunds/",
 ];
 export const origin = config.origin;
+const refundPolicy = `You may request a full refund within ${config.REFUND_WINDOW_DAYS} days of purchase only if no paid pages have been deducted in the current paid period (used_pages = 0). Once any paid page is deducted, that period is not refundable, except for technical fulfillment failures or duplicate charges. You may cancel a subscription at any time; renewal stops at the end of the current billing period. The one-time pack remains valid for 12 months.`;
 export function frozen(path: string) {
   const key = path === "/" ? "index" : path.split("/")[1];
   let html = readFileSync(
     process.cwd() + "/docs/design-source/" + key + ".html",
     "utf8",
   );
+  if (path === "/refunds/") {
+    html = html.replace(/<p>Refund requests[\s\S]*?<\/p>/, `<p>${refundPolicy}</p>`);
+  }
+  if (path === "/terms/") {
+    html = html.replace('<h2>No bank or software affiliation</h2>', `<h2>Refunds and cancellation</h2><p>${refundPolicy}</p><h2>No bank or software affiliation</h2>`);
+  }
+  if (path === "/contact/") {
+    html = html.replace('action="{{CONFIG:SUPPORT_EMAIL_OR_FORM_ENDPOINT}}"', 'action="/api/_site/contact"');
+  }
   const title = html
     .match(/<title>(.*?)<\/title>/s)![1]
     .replaceAll("&amp;", "&");
@@ -33,9 +43,12 @@ export function frozen(path: string) {
       (_, p, h) =>
         'href="' + (p === "index" ? "/" : "/" + p + "/") + (h || "") + '"',
     )
-    .replace(/\{\{CONFIG:([A-Z_]+)\}\}/g, (_, k) =>
-      String((config as Record<string, unknown>)[k] ?? "Pending configuration"),
-    );
+    .replace(/\{\{CONFIG:([A-Z_]+)\}\}/g, (_, k) => {
+      const value = (config as Record<string, unknown>)[k];
+      if (k === "CANCEL_EFFECTIVE_END_OF_BILLING_PERIOD" && value === true) return "the end of your current billing period";
+      if (k === "QUOTA_ROLLOVER_POLICY" && value === "no_rollover_monthly_reset") return "monthly reset with no rollover";
+      return String(value ?? "Pending configuration");
+    });
   const logo = readFileSync(
     process.cwd() + "/docs/design-source/stitch/logo-b.svg",
     "utf8",
