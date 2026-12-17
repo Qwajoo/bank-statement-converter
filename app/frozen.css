@@ -1183,3 +1183,4 @@ input[type="checkbox"] {
   .site-header .header-inner { gap: 10px; }
 }
 .account-trigger { min-width: 44px; color: #9B1D42; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+.site-header .brand { min-width: 44px; min-height: 44px; justify-content: center; }
