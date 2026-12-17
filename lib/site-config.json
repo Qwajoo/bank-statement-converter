@@ -666,14 +666,6 @@
     "requiresBilling": false
   },
   "publicSalesAllowed": false,
-  "freeFirstLaunch": {
-    "reason": "no_domain",
-    "deferred": [
-      "own_domain",
-      "google_sign_in",
-      "payment_platform"
-    ]
-  },
   "runtimePrivacy": {
     "analytics": "aggregate",
     "requiresConsent": false
@@ -820,5 +812,13 @@
       ]
     }
   ],
-  "footerNote": "An independent site, not affiliated with the banks or software brands named. Review extracted transactions before use; this service does not provide accounting or financial advice."
+  "footerNote": "An independent site, not affiliated with the banks or software brands named. Review extracted transactions before use; this service does not provide accounting or financial advice.",
+  "freeFirstLaunch": {
+    "reason": "no_domain",
+    "deferred": [
+      "own_domain",
+      "google_sign_in",
+      "payment_platform"
+    ]
+  }
 }
