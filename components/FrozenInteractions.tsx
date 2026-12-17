@@ -38,6 +38,12 @@ export default function FrozenInteractions() {
       );
       if (!el) return;
       const a = el.dataset.action || "";
+      const selectedOffer = offerForAction(a, yearly);
+      if (selectedOffer) {
+        e.preventDefault();
+        void checkout(selectedOffer, el);
+        return;
+      }
       if (a.includes("setBilling")) return setBilling(a.includes("yearly"));
       if (a.includes("close")) {
         document
@@ -137,7 +143,9 @@ export default function FrozenInteractions() {
       } catch { document.getElementById("account-period")!.textContent = "Billing portal unavailable. Please retry."; }
       finally { button.disabled = false; }
     };
-    const readUser = async () => {
+    let sessionRead: Promise<{email: string; name?: string} | null> | null = null;
+    const readUser = () => sessionRead ?? (sessionRead = loadUser().finally(() => { sessionRead = null; }));
+    const loadUser = async () => {
       const r = await fetch("/api/auth/session", { cache: "no-store" });
       if (!r.ok) throw Error();
       const body = await r.json();
@@ -182,21 +190,61 @@ export default function FrozenInteractions() {
         }
       } catch { status.textContent = "Could not verify your account. You can sign in with Google."; }
     };
-    proceed.onclick = async () => {
-      if (!offer || proceed.disabled) return;
-      proceed.disabled = true;
+    let buying = false;
+    const purchaseButtons = Array.from(document.querySelectorAll<HTMLElement>('[data-action]')).filter(el => offerForAction(el.dataset.action || "", false));
+    const resetPurchase = () => {
+      buying = false;
+      for (const button of purchaseButtons) {
+        button.removeAttribute("aria-disabled");
+        button.removeAttribute("aria-busy");
+        if (button instanceof HTMLButtonElement) button.disabled = false;
+      }
+    };
+    const checkout = async (selected: string, button: HTMLElement) => {
+      if (buying) return;
+      buying = true;
+      event("cta_click", { moment: "pricing", offer_id: selected });
+      const card = button.closest(".plan-card") || button.parentElement!;
+      let message = card.querySelector<HTMLElement>(".checkout-status");
+      if (!message) {
+        message = document.createElement("p");
+        message.className = "checkout-status";
+        message.setAttribute("role", "status");
+        message.setAttribute("aria-live", "polite");
+        button.after(message);
+      }
+      for (const el of purchaseButtons) {
+        el.setAttribute("aria-disabled", "true");
+        if (el instanceof HTMLButtonElement) el.disabled = true;
+      }
+      button.setAttribute("aria-busy", "true");
+      message.textContent = "Checking your account…";
+      let navigating = false;
       try {
-        if (!await readUser()) { await renderAccount(); return; }
+        if (!await readUser()) {
+          message.textContent = "Continuing to Google…";
+          location.assign(accountAction(null, selected, location.pathname + location.search).href!);
+          navigating = true;
+          return;
+        }
+        message.textContent = "Opening secure checkout…";
         const r = await fetch("/api/pancake/checkout", {
           method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ offer_id: offer }),
+          body: JSON.stringify({ offer_id: selected }),
         });
+        if (r.status === 401) {
+          message.textContent = "Session expired. Continuing to Google…";
+          location.assign(accountAction(null, selected, location.pathname + location.search).href!);
+          navigating = true;
+          return;
+        }
         const j = await r.json();
-        if (r.status === 401) { await renderAccount(); return; }
-        if (r.ok && j.url) location.href = j.url;
-        else status.textContent = "Checkout is unavailable. Your free exports remain available.";
-      } catch { status.textContent = "Checkout unavailable. Retry later."; }
-      finally { proceed.disabled = false; }
+        const target = new URL(j.url);
+        if (!r.ok || target.protocol !== "https:" || target.hostname !== "pancake.waffo.ai" || target.port || target.username || target.password) throw Error();
+        location.assign(target.href);
+        navigating = true;
+      } catch { message.textContent = "Checkout unavailable. Please try again."; }
+      finally { if (!navigating) resetPurchase(); }
     };
     document.getElementById("account-sign-out")!.onclick = async () => {
       const button = document.getElementById("account-sign-out") as HTMLButtonElement;
@@ -227,20 +275,21 @@ export default function FrozenInteractions() {
       if ((e.target as HTMLElement).classList.contains("modal-backdrop")) (e.target as HTMLElement).classList.remove("is-open");
     };
     const update = () => { void readUser().then(refreshQuota).catch(() => {}); };
+    const pageShow = (e: PageTransitionEvent) => { if (e.persisted) resetPurchase(); update(); };
     update();
     window.addEventListener("bsc:usage-changed", refreshQuota);
     window.addEventListener("storage", refreshQuota);
-    window.addEventListener("pageshow", update);
+    window.addEventListener("pageshow", pageShow);
     document.addEventListener("keydown", keydown);
     document.addEventListener("click", outside);
     const query = new URLSearchParams(location.search);
     const returnedOffer = query.get("checkout_offer") || "";
     if (query.has("account") || config.tiers.some(t => t.billing_options.some(o => o.offer_id === returnedOffer))) {
-      offer = returnedOffer;
-      document.querySelector(".modal-backdrop")?.classList.add("is-open");
-      void renderAccount();
       query.delete("account"); query.delete("checkout_offer");
       history.replaceState(null, "", location.pathname + (query.size ? "?" + query : "") + location.hash);
+      const button = purchaseButtons.find(el => [false, true].some(year => offerForAction(el.dataset.action || "", year) === returnedOffer));
+      if (button) { setBilling(returnedOffer.includes("yearly")); void checkout(returnedOffer, button); }
+      else { offer = ""; void renderAccount(); }
     }
     const form = document.querySelector<HTMLFormElement>("form");
     if (form)
@@ -281,7 +330,7 @@ export default function FrozenInteractions() {
       document.removeEventListener("keydown", keydown);
       window.removeEventListener("bsc:usage-changed", refreshQuota);
       window.removeEventListener("storage", refreshQuota);
-      window.removeEventListener("pageshow", update);
+      window.removeEventListener("pageshow", pageShow);
     };
   }, []);
   return null;
