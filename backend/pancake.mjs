@@ -1,4 +1,5 @@
 import { WaffoPancake, verifyWebhook } from "@waffo/pancake-ts";
+import { trustedCheckoutUrl, checkoutOrigin } from "../lib/payment-url.mjs";
 import config from "../config/approved.json" with { type: "json" };
 const json = (v, status = 200) =>
   Response.json(v, {
@@ -28,10 +29,82 @@ function addMonths(date, n) {
   );
   return d.toISOString();
 }
-function environmentReady(env) {
+export function environmentReady(env) {
   return ["test", "prod"].includes(env.PANCAKE_ENV) &&
     env.PANCAKE_ENV === config.pancake_environment &&
     !(env.PANCAKE_ENV === "test" && env.SHIPSITE_ENVIRONMENT === "production");
+}
+export async function settleVerified(env, order, o, event, paid, revoked) {
+    const data = event.data;
+    const now = data.paidAt || new Date().toISOString(),
+      provided =
+        data.currentPeriodEnd ||
+        data.nextBillingAt ||
+        data.periodEnd ||
+        data.validUntil;
+    let end = provided
+      ? new Date(
+          typeof provided === "number" && provided < 1e12
+            ? provided * 1000
+            : provided,
+        ).toISOString()
+      : addMonths(now, o.validity_months || (o.period === "yearly" ? 12 : 1));
+    const id = order.id,
+      status = paid ? "active" : "revoked";
+    const statements = [
+      env.DB.prepare(
+        "INSERT INTO bsc_subscriptions(id,user_id,tier,status,period_start,period_end) SELECT ?,?,?,?,?,? WHERE NOT EXISTS(SELECT 1 FROM pancake_orders WHERE id=? AND status='refunded') AND NOT EXISTS(SELECT 1 FROM pancake_events WHERE id=?) AND (?='subscription.renewed' OR NOT EXISTS(SELECT 1 FROM bsc_subscriptions WHERE id=?)) ON CONFLICT(id) DO UPDATE SET status=excluded.status,period_start=excluded.period_start,period_end=excluded.period_end",
+      ).bind(
+        id,
+        order.user_id,
+        o.tier,
+        status,
+        now,
+        end,
+        id,
+        event.eventId,
+        event.eventType,
+        id,
+      ),
+    ];
+    if (revoked)
+      statements.push(
+        env.DB.prepare(
+          "UPDATE bsc_subscriptions SET status='revoked' WHERE id=? AND NOT EXISTS(SELECT 1 FROM pancake_events WHERE id=?)",
+        ).bind(id, event.eventId),
+      );
+    statements.push(
+      env.DB.prepare(
+        "UPDATE pancake_orders SET status=? WHERE id=? AND status<>'refunded' AND NOT EXISTS(SELECT 1 FROM pancake_events WHERE id=?)",
+      ).bind(paid ? "paid" : "refunded", id, event.eventId),
+    );
+    if (paid)
+      statements.push(
+        env.DB.prepare(
+          "INSERT INTO shipsite_events(id,name,path,props,sid,created_at) SELECT ?,'purchase','/',?,NULL,? WHERE NOT EXISTS(SELECT 1 FROM pancake_orders WHERE id=? AND status='refunded') AND NOT EXISTS(SELECT 1 FROM pancake_events WHERE id=?) AND (?='subscription.renewed' OR NOT EXISTS(SELECT 1 FROM pancake_events WHERE order_id=?))",
+        ).bind(
+          crypto.randomUUID(),
+          JSON.stringify({
+            offer_id: o.offer_id,
+            currency: "USD",
+            amount:
+              event.eventType === "subscription.renewed"
+                ? o.recurring_amount
+                : o.first_charge_amount,
+          }),
+          now,
+          id,
+          event.eventId,
+          event.eventType,
+          id,
+        ),
+      );
+    statements.push(
+      env.DB.prepare(
+        "INSERT OR IGNORE INTO pancake_events(id,order_id,created_at) VALUES(?,?,?)",
+      ).bind(event.eventId, id, now),
+    );
+    await env.DB.batch(statements);
 }
 export async function pancake(request, env, user) {
   const path = new URL(request.url).pathname;
@@ -101,73 +174,7 @@ export async function pancake(request, env, user) {
       if (amount == null || Number(amount) !== expected)
         return json({ error: "amount_mismatch" }, 400);
     }
-    const now = new Date().toISOString(),
-      provided =
-        data.currentPeriodEnd ||
-        data.nextBillingAt ||
-        data.periodEnd ||
-        data.validUntil;
-    let end = provided
-      ? new Date(
-          typeof provided === "number" && provided < 1e12
-            ? provided * 1000
-            : provided,
-        ).toISOString()
-      : addMonths(now, o.validity_months || (o.period === "yearly" ? 12 : 1));
-    const id = order.id,
-      status = paid ? "active" : "revoked";
-    const statements = [
-      env.DB.prepare(
-        "INSERT INTO bsc_subscriptions(id,user_id,tier,status,period_start,period_end) SELECT ?,?,?,?,?,? WHERE NOT EXISTS(SELECT 1 FROM pancake_events WHERE id=?) AND (?='subscription.renewed' OR NOT EXISTS(SELECT 1 FROM bsc_subscriptions WHERE id=?)) ON CONFLICT(id) DO UPDATE SET status=excluded.status,period_start=excluded.period_start,period_end=excluded.period_end",
-      ).bind(
-        id,
-        order.user_id,
-        o.tier,
-        status,
-        now,
-        end,
-        event.eventId,
-        event.eventType,
-        id,
-      ),
-    ];
-    if (revoked)
-      statements.push(
-        env.DB.prepare(
-          "UPDATE bsc_subscriptions SET status='revoked' WHERE id=? AND NOT EXISTS(SELECT 1 FROM pancake_events WHERE id=?)",
-        ).bind(id, event.eventId),
-      );
-    statements.push(
-      env.DB.prepare(
-        "UPDATE pancake_orders SET status=? WHERE id=? AND NOT EXISTS(SELECT 1 FROM pancake_events WHERE id=?)",
-      ).bind(paid ? "paid" : "refunded", id, event.eventId),
-    );
-    if (paid)
-      statements.push(
-        env.DB.prepare(
-          "INSERT INTO shipsite_events(id,name,path,props,sid,created_at) SELECT ?,'purchase','/',?,NULL,? WHERE NOT EXISTS(SELECT 1 FROM pancake_events WHERE id=?) AND (?='subscription.renewed' OR NOT EXISTS(SELECT 1 FROM pancake_events WHERE order_id=?))",
-        ).bind(
-          crypto.randomUUID(),
-          JSON.stringify({
-            offer_id: o.offer_id,
-            currency: "USD",
-            amount:
-              event.eventType === "subscription.renewed"
-                ? o.recurring_amount
-                : o.first_charge_amount,
-          }),
-          now,
-          event.eventId,
-          event.eventType,
-          id,
-        ),
-      );
-    statements.push(
-      env.DB.prepare(
-        "INSERT OR IGNORE INTO pancake_events(id,order_id,created_at) VALUES(?,?,?)",
-      ).bind(event.eventId, id, now),
-    );
-    await env.DB.batch(statements);
+    await settleVerified(env, order, o, event, paid, revoked);
     return json({ received: true });
   }
   if (path !== "/api/pancake/checkout")
@@ -177,6 +184,8 @@ export async function pancake(request, env, user) {
   if (!user) return json({ error: "unauthorized" }, 401);
   if (!environmentReady(env))
     return json({ error: "environment_mismatch" }, 503);
+  const origin = checkoutOrigin(request, env.SHIPSITE_ENVIRONMENT);
+  if (!origin) return json({ error: "untrusted_origin" }, 403);
   const b = await request.json().catch(() => null),
     o = offerFor(b?.offer_id),
     product = productFor(env, o);
@@ -189,16 +198,8 @@ export async function pancake(request, env, user) {
   )
     .bind(id, user.user_id, o.offer_id, new Date().toISOString())
     .run();
-  const client = new WaffoPancake({
-    merchantId: env.PANCAKE_MERCHANT_ID,
-    privateKey: env.PANCAKE_PRIVATE_KEY.replace(/\\n/g, "\n"),
-    fetch: async (...args) => {
-      const response = await fetch(...args);
-      if (response.ok && response.headers.get("x-waffo-environment") !== env.PANCAKE_ENV)
-        throw new Error("pancake_environment_mismatch");
-      return response;
-    },
-  });
+  try {
+  const client = paymentClient(env);
   // Merchant credentials use the provider's product price, not priceSnapshot
   // (which the SDK reserves for API-key authentication).
   const field = o.period === "one_time" ? "onetimeProduct" : "subscriptionProduct";
@@ -218,19 +219,12 @@ export async function pancake(request, env, user) {
     currency: "USD",
     withTrial: false,
     buyerEmail: user.email,
-    successUrl: config.origin + "/?payment=verification_pending",
+    successUrl: origin + "/?payment=verification_pending",
     orderMerchantExternalId: id,
     metadata: { oid: id, offer_id: o.offer_id },
   });
-  const target = new URL(session.checkoutUrl);
-  if (
-    target.protocol !== "https:" ||
-    !(
-      target.hostname === "pancake.waffo.ai" ||
-      target.hostname.endsWith(".waffo.ai")
-    )
-  )
-    return json({ error: "invalid_checkout_url" }, 502);
+  const target = trustedCheckoutUrl(session.checkoutUrl);
+  if (!target) return json({ error: "invalid_checkout_url" }, 502);
   await env.DB.prepare("UPDATE pancake_orders SET session_id=? WHERE id=?")
     .bind(session.sessionId || session.id || id, id)
     .run();
@@ -248,4 +242,22 @@ export async function pancake(request, env, user) {
     )
     .run();
   return json({ url: target.href });
+  } catch (error) {
+    const code = error?.message === "pancake_environment_mismatch" ? "provider_environment_mismatch"
+      : ({401:"provider_authentication_failed",403:"provider_access_denied",429:"provider_rate_limited"})[error?.status] || "provider_unavailable";
+    return json({ error: code }, 503);
+  }
+}
+
+export function paymentClient(env) {
+  return new WaffoPancake({
+    merchantId: env.PANCAKE_MERCHANT_ID,
+    privateKey: env.PANCAKE_PRIVATE_KEY.replace(/\\n/g, "\n"),
+    fetch: async (url, options) => {
+      const response = await fetch(url, { ...options, signal: options?.signal ? AbortSignal.any([options.signal, AbortSignal.timeout(10000)]) : AbortSignal.timeout(10000) });
+      if (response.ok && response.headers.get("x-waffo-environment") !== env.PANCAKE_ENV)
+        throw new Error("pancake_environment_mismatch");
+      return response;
+    },
+  });
 }

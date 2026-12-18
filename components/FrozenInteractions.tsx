@@ -1,5 +1,6 @@
 "use client";
 import { useEffect } from "react";
+import { trustedCheckoutUrl } from "@/lib/payment-url.mjs";
 import config from "@/config/approved.json";
 import { event } from "@/lib/aggregate";
 import { accountAction, offerForAction, freeAllowance, planLabel } from "@/lib/account-flow.mjs";
@@ -69,8 +70,7 @@ export default function FrozenInteractions() {
           e.preventDefault();
           menu.hidden = !menu.hidden;
           trigger.setAttribute("aria-expanded", String(!menu.hidden));
-          void refreshQuota();
-          void refreshOrders();
+          void refreshQuota().then(refreshOrders);
           if (!menu.hidden) menu.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
           return;
         }
@@ -107,7 +107,7 @@ export default function FrozenInteractions() {
         const data = (await r.json()).data;
         if (quotaEmail !== currentUser?.email) return;
         plan.textContent = planLabel(data, free);
-        document.getElementById("account-badge")!.textContent = ({free:"FREE",pack_200:"PACK",plus:"PLUS",studio:"STUDIO"} as Record<string,string>)[data.plan] || "UNKNOWN";
+        document.getElementById("account-badge")!.textContent = ({free:"FREE",pack_200:"200-PAGE PACK",plus:"PLUS",studio:"STUDIO"} as Record<string,string>)[data.plan] || "UNKNOWN";
         document.getElementById("account-period")!.textContent = data.period?.end ? (data.plan === "pack_200" ? "Pack expires " : "Current period ends ") + new Date(data.period.end).toLocaleDateString() + (data.plan === "pack_200" ? "" : " · Renewal status in billing portal") : "Daily allowance resets at 00:00 UTC";
         document.getElementById("account-billing")!.hidden = !["plus","studio"].includes(data.plan);
       } catch { plan.textContent = "Plan and remaining pages unavailable"; }
@@ -239,11 +239,19 @@ export default function FrozenInteractions() {
           return;
         }
         const j = await r.json();
-        const target = new URL(j.url);
-        if (!r.ok || target.protocol !== "https:" || target.hostname !== "pancake.waffo.ai" || target.port || target.username || target.password) throw Error();
+        if (!r.ok) {
+          const codes = ["environment_mismatch", "configuration_unavailable", "product_price_mismatch", "provider_environment_mismatch", "provider_authentication_failed", "provider_access_denied", "provider_rate_limited", "provider_unavailable", "invalid_checkout_url", "untrusted_origin", "service_unavailable"];
+          throw Error(codes.includes(j.error) ? j.error : "checkout_unavailable");
+        }
+        const target = trustedCheckoutUrl(j.url);
+        if (!target) throw Error("invalid_checkout_url");
         location.assign(target.href);
         navigating = true;
-      } catch { message.textContent = "Checkout unavailable. Please try again."; }
+      } catch (error) {
+        const codes = ["environment_mismatch", "configuration_unavailable", "product_price_mismatch", "provider_environment_mismatch", "provider_authentication_failed", "provider_access_denied", "provider_rate_limited", "provider_unavailable", "invalid_checkout_url", "untrusted_origin", "service_unavailable"];
+        const code = error instanceof Error && codes.includes(error.message) ? error.message : "checkout_unavailable";
+        message.textContent = "Checkout unavailable (" + code + "). Please try again.";
+      }
       finally { if (!navigating) resetPurchase(); }
     };
     document.getElementById("account-sign-out")!.onclick = async () => {

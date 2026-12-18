@@ -1,4 +1,5 @@
 import config from "../config/approved.json" with { type: "json" };
+import { reconcilePending } from "./reconcile.mjs";
 const reply = (data, status = 200) =>
   Response.json(data, {
     status,
@@ -111,6 +112,9 @@ async function sign(env, row) {
 export async function usage(request, env, user) {
   if (!user) return reply({ error: "unauthorized" }, 401);
   const path = new URL(request.url).pathname;
+  if (request.method === "GET" && path === "/api/entitlements") {
+    try { await reconcilePending(env, user); } catch { /* Keep existing rights available; retry on the next read. */ }
+  }
   const current = await entitlement(env, user);
   if (request.method === "GET" && path === "/api/entitlements")
     return reply({ data: current });

@@ -34,14 +34,14 @@ try:
         # Same event turn repeated clicks exercises the synchronous lock.
         state = ev("JSON.stringify((()=>{let b=document.querySelector("+json.dumps(selector)+");b.click();b.click();return {busy:b.getAttribute('aria-busy'),disabled:b.getAttribute('aria-disabled'),modal:document.querySelector('.modal-backdrop').classList.contains('is-open')}})())")
         assert state == {'busy':'true','disabled':'true','modal':False}, state
-        call('wait','--page',page,'--text','Checkout unavailable. Please try again.')
+        call('wait','--page',page,'--text','Please try again.')
         result = ev("JSON.stringify({posts:window.__posts,status:document.querySelector("+json.dumps(selector)+").nextElementSibling.getAttribute('role'),enabled:!document.querySelector("+json.dumps(selector)+").disabled})")
         assert result == {'posts':[{'offer_id':offer}],'status':'status','enabled':True}, result
         rows.append({'offer':offer, 'singleRequest':True,'noModal':True,'errorRetryEnabled':True})
     for target in ['http://pancake.waffo.ai/x','https://pancake.waffo.ai.evil.invalid/x','https://evil.invalid/x','https://user@pancake.waffo.ai/x','https://pancake.waffo.ai:444/x','malformed']:
         ev('JSON.stringify((window.__mode='+json.dumps(target)+',true))')
         call('click','--page',page,'--selector','#cta-plus')
-        call('wait','--page',page,'--text','Checkout unavailable. Please try again.')
+        call('wait','--page',page,'--text','Please try again.')
         assert ev('JSON.stringify(location.origin)') == origin
     call('click','--page',page,'--selector','.account-trigger')
     call('wait','--page',page,'--text','No orders yet')

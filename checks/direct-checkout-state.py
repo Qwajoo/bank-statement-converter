@@ -20,6 +20,7 @@ page=call('tab','create','--url','http://127.0.0.1:8792/pricing/')['browserPageI
 def ev(js):
     r=call('eval','--page',page,'--expression',js)['result'];return json.loads(r) if isinstance(r,str) else r
 helpers=(root/'lib/account-flow.mjs').read_text(encoding='utf-8').replace('export ','')
+helpers+=(root/'lib/payment-url.mjs').read_text(encoding='utf-8').replace('export ','')
 config=(root/'config/approved.json').read_text(encoding='utf-8')
 def install(old=False,query='',mode='ok'):
     call('goto','--page',page,'--url','http://127.0.0.1:8792/pricing/'+query)
