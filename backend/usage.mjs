@@ -6,6 +6,7 @@ const reply = (data, status = 200) =>
     status,
     headers: { "Cache-Control": "private, no-store" },
   });
+const permitSigningKey = (env) => env.ENTITLEMENT_SIGNING_KEY || env.PERMIT_PRIVATE_JWK;
 const enc = new TextEncoder();
 const b64 = (bytes) =>
   btoa(String.fromCharCode(...bytes))
@@ -16,7 +17,7 @@ export async function entitlement(env, user) {
   if (!env.DB) throw Error("configuration_unavailable");
   const packs=await packBalance(env,user);
   const subscription=await env.DB.prepare("SELECT id FROM bsc_subscriptions WHERE user_id=? AND status='active' AND tier IN ('plus','studio') AND period_end>? LIMIT 1").bind(user.user_id,new Date().toISOString()).first();
-  if(packs?.length && !subscription) return {plan:'pack_200',remaining:env.PERMIT_PRIVATE_JWK?packs.reduce((n,p)=>n+p.remaining,0):null,limit:packs.length*200,configured:!!env.PERMIT_PRIVATE_JWK,files:config.PACK_MAX_BATCH_FILES,period:{start:'packs:v1',end:packs.find(p=>p.remaining>0)?.expires_at||packs[0].expires_at},packs};
+  if(packs?.length && !subscription) return {plan:'pack_200',remaining:permitSigningKey(env)?packs.reduce((n,p)=>n+p.remaining,0):null,limit:packs.length*200,configured:!!permitSigningKey(env),files:config.PACK_MAX_BATCH_FILES,period:{start:'packs:v1',end:packs.find(p=>p.remaining>0)?.expires_at||packs[0].expires_at},packs};
   const sub = await env.DB.prepare(
     "SELECT * FROM bsc_subscriptions WHERE user_id=? AND status='active' AND tier IN ('pack_200','plus','studio') AND period_end>? ORDER BY CASE WHEN tier='pack_200' THEN 1 ELSE 0 END,period_end DESC LIMIT 1",
   )
@@ -57,7 +58,7 @@ export async function entitlement(env, user) {
         "_MAX_BATCH_FILES"
     ];
   const configured =
-    !!env.PERMIT_PRIVATE_JWK &&
+    !!permitSigningKey(env) &&
     (sub.tier === "pack_200" || config.QUOTA_ROLLOVER_POLICY === "no_rollover_monthly_reset");
   const used = await env.DB.prepare(
     "SELECT COALESCE(SUM(pages),0) n FROM bsc_reservations WHERE user_id=? AND period_start=? AND (status='committed' OR (status='reserved' AND expires_at>?))",
@@ -78,7 +79,7 @@ export async function entitlement(env, user) {
   };
 }
 async function sign(env, row) {
-  const jwk = JSON.parse(env.PERMIT_PRIVATE_JWK);
+  const jwk = JSON.parse(permitSigningKey(env));
   const key = await crypto.subtle.importKey(
     "jwk",
     jwk,

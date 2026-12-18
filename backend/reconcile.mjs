@@ -1,5 +1,5 @@
 import config from "../config/approved.json" with { type: "json" };
-import { environmentReady, paymentClient, settleVerified } from "./pancake.mjs";
+import { environmentReady, paymentClient, settleVerified, paymentEnvironment, productFor } from "./pancake.mjs";
 function usdMinor(value) {
   if (typeof value !== "string" || !/^\d+(\.\d{1,2})?$/.test(value)) return null;
   const [whole, fraction = ""] = value.split(".");
@@ -29,8 +29,8 @@ export async function reconcilePending(env, user, orderIds) {
     if (result.errors?.length) throw Error("reconciliation_unavailable");
     const matches = result.data?.[field];
     if (!Array.isArray(matches) || matches.length !== 1) continue;
-    const remote = matches[0], test = env.PANCAKE_ENV === "test";
-    const product = offer.pancake_offer_id.replace(/^\{\{CONFIG:(\w+)\}\}$/, (_, name) => env[name] || "");
+    const remote = matches[0], test = paymentEnvironment(env) === "test";
+    const product = productFor(env, offer);
     if (remote.storeId !== env.PANCAKE_STORE_ID || remote.testMode !== test || remote.merchantProvidedBuyerIdentity !== user.user_id || remote.orderMerchantExternalId !== order.id || remote.currency !== "USD" || remote.productVersion?.productId !== product || (once ? remote.status !== "completed" : remote.status !== "active" || remote.isInTrial || remote.billingPeriod !== offer.period)) continue;
     const payments = remote.payments.filter(p => p.status === "succeeded");
     // Fail closed on any refund, pending refund, or ambiguous successful payments.

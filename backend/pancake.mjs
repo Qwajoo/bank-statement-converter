@@ -10,7 +10,10 @@ const offerFor = (id) =>
   config.tiers
     .flatMap((t) => t.billing_options.map((o) => ({ ...o, tier: t.id })))
     .find((o) => o.offer_id === id);
-const productFor = (env, o) => {
+export const paymentEnvironment = (env) => env.PANCAKE_ENV === "live" ? "prod" : env.PANCAKE_ENV;
+export const productFor = (env, o) => {
+  const catalogue = config.pancake_environments?.[paymentEnvironment(env)];
+  if (catalogue) return catalogue.enabled ? catalogue.products[o?.offer_id] : null;
   const name = o?.pancake_offer_id?.match(/^\{\{CONFIG:(\w+)\}\}$/)?.[1];
   return name ? env[name] : o?.pancake_offer_id;
 };
@@ -30,9 +33,16 @@ function addMonths(date, n) {
   return d.toISOString();
 }
 export function environmentReady(env) {
-  return ["test", "prod"].includes(env.PANCAKE_ENV) &&
-    env.PANCAKE_ENV === config.pancake_environment &&
-    !(env.PANCAKE_ENV === "test" && env.SHIPSITE_ENVIRONMENT === "production");
+  const mode = paymentEnvironment(env);
+  if (!["test", "prod"].includes(mode) ||
+      (env.SHIPSITE_ENVIRONMENT === "production" && mode !== "prod") ||
+      (env.SHIPSITE_ENVIRONMENT === "preview" && mode !== "test")) return false;
+  const catalogue = config.pancake_environments?.[mode];
+  if (!catalogue) return mode === config.pancake_environment;
+  return catalogue.enabled === true && (mode !== "prod" ||
+    (catalogue.store_id === env.PANCAKE_STORE_ID && !!catalogue.store_id &&
+      config.tiers.filter(t => t.id !== "free").every(t =>
+        t.billing_options.every(o => !!catalogue.products[o.offer_id]))));
 }
 export async function settleVerified(env, order, o, event, paid, revoked) {
     // One-time packs never renew or replace their original grant window.
@@ -126,13 +136,13 @@ export async function pancake(request, env, user) {
           "",
         {
           publicKey: env.PANCAKE_WEBHOOK_PUBLIC_KEY.replace(/\\n/g, "\n"),
-          environment: env.PANCAKE_ENV === "prod" ? "prod" : "test",
+          environment: paymentEnvironment(env),
         },
       );
     } catch {
       return json({ error: "invalid_signature" }, 401);
     }
-    if (event.mode !== env.PANCAKE_ENV || event.storeId !== env.PANCAKE_STORE_ID)
+    if (event.mode !== paymentEnvironment(env) || event.storeId !== env.PANCAKE_STORE_ID)
       return json({ error: "webhook_scope_mismatch" }, 400);
     const paid = [
         "order.completed",
@@ -257,7 +267,7 @@ export function paymentClient(env) {
     privateKey: env.PANCAKE_PRIVATE_KEY.replace(/\\n/g, "\n"),
     fetch: async (url, options) => {
       const response = await fetch(url, { ...options, signal: options?.signal ? AbortSignal.any([options.signal, AbortSignal.timeout(10000)]) : AbortSignal.timeout(10000) });
-      if (response.ok && response.headers.get("x-waffo-environment") !== env.PANCAKE_ENV)
+      if (response.ok && response.headers.get("x-waffo-environment") !== paymentEnvironment(env))
         throw new Error("pancake_environment_mismatch");
       return response;
     },

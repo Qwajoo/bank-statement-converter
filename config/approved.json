@@ -196,5 +196,28 @@
   "SUPPORT_EMAIL_OR_FORM_ENDPOINT": "support@bankstatementconverteronline.com",
   "LAST_REVIEWED_DATE": "2026-12-17",
   "TAX_MODE": "merchant_of_record_or_inclusive",
-  "pancake_environment": "test"
+  "pancake_environment": "test",
+  "pancake_environments": {
+    "test": {
+      "enabled": true,
+      "products": {
+        "pack_200_once_v2": "PROD_6fQokqtjB7aBazLh3TAYiR",
+        "plus_monthly_v3": "PROD_6VAkOv6Ox1P7lS6AqjzdM2",
+        "plus_yearly_v2": "PROD_2qmdDdcTk1OBjYSVfGrzV3",
+        "studio_monthly_v2": "PROD_3IsWr0FFmIWcEmcYljJ5Iz",
+        "studio_yearly_v2": "PROD_1EA6IwyXrvNa1EtGra0gCM"
+      }
+    },
+    "prod": {
+      "enabled": true,
+      "store_id": "STO_0mXF75EPMapemWmUPcu9DB",
+      "products": {
+        "pack_200_once_v2": "PROD_4ChHcDPEakdmY0gSRcC6yi",
+        "plus_monthly_v3": "PROD_4tyRdvuxn6Xn9zgdYIsQSa",
+        "plus_yearly_v2": "PROD_5UebEZm92kgUh8DW06GhUk",
+        "studio_monthly_v2": "PROD_02TdfdED2c4gBchHSs9HvA",
+        "studio_yearly_v2": "PROD_6msYGeqlnxfHMCGFEYtbn2"
+      }
+    }
+  }
 }
