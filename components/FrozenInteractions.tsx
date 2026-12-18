@@ -153,6 +153,7 @@ export default function FrozenInteractions() {
       const r = await fetch("/api/auth/session", { cache: "no-store" });
       if (!r.ok) throw Error();
       const body = await r.json();
+      if (body.user && window.bscClarityActive) { location.reload(); await new Promise(() => {}); }
       csrf = body.csrf_token || "";
       if (currentUser?.email !== body.user?.email) {
         orderRead++;

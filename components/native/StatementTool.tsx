@@ -585,6 +585,7 @@ export function StatementTool(_: { s?: UiStrings }) {
   return (
     <section
       id="tool"
+      data-clarity-mask="true"
       className="tool-stage"
       data-state={state}
       data-account-state={accountState}

@@ -1,4 +1,5 @@
-﻿import "./frozen.css";
+﻿import CookieSettings from "../components/CookieSettings";
+import "./frozen.css";
 export default function RootLayout({
   children,
 }: {
@@ -12,7 +13,7 @@ export default function RootLayout({
           href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap"
         />
       </head>
-      <body>{children}</body>
+      <body data-clarity-mask="true">{children}<CookieSettings /></body>
     </html>
   );
 }

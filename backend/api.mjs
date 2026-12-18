@@ -1,3 +1,4 @@
+import { geoResponse } from './geo.mjs';
 import { pancake } from "./pancake.mjs";
 import { accountApi } from "./account.mjs";
 import { authApi, currentSession } from "./auth.mjs";
@@ -13,6 +14,7 @@ export async function handleApi(request, env) {
   const url = new URL(request.url),
     path = url.pathname;
   if (!path.startsWith("/api/")) return null;
+  if (path === "/api/geo") return request.method === "GET" ? geoResponse(request) : json({error:"method_not_allowed"},405);
   try {
     if (
       request.method === "POST" &&

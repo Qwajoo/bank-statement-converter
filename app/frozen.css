@@ -1184,3 +1184,5 @@ input[type="checkbox"] {
 }
 .account-trigger { min-width: 44px; color: #9B1D42; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
 .site-header .brand { min-width: 44px; min-height: 44px; justify-content: center; }
+
+.cookie-settings{position:fixed;bottom:16px;left:16px;right:16px;max-width:640px;margin:auto;padding:20px;background:#fff;border:1px solid #9b1d42;box-shadow:0 4px 24px #0003;z-index:1000}.cookie-settings button,.cookie-settings-trigger{min-height:44px;padding:8px 12px;cursor:pointer}

@@ -60,7 +60,7 @@ export default function PdfSource({
     };
   }, [file, page, password, y]);
   return (
-    <div ref={box} className="pdf-frame">
+    <div ref={box} className="pdf-frame" data-clarity-mask="true">
       <canvas
         ref={canvas}
         style={{ width: "100%", height: "auto" }}
