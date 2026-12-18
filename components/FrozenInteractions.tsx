@@ -107,6 +107,10 @@ export default function FrozenInteractions() {
         const data = (await r.json()).data;
         if (quotaEmail !== currentUser?.email) return;
         plan.textContent = planLabel(data, free);
+        let packList=document.getElementById("account-packs");
+        if(!packList){packList=document.createElement("div");packList.id="account-packs";packList.setAttribute("aria-label","Page packs by expiry");document.getElementById("account-period")!.after(packList);}
+        packList.replaceChildren();
+        for(const pack of data.packs||[]){const row=document.createElement("p");row.textContent=pack.remaining+" pages · Expires "+new Date(pack.expires_at).toLocaleDateString();packList.append(row);}
         document.getElementById("account-badge")!.textContent = ({free:"FREE",pack_200:"200-PAGE PACK",plus:"PLUS",studio:"STUDIO"} as Record<string,string>)[data.plan] || "UNKNOWN";
         document.getElementById("account-period")!.textContent = data.period?.end ? (data.plan === "pack_200" ? "Pack expires " : "Current period ends ") + new Date(data.period.end).toLocaleDateString() + (data.plan === "pack_200" ? "" : " · Renewal status in billing portal") : "Daily allowance resets at 00:00 UTC";
         document.getElementById("account-billing")!.hidden = !["plus","studio"].includes(data.plan);
@@ -155,6 +159,7 @@ export default function FrozenInteractions() {
         document.getElementById("account-orders")!.replaceChildren();
         plan.textContent = "Loading plan…";
         document.getElementById("account-period")!.textContent = "";
+        document.getElementById("account-packs")?.replaceChildren();
         document.getElementById("account-badge")!.textContent = "…";
         document.getElementById("account-billing")!.hidden = true;
         closeMenu();

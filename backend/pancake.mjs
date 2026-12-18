@@ -35,6 +35,8 @@ export function environmentReady(env) {
     !(env.PANCAKE_ENV === "test" && env.SHIPSITE_ENVIRONMENT === "production");
 }
 export async function settleVerified(env, order, o, event, paid, revoked) {
+    // One-time packs never renew or replace their original grant window.
+    if (paid && o.tier === "pack_200" && !["order.completed", "checkout.session.completed"].includes(event.eventType)) return;
     const data = event.data;
     const now = data.paidAt || new Date().toISOString(),
       provided =

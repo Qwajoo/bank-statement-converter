@@ -7,10 +7,14 @@ function usdMinor(value) {
 }
 
 // Query only pending orders owned by the authenticated application user.
-export async function reconcilePending(env, user) {
+export async function reconcilePending(env, user, orderIds) {
   if (!user || !environmentReady(env) || !env.PANCAKE_STORE_ID || !env.PANCAKE_PRIVATE_KEY || !env.PANCAKE_MERCHANT_ID) return;
-  const rows = await env.DB.prepare("SELECT * FROM pancake_orders WHERE user_id=? AND status='pending' ORDER BY created_at DESC LIMIT 5").bind(user.user_id).all();
+  if(orderIds && (!Array.isArray(orderIds) || orderIds.length>2 || !orderIds.length)) throw Error('invalid_recovery_scope');
+  const rows = orderIds
+    ? await env.DB.prepare(`SELECT * FROM pancake_orders WHERE user_id=? AND status IN ('pending','paid') AND id IN (${orderIds.map(()=>'?').join(',')})`).bind(user.user_id,...orderIds).all()
+    : await env.DB.prepare("SELECT * FROM pancake_orders WHERE user_id=? AND status='pending' ORDER BY created_at DESC LIMIT 5").bind(user.user_id).all();
   if (!rows.results.length) return;
+  const verified=[];
   const client = paymentClient(env);
   for (const order of rows.results) {
     const tier = config.tiers.find(t => t.billing_options.some(o => o.offer_id === order.offer_id));
@@ -41,5 +45,7 @@ export async function reconcilePending(env, user) {
       eventType: once ? "order.completed" : "subscription.activated",
       data: { paidAt: new Date(start).toISOString(), ...(once ? {} : { currentPeriodEnd: remote.currentPeriodEnd }) },
     }, true, false);
+    verified.push({orderId:order.id,paidAt:new Date(start).toISOString()});
   }
+  return verified;
 }

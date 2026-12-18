@@ -1,4 +1,5 @@
 import config from "../config/approved.json" with { type: "json" };
+import {packSchema, packBalance, reservePacks, finishPacks} from "./packs.mjs";
 import { reconcilePending } from "./reconcile.mjs";
 const reply = (data, status = 200) =>
   Response.json(data, {
@@ -13,8 +14,11 @@ const b64 = (bytes) =>
     .replaceAll("=", "");
 export async function entitlement(env, user) {
   if (!env.DB) throw Error("configuration_unavailable");
+  const packs=await packBalance(env,user);
+  const subscription=await env.DB.prepare("SELECT id FROM bsc_subscriptions WHERE user_id=? AND status='active' AND tier IN ('plus','studio') AND period_end>? LIMIT 1").bind(user.user_id,new Date().toISOString()).first();
+  if(packs?.length && !subscription) return {plan:'pack_200',remaining:env.PERMIT_PRIVATE_JWK?packs.reduce((n,p)=>n+p.remaining,0):null,limit:packs.length*200,configured:!!env.PERMIT_PRIVATE_JWK,files:config.PACK_MAX_BATCH_FILES,period:{start:'packs:v1',end:packs.find(p=>p.remaining>0)?.expires_at||packs[0].expires_at},packs};
   const sub = await env.DB.prepare(
-    "SELECT * FROM bsc_subscriptions WHERE user_id=? AND status='active' AND tier IN ('pack_200','plus','studio') AND period_end>? ORDER BY period_end DESC LIMIT 1",
+    "SELECT * FROM bsc_subscriptions WHERE user_id=? AND status='active' AND tier IN ('pack_200','plus','studio') AND period_end>? ORDER BY CASE WHEN tier='pack_200' THEN 1 ELSE 0 END,period_end DESC LIMIT 1",
   )
     .bind(user.user_id, new Date().toISOString())
     .first();
@@ -70,6 +74,7 @@ export async function entitlement(env, user) {
     configured,
     limit: pages,
     files,
+    ...(packs?.length?{packs}:{}),
   };
 }
 async function sign(env, row) {
@@ -170,7 +175,7 @@ export async function usage(request, env, user) {
           Math.min(Date.now() + 300000, Date.parse(current.period.end)),
         ).toISOString(),
       };
-      const result = await env.DB.prepare(
+      const result = current.plan==='pack_200' && current.packs ? {meta:{changes:await reservePacks(env,user,row)?1:0}} : await env.DB.prepare(
         "INSERT INTO bsc_reservations(id,user_id,action,idempotency_key,pages,status,period_start,expires_at) SELECT ?,?,?,?,?,'reserved',?,? WHERE (SELECT COALESCE(SUM(pages),0) FROM bsc_reservations WHERE user_id=? AND period_start=? AND(status='committed' OR(status='reserved' AND expires_at>?)))+?<=?",
       )
         .bind(
@@ -188,9 +193,14 @@ export async function usage(request, env, user) {
           current.limit,
         )
         .run();
-      if (!result.meta.changes) return reply({ error: "quota_exceeded" }, 429);
+      if (!result.meta.changes) {
+        const retry=await env.DB.prepare("SELECT * FROM bsc_reservations WHERE user_id=? AND idempotency_key=?").bind(user.user_id,b.idempotency_key).first();
+        if(!retry || retry.status!=='reserved' || retry.pages!==b.pages || retry.action!==b.action || Date.parse(retry.expires_at)<=Date.now()) return reply({error:"quota_exceeded"},429);
+        row=retry;
+      }
     }
-    return reply({ data: await sign(env, row) });
+    try { return reply({ data: await sign(env, row) }); }
+    catch(error) { if(current.plan==='pack_200' && current.packs) await finishPacks(env,user,row,'released',row.pages); throw error; }
   }
   if (!path.endsWith("/commit") && !path.endsWith("/release"))
     return reply({ error: "not_found" }, 404);
@@ -200,9 +210,10 @@ export async function usage(request, env, user) {
     .bind(b.reservationId || "", user.user_id)
     .first();
   if (!row) return reply({ error: "reservation_not_found" }, 404);
+  const allocated=row.period_start==='packs:v1' || (await packSchema(env) && !!await env.DB.prepare('SELECT reservation_id FROM bsc_pack_allocations WHERE reservation_id=? LIMIT 1').bind(row.id).first());
   const status = path.endsWith("/commit") ? "committed" : "released";
   if (row.status === status) return reply({ data: { status } });
-  if (row.status !== "reserved" || Date.parse(row.expires_at) <= Date.now())
+  if (row.status !== "reserved" || (Date.parse(row.expires_at) <= Date.now() && !(allocated && status==='released')))
     return reply({ error: "reservation_conflict" }, 409);
   if (
     status === "committed" &&
@@ -217,6 +228,10 @@ export async function usage(request, env, user) {
     (!current.configured || current.plan === "free")
   )
     return reply({ error: "plan_required" }, 403);
+  if(allocated) {
+    const ok=await finishPacks(env,user,row,status,status==='committed'?(b.processedPages??row.pages):row.pages);
+    return ok?reply({data:{status}}):reply({error:'reservation_conflict'},409);
+  }
   await env.DB.prepare(
     "UPDATE bsc_reservations SET status=?,pages=? WHERE id=? AND user_id=? AND status='reserved'",
   )
