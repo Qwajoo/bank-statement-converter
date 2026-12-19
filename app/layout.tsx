@@ -1,5 +1,6 @@
-﻿import CookieSettings from "../components/CookieSettings";
+import CookieSettings from "../components/CookieSettings";
 import "./frozen.css";
+import "./p0.css";
 export default function RootLayout({
   children,
 }: {

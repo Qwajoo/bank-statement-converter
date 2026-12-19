@@ -1,0 +1,70 @@
+import config from "../config/approved.json";
+
+export type P0Key = "excel" | "csv" | "guide" | "bookkeepers";
+
+export type P0RouteInfo = {
+  path: string;
+  title: string;
+  description: string;
+  h1: string;
+};
+
+export const p0RouteInfo: Record<P0Key, P0RouteInfo> = {
+  excel: {
+    path: "/bank-statement-to-excel/",
+    title: "Bank Statement PDF to Excel Converter | Native XLSX Export",
+    description:
+      "Convert selectable-text bank statement PDFs into a native XLSX workbook in your browser. Review rows, source pages, warnings, and balance checks before exporting.",
+    h1: "Convert a Bank Statement PDF to a Native Excel File",
+  },
+  csv: {
+    path: "/bank-statement-to-csv/",
+    title: "Bank Statement PDF to CSV Converter | UTF-8 Transaction Export",
+    description:
+      "Convert selectable-text bank statement PDFs into a UTF-8 CSV with consistent ledger columns. Review rows, dates, warnings, and balance checks locally before export.",
+    h1: "Convert a Bank Statement PDF to a Clean UTF-8 CSV",
+  },
+  guide: {
+    path: "/guides/pdf-bank-statement-to-excel/",
+    title: "How to Convert a PDF Bank Statement to Excel",
+    description:
+      "A step-by-step guide to converting text-based PDF bank statements to Excel: file checks, local password handling, row review, balance warnings, and honest limits.",
+    h1: "How to Convert a PDF Bank Statement to Excel",
+  },
+  bookkeepers: {
+    path: "/for-bookkeepers/",
+    title: "Bank Statement Converter for Bookkeepers | Reviewable CSV & XLSX",
+    description:
+      "A reviewable monthly bank statement workflow for bookkeepers: trace rows to the source PDF, check warnings and balances, then export CSV or native XLSX locally.",
+    h1: "A Bank Statement Conversion Workflow for Bookkeepers",
+  },
+};
+
+export const p0Keys = Object.keys(p0RouteInfo) as P0Key[];
+export const p0Paths = p0Keys.map((key) => p0RouteInfo[key].path);
+export const p0Origin = config.origin;
+
+export function p0PathToKey(path: string): P0Key | null {
+  return p0Keys.find((key) => p0RouteInfo[key].path === path) ?? null;
+}
+
+export function p0Meta(key: P0Key) {
+  const info = p0RouteInfo[key];
+  return {
+    title: info.title,
+    description: info.description,
+    alternates: { canonical: p0Origin + info.path },
+    robots: { index: true, follow: true },
+    openGraph: {
+      title: info.title,
+      description: info.description,
+      url: p0Origin + info.path,
+      type: "website",
+    },
+    twitter: {
+      card: "summary" as const,
+      title: info.title,
+      description: info.description,
+    },
+  };
+}

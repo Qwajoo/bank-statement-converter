@@ -1,0 +1,1006 @@
+import P0Tool, { type P0Format } from "./p0/P0Tool";
+import { p0RouteInfo, type P0Key } from "@/lib/p0";
+
+const toolConfig: Record<
+  P0Key,
+  { format: P0Format; ctaLabel: string; bookkeepers?: boolean }
+> = {
+  excel: { format: "xlsx", ctaLabel: "Convert to Excel" },
+  csv: { format: "csv", ctaLabel: "Convert to CSV" },
+  guide: { format: "xlsx", ctaLabel: "Convert to Excel" },
+  bookkeepers: {
+    format: "csv",
+    ctaLabel: "Convert to CSV",
+    bookkeepers: true,
+  },
+};
+
+const hero = {
+  excel: {
+    eyebrow: "LOCAL CONVERSION · NATIVE XLSX",
+    lede:
+      "Convert a text-based bank statement PDF into a real XLSX workbook. Read the file in your browser, review each transaction against its source page, then download a spreadsheet with numeric amounts and real date cells.",
+  },
+  csv: {
+    eyebrow: "LOCAL CONVERSION · UTF-8 CSV",
+    lede:
+      "Turn a selectable-text bank statement PDF into a UTF-8 CSV with consistent transaction columns. Review the source row, date order, and warnings before downloading.",
+  },
+  guide: {
+    eyebrow: "CONVERSION GUIDE · NATIVE XLSX",
+    lede:
+      "Follow this five-step workflow for text-based English bank statement PDFs, review each flagged row against its source page, and convert your file locally in the browser.",
+  },
+  bookkeepers: {
+    eyebrow: "BOOKKEEPER WORKFLOW · REVIEWABLE CSV & XLSX",
+    lede:
+      "Turn a client’s selectable-text PDF statement into a reviewable transaction table. Keep the source page beside each row, check balance differences, and export CSV or native XLSX from the browser.",
+  },
+} as const;
+
+const boundary =
+  "Works with selectable-text English PDFs read in your browser. Scanned image PDFs, phone photos, and OCR are not supported in this release.";
+
+const brandMark = (
+  <svg
+    className="brand-mark"
+    viewBox="0 0 64 64"
+    width="28"
+    height="28"
+    aria-hidden="true"
+  >
+    <rect width="64" height="64" rx="14" fill="#B4235A" />
+    <path
+      d="M19 15h15.5c5.8 0 10 3.4 10 8.5 0 3.4-1.9 6.1-5 7.3 4.1 1.1 6.5 4.2 6.5 8.4 0 5.6-4.5 9.8-10.8 9.8H19V15zm8 6.5v7h6.8c2.4 0 4-1.4 4-3.5s-1.6-3.5-4-3.5H27zm0 13.5v7.5h7.6c2.7 0 4.5-1.5 4.5-3.8 0-2.2-1.8-3.7-4.5-3.7H27z"
+      fill="#FFFFFF"
+    />
+  </svg>
+);
+
+function SiteHeader({ active }: { active: P0Key }) {
+  const nav = [
+    { key: "excel" as const, label: "Excel" },
+    { key: "csv" as const, label: "CSV" },
+    { key: "guide" as const, label: "Guide" },
+    { key: "bookkeepers" as const, label: "Bookkeepers" },
+  ];
+  const links = (
+    <>
+      {nav.map((item) => (
+        <a
+          key={item.key}
+          href={p0RouteInfo[item.key].path}
+          aria-current={active === item.key ? "page" : undefined}
+        >
+          {item.label}
+        </a>
+      ))}
+      <a href="/pricing/">Pricing</a>
+      <a href="/methodology/">Methodology</a>
+    </>
+  );
+  return (
+    <header className="site-header p0-header">
+      <div className="p0-container p0-header-inner">
+        <a
+          className="brand p0-brand"
+          href="/"
+          aria-label="Bank Statement Converter"
+        >
+          {brandMark}
+          <span>Bank Statement Converter</span>
+        </a>
+        <nav className="p0-nav" aria-label="Primary">
+          {links}
+        </nav>
+        <details className="p0-mobile-nav">
+          <summary>Menu</summary>
+          <nav aria-label="Mobile navigation">{links}</nav>
+        </details>
+      </div>
+    </header>
+  );
+}
+
+function SiteFooter() {
+  return (
+    <footer className="site-footer p0-footer">
+      <div className="p0-container footer-inner">
+        <span>Bank Statement Converter · Runs locally in your browser</span>
+        <nav className="footer-links" aria-label="Footer">
+          <a href="/">Converter</a>
+          <a href="/pricing/">Pricing</a>
+          <a href="/methodology/">Methodology</a>
+          <a href="/contact/">Contact</a>
+          <a href="/privacy/">Privacy</a>
+          <a href="/terms/">Terms</a>
+          <a href="/security/">Security</a>
+          <a href="/refunds/">Refunds</a>
+        </nav>
+        <button
+          type="button"
+          className="link-quiet cookie-settings-trigger"
+          data-cookie-settings
+        >
+          Cookie Settings
+        </button>
+      </div>
+    </footer>
+  );
+}
+
+function RelatedLinks() {
+  return (
+    <div className="p0-related">
+      <h2>Related pages</h2>
+      <ul>
+        <li>
+          <a href="/">Bank statement converter home</a>
+        </li>
+        <li>
+          <a href="/bank-statement-to-excel/">Bank statement to Excel</a>
+        </li>
+        <li>
+          <a href="/bank-statement-to-csv/">Bank statement to CSV</a>
+        </li>
+        <li>
+          <a href="/guides/pdf-bank-statement-to-excel/">
+            PDF bank statement to Excel guide
+          </a>
+        </li>
+        <li>
+          <a href="/for-bookkeepers/">For bookkeepers</a>
+        </li>
+        <li>
+          <a href="/methodology/">How conversions are checked</a>
+        </li>
+        <li>
+          <a href="/security/">File security model</a>
+        </li>
+        <li>
+          <a href="/pricing/">Compare plans</a>
+        </li>
+      </ul>
+    </div>
+  );
+}
+
+const existingLimits = (
+  <ul>
+    <li>
+      Works with selectable-text English PDF statements. Scanned image PDFs,
+      phone photos, and OCR are not supported in this release; download the
+      original digital statement from your bank portal instead.
+    </li>
+    <li>
+      Password-protected PDFs use a local prompt. The password is never sent or
+      stored, and the tool never bypasses document encryption. Never enter your
+      online-banking credentials.
+    </li>
+    <li>
+      A wrong password, damaged PDF, or blank PDF shows a recoverable message so
+      you can choose another file without reloading the page.
+    </li>
+    <li>
+      Layouts vary by bank. Uncertain dates, ambiguous debit/credit direction,
+      and balance mismatches are shown as warnings rather than silently changed.
+      Balance checks are unavailable when opening and closing balances are
+      missing.
+    </li>
+    <li>
+      QBO/OFX export, multi-file batch conversion, saved settings reuse, and
+      standalone review reports are listed in the product plan as paid workflow
+      capabilities. This page does not present them as available in this
+      release; they require plan and production verification. Single-file UTF-8
+      CSV and native XLSX export are the outputs supported here.
+    </li>
+  </ul>
+);
+
+function ExcelContent() {
+  return (
+    <article className="p0-article">
+      <section className="p0-section" aria-labelledby="why-xlsx">
+        <p className="p0-kicker">NATIVE XLSX OUTPUT</p>
+        <h2 id="why-xlsx">Why native XLSX matters</h2>
+        <p>
+          A native XLSX workbook stores amounts as numbers and ISO dates as real
+          Excel date cells, so you can sort, filter, and calculate without
+          cleaning text first. A tab-separated text file renamed to{" "}
+          <code>.xls</code> only looks like a spreadsheet; formulas and date
+          sorting often break.
+        </p>
+        <div className="p0-example">
+          <div className="p0-example-head">
+            <strong>Transaction fields you will review</strong>
+            <span className="p0-badge">Illustrative example</span>
+          </div>
+          <p className="p0-example-note">
+            Sample layout for explanation only — not customer data. Your real
+            rows come from the PDF you select above.
+          </p>
+          <div className="p0-content-table-wrap">
+            <table className="p0-content-table">
+              <thead>
+                <tr>
+                  <th scope="col">Date</th>
+                  <th scope="col">Description</th>
+                  <th scope="col" className="num">
+                    Debit
+                  </th>
+                  <th scope="col" className="num">
+                    Credit
+                  </th>
+                  <th scope="col" className="num">
+                    Balance
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>2026-11-02</td>
+                  <td>CLIENT RETAINER DEPOSIT</td>
+                  <td className="num" />
+                  <td className="num">3,400.00</td>
+                  <td className="num">4,650.00</td>
+                </tr>
+                <tr>
+                  <td>2026-11-05</td>
+                  <td>CLOUD HOSTING INVOICE #4421</td>
+                  <td className="num">412.50</td>
+                  <td className="num" />
+                  <td className="num">4,237.50</td>
+                </tr>
+                <tr>
+                  <td>2026-11-11</td>
+                  <td>OFFICE SUPPLIES WAREHOUSE</td>
+                  <td className="num">145.90</td>
+                  <td className="num" />
+                  <td className="num">4,091.60</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <p>
+          The default columns are <strong>Date</strong>,{" "}
+          <strong>Description</strong>, <strong>Debit</strong>,{" "}
+          <strong>Credit</strong>, and <strong>Balance</strong>. The Balance
+          column can be excluded in the folded export settings. Amounts use
+          tabular numerals in the live preview.{" "}
+          <a href="/bank-statement-to-csv/">
+            Need a plain-text format instead? Compare the UTF-8 CSV workflow.
+          </a>
+        </p>
+      </section>
+
+      <section className="p0-section" aria-labelledby="review-xlsx-rows">
+        <p className="p0-kicker">ROW-LEVEL REVIEW</p>
+        <h2 id="review-xlsx-rows">Review every row against its source page</h2>
+        <p>
+          Each extracted row keeps its original PDF page number and source line.
+          Select a row in the live preview to see where it came from, and open
+          the original page preview when you want to compare the printed
+          layout.
+        </p>
+        <ul>
+          <li>
+            <strong>Date warnings:</strong> an ambiguous date order or missing
+            year stays flagged until you check it.
+          </li>
+          <li>
+            <strong>Debit/credit direction warnings:</strong> ambiguous signs
+            are marked instead of silently reassigned.
+          </li>
+          <li>
+            <strong>Balance check:</strong> when your statement includes opening
+            and closing balances, the tool compares opening + credits − debits
+            with the closing balance and shows any difference. If those balances
+            are missing, it reports that the balance check is unavailable.
+          </li>
+          <li>
+            <strong>Warnings do not block export:</strong> you can still download
+            the workbook, and the reminder remains visible in the result and
+            export status.
+          </li>
+        </ul>
+      </section>
+
+      <section className="p0-section" aria-labelledby="xlsx-or-csv">
+        <p className="p0-kicker">OUTPUT CHOICE</p>
+        <h2 id="xlsx-or-csv">XLSX or CSV?</h2>
+        <div className="p0-content-table-wrap">
+          <table className="p0-content-table">
+            <thead>
+              <tr>
+                <th scope="col">What you need</th>
+                <th scope="col">Suggested output</th>
+                <th scope="col">Why</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Excel formulas, sorting, and real date cells</td>
+                <td>
+                  <strong>Native XLSX (this page)</strong>
+                </td>
+                <td>
+                  Amounts are stored as numbers and dates as date cells, ready
+                  to calculate.
+                </td>
+              </tr>
+              <tr>
+                <td>Generic text exchange, scripts, or table import</td>
+                <td>
+                  <a href="/bank-statement-to-csv/">UTF-8 CSV</a>
+                </td>
+                <td>
+                  Simple delimited columns that many tools can read without
+                  spreadsheet-specific typing.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className="p0-section" aria-labelledby="excel-steps">
+        <p className="p0-kicker">FIVE STEPS</p>
+        <h2 id="excel-steps">Five steps to a clean workbook</h2>
+        <ol>
+          <li>
+            Download the original, selectable-text PDF statement from your bank
+            portal instead of a screenshot or phone photo.
+          </li>
+          <li>Choose the PDF in the tool above; it is read in browser memory.</li>
+          <li>
+            If the file is password-protected, enter the document password in
+            the local prompt. Never enter your online-banking login.
+          </li>
+          <li>
+            Review the rows, source pages, warnings, and balance check result;
+            edit any value that needs correcting against the original PDF.
+          </li>
+          <li>
+            Download the XLSX file and confirm the row count, numeric amounts,
+            and date cells in Excel or a compatible spreadsheet.
+          </li>
+        </ol>
+      </section>
+
+      <section className="p0-section" aria-labelledby="excel-limits">
+        <p className="p0-kicker">HONEST LIMITS</p>
+        <h2 id="excel-limits">Supported inputs and honest limits</h2>
+        {existingLimits}
+        <p>
+          Read <a href="/methodology/">how conversions are checked</a>,{" "}
+          <a href="/security/">the file security model</a>, or{" "}
+          <a href="/pricing/">compare plans</a> before you rely on an export for
+          bookkeeping or filing.
+        </p>
+      </section>
+
+      <RelatedLinks />
+    </article>
+  );
+}
+
+function CsvContent() {
+  return (
+    <article className="p0-article">
+      <section className="p0-section" aria-labelledby="csv-format">
+        <p className="p0-kicker">CSV FORMAT</p>
+        <h2 id="csv-format">What the CSV export contains</h2>
+        <p>
+          The exporter writes UTF-8 with a leading byte-order mark and consistent
+          columns: <strong>Date</strong>, <strong>Description</strong>,{" "}
+          <strong>Debit</strong>, <strong>Credit</strong>, and optionally{" "}
+          <strong>Balance</strong>. Every field is quoted, embedded quotes are
+          doubled, and commas or line breaks stay inside quoted fields.
+        </p>
+        <ul>
+          <li>
+            <strong>Formula-injection protection:</strong> cells that begin with
+            spreadsheet formula characters are prefixed with an apostrophe, while
+            plain negative numbers keep their minus sign.
+          </li>
+          <li>
+            <strong>Date order:</strong> choose YYYY-MM-DD (default), MM/DD/YYYY,
+            or DD/MM/YYYY in the folded export settings. Ambiguous source dates
+            stay flagged as warnings.
+          </li>
+          <li>
+            <strong>Delimiter:</strong> comma or semicolon, chosen in the folded
+            export settings.
+          </li>
+        </ul>
+        <div className="p0-example">
+          <div className="p0-example-head">
+            <strong>CSV output structure</strong>
+            <span className="p0-badge">Illustrative example</span>
+          </div>
+          <p className="p0-example-note">
+            Sample formatting only — not a customer statement. Actual rows,
+            encoding, and warnings come from the PDF you convert above.
+          </p>
+          <pre className="p0-code">{`"Date","Description","Debit","Credit","Balance"
+"2026-11-02","CLIENT RETAINER DEPOSIT","","3400.00","4650.00"
+"2026-11-05","CLOUD HOSTING INVOICE #4421","412.50","","4237.50"
+"2026-11-11","OFFICE SUPPLIES WAREHOUSE","145.90","","4091.60"`}</pre>
+        </div>
+        <p>
+          The fields mirror the transaction table in the live preview, so you can
+          compare the CSV against the original PDF before opening it in another
+          tool.
+        </p>
+      </section>
+
+      <section className="p0-section" aria-labelledby="csv-or-xlsx">
+        <p className="p0-kicker">OUTPUT CHOICE</p>
+        <h2 id="csv-or-xlsx">CSV or native XLSX?</h2>
+        <div className="p0-content-table-wrap">
+          <table className="p0-content-table">
+            <thead>
+              <tr>
+                <th scope="col">What you need</th>
+                <th scope="col">Suggested output</th>
+                <th scope="col">Why</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Generic text exchange, scripts, or table import</td>
+                <td>
+                  <strong>UTF-8 CSV (this page)</strong>
+                </td>
+                <td>
+                  Simple quoted columns with predictable headers and encoding.
+                </td>
+              </tr>
+              <tr>
+                <td>Excel formulas, sorting, and real date cells</td>
+                <td>
+                  <a href="/bank-statement-to-excel/">Native XLSX</a>
+                </td>
+                <td>
+                  Amounts are numbers and dates are date cells instead of text.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className="p0-section" aria-labelledby="csv-review">
+        <p className="p0-kicker">REVIEW REMINDERS</p>
+        <h2 id="csv-review">Check these before you export</h2>
+        <ul>
+          <li>
+            Compare the extracted row count with the statement period and page
+            count; open flagged rows to inspect their source PDF page.
+          </li>
+          <li>
+            Check date order and debit/credit direction on every row marked with
+            a warning. Warnings are visible but never block export.
+          </li>
+          <li>
+            Review the balance check line: Matched, a specific difference, or
+            Balance check unavailable when opening or closing balances are
+            missing. A difference is not corrected automatically.
+          </li>
+          <li>
+            CSV output is a conversion result, not an audit opinion and not a
+            replacement for the original PDF.
+          </li>
+        </ul>
+      </section>
+
+      <section className="p0-section" aria-labelledby="csv-steps">
+        <p className="p0-kicker">FIVE STEPS</p>
+        <h2 id="csv-steps">Five steps to a clean CSV</h2>
+        <ol>
+          <li>
+            Download the original English text-based PDF statement rather than a
+            screenshot or phone photo.
+          </li>
+          <li>
+            Select the PDF in the tool above; the browser reads its text
+            coordinates locally.
+          </li>
+          <li>
+            If the PDF is password-protected, enter the document password in the
+            local prompt. The password is not sent or stored.
+          </li>
+          <li>
+            Review the transaction rows, source pages, date and direction
+            warnings, and the balance check.
+          </li>
+          <li>
+            Download the CSV and open it in your target table or script to
+            confirm the row count, headers, and quoted descriptions.
+          </li>
+        </ol>
+      </section>
+
+      <section className="p0-section" aria-labelledby="csv-limits">
+        <p className="p0-kicker">HONEST LIMITS</p>
+        <h2 id="csv-limits">Failure branches and supported inputs</h2>
+        <p>
+          Descriptions are preserved inside quoted fields, including commas and
+          line breaks. Unusual bank-specific line wrapping should still be
+          compared with the source PDF before you rely on the CSV.
+        </p>
+        {existingLimits}
+      </section>
+
+      <RelatedLinks />
+    </article>
+  );
+}
+
+function GuideContent() {
+  return (
+    <article className="p0-article">
+      <section className="p0-section" aria-labelledby="before-start">
+        <p className="p0-kicker">BEFORE YOU START</p>
+        <h2 id="before-start">Check the file first</h2>
+        <p>
+          This guide covers text-based English bank statement PDFs. It does not
+          create, edit, or generate bank statements, and it does not process
+          scanned images in this release.
+        </p>
+        <ul className="p0-checklist">
+          <li>
+            Download the original digital statement from your bank portal rather
+            than printing and photographing it.
+          </li>
+          <li>
+            Open the PDF in a viewer and select a transaction word. If no text
+            can be selected, the file is a scanned image or photo and needs the
+            digital original instead.
+          </li>
+          <li>
+            Keep the original PDF beside the export so you can reconcile any
+            flagged row later.
+          </li>
+        </ul>
+      </section>
+
+      <section className="p0-section" aria-labelledby="guide-steps">
+        <p className="p0-kicker">WORKFLOW</p>
+        <h2 id="guide-steps">Five-step conversion workflow</h2>
+        <div className="p0-step-grid">
+          <div className="p0-step">
+            <span className="p0-step-num">Step 01</span>
+            <h3>Download the original PDF</h3>
+            <p>
+              Get the digital statement with selectable text from your bank
+              portal.
+            </p>
+          </div>
+          <div className="p0-step">
+            <span className="p0-step-num">Step 02</span>
+            <h3>Confirm selectable text</h3>
+            <p>
+              Select a transaction word in a PDF viewer. If nothing selects, use
+              the scanned-file branch below.
+            </p>
+          </div>
+          <div className="p0-step">
+            <span className="p0-step-num">Step 03</span>
+            <h3>Open the local converter</h3>
+            <p>
+              Choose the PDF above. The file is read in browser memory; a
+              password-protected file asks for the document password locally.
+            </p>
+          </div>
+          <div className="p0-step">
+            <span className="p0-step-num">Step 04</span>
+            <h3>Review every flagged item</h3>
+            <p>
+              Open the source page for a row, check dates, debit/credit
+              direction, candidate rows, and opening/closing balance math.
+            </p>
+          </div>
+          <div className="p0-step">
+            <span className="p0-step-num">Step 05</span>
+            <h3>Export and verify</h3>
+            <p>
+              Download native XLSX or UTF-8 CSV, then confirm the row count,
+              dates, and amounts in your spreadsheet.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="p0-section" aria-labelledby="worked-example">
+        <p className="p0-kicker">WORKED EXAMPLE</p>
+        <h2 id="worked-example">How the balance check reads</h2>
+        <div className="p0-example">
+          <div className="p0-example-head">
+            <strong>Opening + credits − debits = closing</strong>
+            <span className="p0-badge">Illustrative example</span>
+          </div>
+          <p className="p0-example-note">
+            Worked numbers from a sample layout — not customer data and not a
+            real statement. Your file produces its own rows and check result.
+          </p>
+          <div className="p0-example-body">
+            <p className="p0-formula">
+              1,250.00 opening + 3,400.00 credits − 618.40 debits = 4,031.60
+              closing
+            </p>
+            <div className="p0-content-table-wrap">
+              <table className="p0-content-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Date</th>
+                    <th scope="col">Description</th>
+                    <th scope="col" className="num">
+                      Debit
+                    </th>
+                    <th scope="col" className="num">
+                      Credit
+                    </th>
+                    <th scope="col" className="num">
+                      Balance
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>2026-11-02</td>
+                    <td>CLIENT RETAINER DEPOSIT</td>
+                    <td className="num" />
+                    <td className="num">3,400.00</td>
+                    <td className="num">4,650.00</td>
+                  </tr>
+                  <tr>
+                    <td>2026-11-05</td>
+                    <td>CLOUD HOSTING INVOICE #4421</td>
+                    <td className="num">412.50</td>
+                    <td className="num" />
+                    <td className="num">4,237.50</td>
+                  </tr>
+                  <tr>
+                    <td>2026-11-11</td>
+                    <td>OFFICE SUPPLIES WAREHOUSE</td>
+                    <td className="num">145.90</td>
+                    <td className="num" />
+                    <td className="num">4,091.60</td>
+                  </tr>
+                  <tr>
+                    <td>2026-11-18</td>
+                    <td>MONTHLY BANK FEE</td>
+                    <td className="num">60.00</td>
+                    <td className="num" />
+                    <td className="num">4,031.60</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <p>
+          When opening and closing balances are present, the tool shows{" "}
+          <strong>Balance check: Matched</strong> or a specific{" "}
+          <strong>Balance difference</strong> amount. If the statement lacks
+          those balances, it shows <strong>Balance check unavailable</strong>.
+          It does not rewrite a balance to force a match.
+        </p>
+      </section>
+
+      <section className="p0-section" aria-labelledby="troubleshooting">
+        <p className="p0-kicker">FAILURE BRANCHES</p>
+        <h2 id="troubleshooting">When conversion does not go cleanly</h2>
+        <div className="p0-branch-grid">
+          <div className="p0-branch">
+            <h3>Scanned image or phone photo</h3>
+            <p>
+              No selectable text is found and OCR is not available in this
+              release. Return to the bank portal, download the original digital
+              PDF, and choose it again.
+            </p>
+          </div>
+          <div className="p0-branch">
+            <h3>Password-protected PDF</h3>
+            <p>
+              Enter the document password in the local prompt. It is never sent
+              or stored and never bypasses encryption. A wrong password can be
+              retried or replaced with another PDF; never enter online-banking
+              credentials.
+            </p>
+          </div>
+          <div className="p0-branch">
+            <h3>Damaged or blank PDF</h3>
+            <p>
+              The tool shows a recoverable failure and keeps the file picker
+              available so you can select a valid PDF without reloading.
+            </p>
+          </div>
+          <div className="p0-branch">
+            <h3>Uncertain date or debit/credit sign</h3>
+            <p>
+              The row is flagged as a warning and nothing is guessed silently.
+              Check it against the source page, edit if needed, and export with
+              the reminder visible.
+            </p>
+          </div>
+          <div className="p0-branch">
+            <h3>Balance mismatch</h3>
+            <p>
+              The difference is shown with the source rows, not auto-corrected.
+              You can still export while keeping the warning in view.
+            </p>
+          </div>
+          <div className="p0-branch">
+            <h3>No transaction rows found</h3>
+            <p>
+              If the PDF has text but no readable transaction rows, the tool says
+              the layout is not yet readable instead of showing an empty success
+              table. Try another statement export from the bank portal.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="p0-section" aria-labelledby="what-not-to-do">
+        <p className="p0-kicker">BOUNDARIES</p>
+        <h2 id="what-not-to-do">What not to do</h2>
+        <ul>
+          <li>Do not upload online-banking login information; only the PDF document password is used locally.</li>
+          <li>Do not treat a scanned image or phone photo as a selectable-text statement.</li>
+          <li>Do not judge an Excel file by its extension; confirm amounts and dates are stored as values.</li>
+          <li>Do not skip row warnings and treat the table as an audit conclusion or financial advice.</li>
+        </ul>
+        <p>
+          QBO/OFX export, batch conversion, saved settings reuse, and standalone
+          review reports are planned paid workflow items listed in the product
+          plan; this guide does not claim they are available without plan and
+          production verification. See <a href="/bank-statement-to-excel/">the Excel output details</a>,{" "}
+          <a href="/bank-statement-to-csv/">the CSV workflow</a>, or{" "}
+          <a href="/for-bookkeepers/">the bookkeeper workflow</a>.
+        </p>
+      </section>
+
+      <RelatedLinks />
+    </article>
+  );
+}
+
+function BookkeepersContent() {
+  return (
+    <article className="p0-article">
+      <section className="p0-section" aria-labelledby="monthly-workflow">
+        <p className="p0-kicker">MONTHLY WORKFLOW</p>
+        <h2 id="monthly-workflow">A repeatable monthly conversion routine</h2>
+        <p>
+          This is a conversion and review utility, not accounting advice, an
+          audit opinion, or a bank-affiliated service. It is built for
+          bookkeepers who receive client PDFs and need a reviewable transaction
+          table before the monthly bookkeeping work.
+        </p>
+        <ol>
+          <li>
+            <strong>Collect original digital PDFs.</strong> Ask each client for
+            the statement downloaded from the bank portal, not a screenshot or
+            photo. This release converts one file per run; multi-file batch is a
+            planned paid workflow item, not verified here.
+          </li>
+          <li>
+            <strong>Convert locally.</strong> Select the PDF above. Password
+            handling stays inside the browser, and the file bytes are not sent
+            to a server.
+          </li>
+          <li>
+            <strong>Review the ledger.</strong> Check the row count, source page
+            for each row, debit/credit direction, wrapped descriptions, and
+            opening/closing balance math.
+          </li>
+          <li>
+            <strong>Send flagged rows back to the source.</strong> Date warnings,
+            direction warnings, candidate rows, and balance differences remain
+            visible so you can compare them with the client’s original PDF before
+            delivery.
+          </li>
+          <li>
+            <strong>Deliver CSV or native XLSX.</strong> Keep the original PDF
+            alongside the export as the reconciliation reference.
+          </li>
+        </ol>
+      </section>
+
+      <section className="p0-section" aria-labelledby="bookkeeper-fields">
+        <p className="p0-kicker">DELIVERY FIELDS</p>
+        <h2 id="bookkeeper-fields">Bookkeeper review fields</h2>
+        <div className="p0-example">
+          <div className="p0-example-head">
+            <strong>What a reviewed ledger looks like</strong>
+            <span className="p0-badge">Illustrative example</span>
+          </div>
+          <p className="p0-example-note">
+            Illustrative example only — not client data. The{" "}
+            <strong>Review</strong> column is a page example for your own
+            notes; the exported CSV/XLSX columns are Date, Description, Debit,
+            Credit, and Balance.
+          </p>
+          <div className="p0-content-table-wrap">
+            <table className="p0-content-table p0-bookkeeper-example">
+              <thead>
+                <tr>
+                  <th scope="col">Date</th>
+                  <th scope="col">Description</th>
+                  <th scope="col" className="num">
+                    Debit
+                  </th>
+                  <th scope="col" className="num">
+                    Credit
+                  </th>
+                  <th scope="col" className="num">
+                    Balance
+                  </th>
+                  <th scope="col">Review</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>2026-11-02</td>
+                  <td>CLIENT RETAINER DEPOSIT</td>
+                  <td className="num" />
+                  <td className="num">3,400.00</td>
+                  <td className="num">4,650.00</td>
+                  <td>Source page checked</td>
+                </tr>
+                <tr>
+                  <td>2026-11-05</td>
+                  <td>CLOUD HOSTING INVOICE #4421</td>
+                  <td className="num">412.50</td>
+                  <td className="num" />
+                  <td className="num">4,237.50</td>
+                  <td>Debit sign checked</td>
+                </tr>
+                <tr>
+                  <td>2026-11-11</td>
+                  <td>OFFICE SUPPLIES WAREHOUSE</td>
+                  <td className="num">145.90</td>
+                  <td className="num" />
+                  <td className="num">4,091.60</td>
+                  <td>Pending client category</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section className="p0-section" aria-labelledby="review-checklist">
+        <p className="p0-kicker">REVIEW CHECKLIST</p>
+        <h2 id="review-checklist">Before you send a converted file</h2>
+        <ul className="p0-checklist">
+          <li>Compare the transaction row count with the statement period and page count.</li>
+          <li>Open the source PDF page for any flagged row and confirm the date order.</li>
+          <li>Confirm debit/credit direction on rows marked with direction warnings.</li>
+          <li>
+            Read the balance check line as Matched, a specific difference, or
+            unavailable; never present a difference as reconciled.
+          </li>
+          <li>Check descriptions that wrap across lines or pages against the original PDF.</li>
+          <li>Export CSV or native XLSX and keep the original PDF beside it for handoff.</li>
+        </ul>
+      </section>
+
+      <section className="p0-section" aria-labelledby="client-data">
+        <p className="p0-kicker">CLIENT DATA & PRIVACY</p>
+        <h2 id="client-data">Client files stay in the browser</h2>
+        <p>
+          PDF text extraction, password handling, transaction review, and CSV or
+          XLSX generation run inside the browser tab. Document passwords are
+          used only to unlock the local PDF copy; they are not transmitted or
+          stored, and the tool never bypasses encryption. Account and billing
+          data are separate from statement content. Read the{" "}
+          <a href="/security/">file security model</a> and{" "}
+          <a href="/methodology/">conversion methodology</a> for the full
+          boundary.
+        </p>
+        <p>
+          Bank Statement Converter is an independent tool and is not affiliated
+          with any bank, Excel, QuickBooks, or Xero. Exports are suitable for
+          later cleanup or import preparation; they are not a direct
+          accounting-software integration and this release does not generate
+          QBO or OFX files.
+        </p>
+      </section>
+
+      <section className="p0-section" aria-labelledby="plan-boundaries">
+        <p className="p0-kicker">PLAN BOUNDARIES</p>
+        <h2 id="plan-boundaries">What is available in this workflow</h2>
+        <div className="p0-content-table-wrap">
+          <table className="p0-content-table">
+            <thead>
+              <tr>
+                <th scope="col">Capability</th>
+                <th scope="col">Status on this page</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Single-file local conversion with CSV and native XLSX export</td>
+                <td>Available in the tool above (free 5 pages/day allowance).</td>
+              </tr>
+              <tr>
+                <td>Local password prompt and source-page review</td>
+                <td>Available in the tool above.</td>
+              </tr>
+              <tr>
+                <td>Multi-file batch, saved settings reuse, QBO/OFX export, standalone review reports</td>
+                <td>
+                  Listed in the product plan as paid workflow capabilities; not
+                  verified as available in this release. Check{" "}
+                  <a href="/pricing/">current plans</a> before relying on them.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          <a href="/bank-statement-to-excel/">See the Excel workflow</a>,{" "}
+          <a href="/bank-statement-to-csv/">see the CSV workflow</a>, or read{" "}
+          <a href="/guides/pdf-bank-statement-to-excel/">
+            the step-by-step conversion guide
+          </a>
+          .
+        </p>
+      </section>
+
+      <RelatedLinks />
+    </article>
+  );
+}
+
+export default function P0RoutePage({ routeKey }: { routeKey: P0Key }) {
+  const info = p0RouteInfo[routeKey];
+  const copy = hero[routeKey];
+  const config = toolConfig[routeKey];
+  return (
+    <div className="p0-page" data-p0-route={routeKey}>
+      <SiteHeader active={routeKey} />
+      <main id="main">
+        <section
+          className="p0-tool-section"
+          id="tool"
+          aria-labelledby="p0-h1"
+        >
+          <div className="p0-container">
+            <div className="p0-hero">
+              <p className="p0-eyebrow">{copy.eyebrow}</p>
+              <h1 id="p0-h1" className="p0-h1">
+                {info.h1}
+              </h1>
+              <p className="p0-lede">{copy.lede}</p>
+              <p className="p0-boundary">{boundary}</p>
+            </div>
+            <P0Tool
+              route={info.path as
+                | "/bank-statement-to-excel/"
+                | "/bank-statement-to-csv/"
+                | "/guides/pdf-bank-statement-to-excel/"
+                | "/for-bookkeepers/"}
+              format={config.format}
+              ctaLabel={config.ctaLabel}
+              bookkeepers={config.bookkeepers}
+            />
+          </div>
+        </section>
+        <section className="p0-content">
+          <div className="p0-container">
+            {routeKey === "excel" && <ExcelContent />}
+            {routeKey === "csv" && <CsvContent />}
+            {routeKey === "guide" && <GuideContent />}
+            {routeKey === "bookkeepers" && <BookkeepersContent />}
+          </div>
+        </section>
+      </main>
+      <SiteFooter />
+    </div>
+  );
+}
