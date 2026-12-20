@@ -1,4 +1,5 @@
 import P0Tool, { type P0Format } from "./p0/P0Tool";
+import { SiteEvents } from "./SiteEvents";
 import { p0RouteInfo, type P0Key } from "@/lib/p0";
 
 const toolConfig: Record<
@@ -1001,6 +1002,7 @@ export default function P0RoutePage({ routeKey }: { routeKey: P0Key }) {
         </section>
       </main>
       <SiteFooter />
+      <SiteEvents />
     </div>
   );
 }

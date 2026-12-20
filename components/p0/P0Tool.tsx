@@ -41,6 +41,13 @@ type Exported = {
   fields: string;
 };
 
+type Usability = {
+  format: P0Format;
+  stage: "prompt" | "reasons" | "recorded";
+  usable?: boolean;
+  reason?: string;
+};
+
 const EDITABLE = ["date", "description", "debit", "credit", "balance"] as const;
 type EditableKey = (typeof EDITABLE)[number];
 
@@ -158,12 +165,18 @@ export default function P0Tool({
   const [delimiter, setDelimiter] = useState(",");
   const [dateFormat, setDateFormat] = useState("iso");
   const [exported, setExported] = useState<Exported | null>(null);
+  const [usability, setUsability] = useState<Usability | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const documentPassword = useRef("");
   const freeJob = useRef(crypto.randomUUID());
   const paidResult = useRef(false);
   const epoch = useRef(0);
   const jobEnded = useRef(true);
+  const taskNumber = useRef(0);
+  const usabilitySubmitted = useRef(new Set<string>());
+  const completedTask = useRef(-1);
+  const exportedKeys = useRef(new Set<string>());
+  const exportedTasks = useRef(new Set<number>());
 
   const secondaryFormat: P0Format = format === "xlsx" ? "csv" : "xlsx";
   const device = () => (typeof innerWidth !== "undefined" && innerWidth < 700 ? "mobile" : "desktop");
@@ -174,6 +187,19 @@ export default function P0Tool({
       device_class: device(),
       ...props,
     });
+  const feedbackKey = (kind: P0Format) => `${taskNumber.current}:${kind}`;
+  function submitUsability(usable: boolean, reason?: string) {
+    if (!usability) return;
+    const key = feedbackKey(usability.format);
+    if (usabilitySubmitted.current.has(key)) return;
+    usabilitySubmitted.current.add(key);
+    track("usability_confirmed", {
+      usable,
+      format: usability.format,
+      ...(reason ? { reason } : {}),
+    });
+    setUsability({ ...usability, stage: "recorded", usable, reason });
+  }
   const endJob = (outcome: string) => {
     if (jobEnded.current) return;
     jobEnded.current = true;
@@ -192,6 +218,11 @@ export default function P0Tool({
     setSelected(0);
     setShowPage(false);
     setExported(null);
+    setUsability(null);
+    usabilitySubmitted.current.clear();
+    completedTask.current = -1;
+    exportedKeys.current.clear();
+    exportedTasks.current.clear();
     paidResult.current = false;
     freeJob.current = crypto.randomUUID();
     jobEnded.current = true;
@@ -275,6 +306,11 @@ export default function P0Tool({
     const pwd = state === "password" ? password : "";
     const id = ++epoch.current;
     jobEnded.current = false;
+    taskNumber.current++;
+    setUsability(null);
+    completedTask.current = -1;
+    exportedKeys.current.clear();
+    exportedTasks.current.clear();
     setState("processing");
     setRows([]);
     setLines([]);
@@ -455,15 +491,31 @@ export default function P0Tool({
       });
       setState("review");
       setMessage("");
-      track("task_complete", {
-        has_unresolved_flags: rows.some((row) => row.flags.length > 0),
-        output_available: true,
-      });
-      track("export", {
-        format: kind,
-        artifact_type: "transactions",
-        input_source: "own_file",
-      });
+      if (completedTask.current !== taskNumber.current) {
+        completedTask.current = taskNumber.current;
+        track("review_complete", {
+          has_unresolved_flags: rows.some((row) => row.flags.length > 0),
+          settings_applied: false,
+        });
+        track("task_complete", {
+          has_unresolved_flags: rows.some((row) => row.flags.length > 0),
+          output_available: true,
+        });
+      }
+      const exportKey = `${taskNumber.current}:${kind}`;
+      if (!exportedKeys.current.has(exportKey)) {
+        const firstExport = !exportedTasks.current.has(taskNumber.current);
+        exportedKeys.current.add(exportKey);
+        exportedTasks.current.add(taskNumber.current);
+        track("export", {
+          format: kind,
+          artifact_type: "transactions",
+          export_kind: firstExport ? "first" : "additional",
+        });
+      }
+      if (!usabilitySubmitted.current.has(feedbackKey(kind))) {
+        setUsability({ format: kind, stage: "prompt" });
+      }
       endJob("completed");
     } catch {
       if (license)
@@ -572,6 +624,7 @@ export default function P0Tool({
       className="p0-tool"
       data-state={state}
       data-route={route}
+      data-shipsite-manual-tasks=""
       data-clarity-mask="true"
     >
       <input
@@ -640,6 +693,129 @@ export default function P0Tool({
           </button>
         )}
       </div>
+
+      {usability && (
+        <div
+          className={
+            usability.stage === "recorded"
+              ? usability.usable
+                ? "usability-bar usability-bar--ok"
+                : "usability-bar usability-bar--recorded"
+              : `usability-bar usability-bar--${usability.stage}`
+          }
+          role={usability.stage === "recorded" ? "status" : "region"}
+          aria-label="Export usability feedback"
+          aria-live="polite"
+        >
+          {usability.stage === "prompt" ? (
+            <>
+              <span className="usability-prompt">
+                Downloaded <strong>statement.{usability.format}</strong> — did it
+                open and calculate properly?
+              </span>
+              <div className="usability-actions">
+                <button
+                  type="button"
+                  className="usability-btn usability-btn--yes"
+                  onClick={() => submitUsability(true)}
+                >
+                  Opens &amp; calculates
+                </button>
+                <button
+                  type="button"
+                  className="usability-btn usability-btn--no"
+                  onClick={() => setUsability({ ...usability, stage: "reasons" })}
+                >
+                  Couldn't use it
+                </button>
+                <button
+                  type="button"
+                  className="link-quiet usability-dismiss"
+                  onClick={() => setUsability(null)}
+                >
+                  Dismiss
+                </button>
+              </div>
+            </>
+          ) : usability.stage === "reasons" ? (
+            <>
+              <div className="usability-reasons-head">
+                <span className="usability-prompt">
+                  Optional — what went wrong with{" "}
+                  <strong>statement.{usability.format}</strong>?
+                </span>
+                <div className="usability-reasons-meta">
+                  <button
+                    type="button"
+                    className="link-quiet"
+                    onClick={() => submitUsability(false, "unspecified")}
+                  >
+                    Skip reason
+                  </button>
+                  <button
+                    type="button"
+                    className="link-quiet"
+                    onClick={() => setUsability({ ...usability, stage: "prompt" })}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+              <div className="usability-chips" role="group" aria-label="Issue reasons">
+                {([
+                  ["Columns or formatting broke", "wrong_columns"],
+                  ["Missing or split rows", "missing_rows"],
+                  ["Wrong signs or dates", "wrong_signs_or_dates"],
+                  ["Won't open or formulas fail", "wont_open_or_formula"],
+                  ["Other issue", "other"],
+                ] as const).map(([label, reason]) => (
+                  <button
+                    key={reason}
+                    type="button"
+                    className="usability-chip"
+                    onClick={() => submitUsability(false, reason)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </>
+          ) : usability.usable ? (
+            <>
+              <span className="usability-prompt">
+                Thanks — noted that your <strong>{usability.format.toUpperCase()}</strong>{" "}
+                opened and calculated properly.
+              </span>
+              <button
+                type="button"
+                className="link-quiet usability-dismiss"
+                onClick={() => setUsability(null)}
+              >
+                Dismiss
+              </button>
+            </>
+          ) : (
+            <>
+              <span className="usability-prompt">
+                Thanks for letting us know. Your rows stay editable above to adjust
+                and re-export.
+              </span>
+              <div className="usability-actions">
+                <a className="link-quiet" href="/contact/">
+                  Report a layout issue
+                </a>
+                <button
+                  type="button"
+                  className="link-quiet usability-dismiss"
+                  onClick={() => setUsability(null)}
+                >
+                  Dismiss
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+      )}
 
       <p className="p0-helper">{helper}</p>
 
