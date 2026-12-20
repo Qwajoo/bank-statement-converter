@@ -1,6 +1,7 @@
 import { frozen, origin } from "@/lib/frozen";
 import { StatementTool } from "./native/StatementTool";
 import FrozenInteractions from "./FrozenInteractions";
+import { SiteEvents } from "./SiteEvents";
 export default function FrozenPage({ path }: { path: string }) {
   const f = frozen(path);
   let before = f.body,
@@ -83,6 +84,7 @@ export default function FrozenPage({ path }: { path: string }) {
           }),
         }}
       />
+      <SiteEvents />
       <FrozenInteractions />
     </>
   );

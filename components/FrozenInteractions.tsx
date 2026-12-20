@@ -8,6 +8,14 @@ export default function FrozenInteractions() {
   useEffect(() => {
     let yearly = false,
       offer = "";
+    const sources = new Set(["home", "pricing", "quota", "batch", "reuse", "site"]);
+    const entrySource = (el?: Element | null) => {
+      const marked = el?.getAttribute?.("data-pricing-source") || "";
+      if (sources.has(marked)) return marked;
+      if (location.pathname === "/") return "home";
+      if (location.pathname === "/pricing/") return "pricing";
+      return "site";
+    };
     const setBilling = (year: boolean) => {
       yearly = year;
       for (const tier of config.tiers.filter((t) =>
@@ -41,8 +49,13 @@ export default function FrozenInteractions() {
       const a = el.dataset.action || "";
       const selectedOffer = offerForAction(a, yearly);
       if (selectedOffer) {
+        event("offer_modal_open", {
+          moment: "pricing",
+          offer_id: selectedOffer,
+          source: entrySource(el),
+        });
         e.preventDefault();
-        void checkout(selectedOffer, el);
+        void checkout(selectedOffer, el, entrySource(el));
         return;
       }
       if (a.includes("setBilling")) return setBilling(a.includes("yearly"));
@@ -76,7 +89,7 @@ export default function FrozenInteractions() {
         }
         document.querySelector(".modal-backdrop")?.classList.add("is-open");
         offer = offerForAction(a, yearly);
-        if (offer) event("cta_click", { moment: "pricing", offer_id: offer });
+        if (offer) event("offer_modal_open", { moment: "pricing", offer_id: offer, source: entrySource(el) });
         void renderAccount();
         const s = document.getElementById("checkout-summary");
         if (s)
@@ -206,10 +219,9 @@ export default function FrozenInteractions() {
         if (button instanceof HTMLButtonElement) button.disabled = false;
       }
     };
-    const checkout = async (selected: string, button: HTMLElement) => {
+    const checkout = async (selected: string, button: HTMLElement, source = "pricing") => {
       if (buying) return;
       buying = true;
-      event("cta_click", { moment: "pricing", offer_id: selected });
       const card = button.closest(".plan-card") || button.parentElement!;
       let message = card.querySelector<HTMLElement>(".checkout-status");
       if (!message) {
@@ -236,7 +248,7 @@ export default function FrozenInteractions() {
         message.textContent = "Opening secure checkout…";
         const r = await fetch("/api/pancake/checkout", {
           method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ offer_id: selected }),
+          body: JSON.stringify({ offer_id: selected, source }),
         });
         if (r.status === 401) {
           message.textContent = "Session expired. Continuing to Google…";
@@ -302,7 +314,7 @@ export default function FrozenInteractions() {
       query.delete("account"); query.delete("checkout_offer");
       history.replaceState(null, "", location.pathname + (query.size ? "?" + query : "") + location.hash);
       const button = purchaseButtons.find(el => [false, true].some(year => offerForAction(el.dataset.action || "", year) === returnedOffer));
-      if (button) { setBilling(returnedOffer.includes("yearly")); void checkout(returnedOffer, button); }
+      if (button) { setBilling(returnedOffer.includes("yearly")); void checkout(returnedOffer, button, entrySource(button)); }
       else { offer = ""; void renderAccount(); }
     }
     const form = document.querySelector<HTMLFormElement>("form");
@@ -336,10 +348,24 @@ export default function FrozenInteractions() {
         } finally {
           button.disabled = false;
         }
-      };
+    };
+    const pricingLink = (e: MouseEvent) => {
+      const link = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+      if (!link) return;
+      try {
+        const url = new URL(link.getAttribute("href") || "", location.href);
+        if (url.origin !== location.origin || url.pathname !== "/pricing/") return;
+        event("pricing_navigate", {
+          source: entrySource(link),
+          destination: "/pricing/",
+        });
+      } catch { /* the page keeps working */ }
+    };
     document.addEventListener("click", click);
+    document.addEventListener("click", pricingLink);
     return () => {
       document.removeEventListener("click", click);
+      document.removeEventListener("click", pricingLink);
       document.removeEventListener("click", outside);
       document.removeEventListener("keydown", keydown);
       window.removeEventListener("bsc:usage-changed", refreshQuota);

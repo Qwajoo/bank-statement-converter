@@ -3,7 +3,7 @@ import { pancake } from "./pancake.mjs";
 import { accountApi } from "./account.mjs";
 import { authApi, currentSession } from "./auth.mjs";
 import { usage } from "./usage.mjs";
-import { cleanEvent } from "../lib/event-contract.mjs";
+import { cleanEvent, cleanEventPath } from "../lib/event-contract.mjs";
 import config from "../config/approved.json" with { type: "json" };
 const json = (v, status = 200) =>
   Response.json(v, {
@@ -44,6 +44,7 @@ export async function handleApi(request, env) {
         return json({ error: "server_event_only" }, 403);
       const props = cleanEvent(b.name, b.props);
       if (!props) return json({ error: "invalid_event" }, 400);
+      const eventPath = cleanEventPath(b.path);
       if (!env.DB) return json({ error: "configuration_unavailable" }, 503);
       await env.DB.prepare(
         "INSERT INTO shipsite_events(id,name,path,props,sid,created_at) VALUES(?,?,?,?,NULL,?)",
@@ -51,7 +52,7 @@ export async function handleApi(request, env) {
         .bind(
           crypto.randomUUID(),
           b.name,
-          "/",
+          eventPath,
           JSON.stringify(props),
           new Date().toISOString(),
         )

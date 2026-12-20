@@ -96,6 +96,12 @@ export function StatementTool(_: { s?: UiStrings }) {
     [dateFormat, setDateFormat] = useState("iso"),
     [confirmed, setConfirmed] = useState(false),
     [downloaded, setDownloaded] = useState(""),
+    [usability, setUsability] = useState<{
+      format: string;
+      stage: "prompt" | "reasons" | "recorded";
+      usable?: boolean;
+      reason?: string;
+    } | null>(null),
     [account, setAccount] = useState<Account | null>(null),
     [userId, setUserId] = useState(""),
     [signedIn, setSignedIn] = useState(false),
@@ -126,7 +132,12 @@ export function StatementTool(_: { s?: UiStrings }) {
     jobEnded = useRef(true),
     started = useRef(0),
     lastExport = useRef<"csv" | "xlsx">("csv"),
-    taskNumber = useRef(0);
+    taskNumber = useRef(0),
+    usabilitySubmitted = useRef(new Set<string>()),
+    completedTask = useRef(-1),
+    exportedKeys = useRef(new Set<string>()),
+    exportedTasks = useRef(new Set<number>()),
+    quotaSource = useRef<"quota" | "batch">("quota");
   const device = () => (innerWidth < 700 ? "mobile" : "desktop");
   const track = (name: string, p: Record<string, unknown> = {}) =>
     event(name, {
@@ -135,6 +146,19 @@ export function StatementTool(_: { s?: UiStrings }) {
       device_class: device(),
       ...p,
     });
+  const feedbackKey = (format: string) => `${taskNumber.current}:${format}`;
+  function submitUsability(usable: boolean, reason?: string) {
+    if (!usability || base.input_source === "sample") return;
+    const key = feedbackKey(usability.format);
+    if (usabilitySubmitted.current.has(key)) return;
+    usabilitySubmitted.current.add(key);
+    track("usability_confirmed", {
+      usable,
+      format: usability.format,
+      ...(reason ? { reason } : {}),
+    });
+    setUsability({ ...usability, stage: "recorded", usable, reason });
+  }
   async function verify() {
     try {
       const s = await fetch("/api/auth/session").then((r) => r.json());
@@ -184,6 +208,11 @@ export function StatementTool(_: { s?: UiStrings }) {
     setMessage("");
     setConfirmed(false);
     setDownloaded("");
+    setUsability(null);
+    usabilitySubmitted.current.clear();
+    completedTask.current = -1;
+    exportedKeys.current.clear();
+    exportedTasks.current.clear();
     setState("empty");
     if (input.current) input.current.value = "";
   }
@@ -199,6 +228,7 @@ export function StatementTool(_: { s?: UiStrings }) {
     if (f.length > 1) {
       track("cta_click", { moment: "batch", offer_id: "pack_200_once_v2" });
       if (!account?.configured) {
+        quotaSource.current = "batch";
         setMessage(
           "Batch processing requires a verified paid plan. Continue with one file.",
         );
@@ -218,6 +248,10 @@ export function StatementTool(_: { s?: UiStrings }) {
     const id = ++epoch.current;
     jobEnded.current = false;
     taskNumber.current++;
+    setUsability(null);
+    completedTask.current = -1;
+    exportedKeys.current.clear();
+    exportedTasks.current.clear();
     started.current = performance.now();
     setConfirmed(false);
     setDownloaded("");
@@ -235,7 +269,7 @@ export function StatementTool(_: { s?: UiStrings }) {
       const expectedPages=await statementPages(files[0],password||undefined);
       const usage=JSON.parse(localStorage.getItem('bsc:free-usage')||'null');const day=new Date().toISOString().slice(0,10);
       if((usage?.day===day?usage.pages:0)+expectedPages>config.tiers[0].entitlements.daily_page_quota!){
-        try{conversionGrant=await permit('convert',expectedPages,1,userId);}catch{setState('quota');setMessage('Free: 5 pages/day. Buy 200-page pack ($10) or view options to process more pages.');end('cancelled');return;}
+        try{conversionGrant=await permit('convert',expectedPages,1,userId);}catch{quotaSource.current = "quota";setState('quota');setMessage('Free: 5 pages/day. Buy 200-page pack ($10) or view options to process more pages.');end('cancelled');return;}
       }
       const result = await readStatement(
         files[0],
@@ -408,14 +442,17 @@ export function StatementTool(_: { s?: UiStrings }) {
       setRows(data);
       setConfirmed(true);
       setState("complete");
-      track("review_complete", {
-        has_unresolved_flags: rows.some((r) => r.flags.length > 0),
-        settings_applied: settingsApplied,
-      });
-      track("task_complete", {
-        has_unresolved_flags: rows.some((r) => r.flags.length > 0),
-        output_available: true,
-      });
+      if (completedTask.current !== taskNumber.current) {
+        completedTask.current = taskNumber.current;
+        track("review_complete", {
+          has_unresolved_flags: rows.some((r) => r.flags.length > 0),
+          settings_applied: settingsApplied,
+        });
+        track("task_complete", {
+          has_unresolved_flags: rows.some((r) => r.flags.length > 0),
+          output_available: true,
+        });
+      }
       end("completed");
     } catch {
       setMessage("Check amount fields, or retry export with CSV.");
@@ -495,11 +532,26 @@ export function StatementTool(_: { s?: UiStrings }) {
         );
       window.dispatchEvent(new Event("bsc:usage-changed"));
       setDownloaded(kind);
+      if (["csv", "xlsx", "qbo", "ofx"].includes(kind)
+        && base.input_source !== "sample"
+        && !usabilitySubmitted.current.has(feedbackKey(kind))) {
+        setUsability({ format: kind, stage: "prompt" });
+      }
       if (state === "export-oom") {
         setState(confirmed ? "complete" : "warning");
         setMessage("");
       }
-      track("export", { format: kind, artifact_type: "transactions" });
+      const exportKey = `${taskNumber.current}:${kind}`;
+      if (!exportedKeys.current.has(exportKey)) {
+        const firstExport = !exportedTasks.current.has(taskNumber.current);
+        exportedKeys.current.add(exportKey);
+        exportedTasks.current.add(taskNumber.current);
+        track("export", {
+          format: kind,
+          artifact_type: "transactions",
+          export_kind: firstExport ? "first" : "additional",
+        });
+      }
     } catch {
       if (license)
         await api("/api/entitlements/release", {
@@ -586,6 +638,7 @@ export function StatementTool(_: { s?: UiStrings }) {
     <section
       id="tool"
       data-clarity-mask="true"
+      data-shipsite-manual-tasks=""
       className="tool-stage"
       data-state={state}
       data-account-state={accountState}
@@ -778,7 +831,7 @@ export function StatementTool(_: { s?: UiStrings }) {
                 >
                   Continue with one file
                 </button>
-                <a href="/pricing/">View options</a>
+                <a href="/pricing/" data-pricing-source="quota">View options</a>
               </div>
             )}
             {(message || accountError) && (
@@ -792,7 +845,7 @@ export function StatementTool(_: { s?: UiStrings }) {
                     Retry verification
                   </button>
                 )}
-                {state === "quota" && <a href="/pricing/" className="link-quiet" onClick={()=>track("cta_click",{moment:"quota",offer_id:"pack_200_once_v2"})}>Buy 200-page pack ($10) / View options</a>}
+                {state === "quota" && <a href="/pricing/" className="link-quiet" data-pricing-source={quotaSource.current}>Buy 200-page pack ($10) / View options</a>}
                 {state === "quota" && (
                   <button
                     onClick={() => {
@@ -1080,6 +1133,55 @@ export function StatementTool(_: { s?: UiStrings }) {
                       </button>
                     </div>
                   </div>
+                  {usability && (
+                    <div
+                      className={
+                        usability.stage === "recorded"
+                          ? usability.usable
+                            ? "usability-bar usability-bar--ok"
+                            : "usability-bar usability-bar--recorded"
+                          : `usability-bar usability-bar--${usability.stage}`
+                      }
+                      role={usability.stage === "recorded" ? "status" : "region"}
+                      aria-label="Export usability feedback"
+                      aria-live="polite"
+                    >
+                      {usability.stage === "prompt" ? <>
+                        <span className="usability-prompt">Downloaded <strong>statement.{usability.format}</strong> — did it open and calculate properly?</span>
+                        <div className="usability-actions">
+                          <button type="button" className="usability-btn usability-btn--yes" onClick={() => submitUsability(true)}>Opens &amp; calculates</button>
+                          <button type="button" className="usability-btn usability-btn--no" onClick={() => setUsability({ ...usability, stage: "reasons" })}>Couldn't use it</button>
+                          <button type="button" className="link-quiet usability-dismiss" onClick={() => { setUsability(null); setDownloaded(""); }}>Dismiss</button>
+                        </div>
+                      </> : usability.stage === "reasons" ? <>
+                        <div className="usability-reasons-head">
+                          <span className="usability-prompt">Optional — what went wrong with <strong>statement.{usability.format}</strong>?</span>
+                          <div className="usability-reasons-meta">
+                            <button type="button" className="link-quiet" onClick={() => submitUsability(false, "unspecified")}>Skip reason</button>
+                            <button type="button" className="link-quiet" onClick={() => setUsability({ ...usability, stage: "prompt" })}>Cancel</button>
+                          </div>
+                        </div>
+                        <div className="usability-chips" role="group" aria-label="Issue reasons">
+                          {([
+                            ["Columns or formatting broke", "wrong_columns"],
+                            ["Missing or split rows", "missing_rows"],
+                            ["Wrong signs or dates", "wrong_signs_or_dates"],
+                            ["Won't open or formulas fail", "wont_open_or_formula"],
+                            ["Other issue", "other"],
+                          ] as const).map(([label, reason]) => <button key={reason} type="button" className="usability-chip" onClick={() => submitUsability(false, reason)}>{label}</button>)}
+                        </div>
+                      </> : usability.usable ? <>
+                        <span className="usability-prompt">Thanks — noted that your <strong>{usability.format.toUpperCase()}</strong> opened and calculated properly.</span>
+                        <button type="button" className="link-quiet usability-dismiss" onClick={() => { setUsability(null); setDownloaded(""); }}>Dismiss</button>
+                      </> : <>
+                        <span className="usability-prompt">Thanks for letting us know. Your rows stay editable above to adjust and re-export.</span>
+                        <div className="usability-actions">
+                          <a className="link-quiet" href="/contact/">Report a layout issue</a>
+                          <button type="button" className="link-quiet usability-dismiss" onClick={() => { setUsability(null); setDownloaded(""); }}>Dismiss</button>
+                        </div>
+                      </>}
+                    </div>
+                  )}
                 </div>
               </div>
               {rows.length > 0 && (
@@ -1100,26 +1202,6 @@ export function StatementTool(_: { s?: UiStrings }) {
                     Accounting exports use the account details in Export
                     options; verify them before import.
                   </span>
-                </div>
-              )}
-              {downloaded && (
-                <div className="tool-action-row">
-                  <span>Did your file open and calculate properly?</span>
-                  {["Yes", "No"].map((a) => (
-                    <button
-                      key={a}
-                      className="link-quiet"
-                      onClick={() => {
-                        track("usability_confirmed", {
-                          usable: a === "Yes",
-                          format: downloaded,
-                        });
-                        setDownloaded("");
-                      }}
-                    >
-                      {a}
-                    </button>
-                  ))}
                 </div>
               )}
               {confirmed && (

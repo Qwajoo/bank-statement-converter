@@ -1186,3 +1186,144 @@ input[type="checkbox"] {
 .site-header .brand { min-width: 44px; min-height: 44px; justify-content: center; }
 
 .cookie-settings{position:fixed;bottom:16px;left:16px;right:16px;max-width:640px;margin:auto;padding:20px;background:#fff;border:1px solid #9b1d42;box-shadow:0 4px 24px #0003;z-index:1000}.cookie-settings button,.cookie-settings-trigger{min-height:44px;padding:8px 12px;cursor:pointer}
+
+/* Post-download Usability Feedback Bar (P08: adjacent to .export-bar, restrained) */
+.usability-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--color-border-subtle);
+  border-left: 3px solid var(--color-berry-600);
+  background: var(--color-surface-subtle);
+  font-size: var(--text-sm);
+  color: var(--color-ink-700);
+}
+
+.usability-bar--reasons {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-2);
+}
+
+.usability-bar--ok {
+  border-left-color: var(--color-ok-text);
+  background: var(--color-ok-bg);
+  color: var(--color-ok-text);
+}
+
+.usability-bar--recorded {
+  border-left-color: var(--color-border-strong);
+  background: var(--color-surface-subtle);
+  color: var(--color-ink-700);
+}
+
+.usability-prompt {
+  line-height: 1.45;
+  color: inherit;
+}
+
+.usability-prompt strong {
+  color: var(--color-ink-900);
+  font-weight: 600;
+}
+
+.usability-bar--ok .usability-prompt strong {
+  color: var(--color-ok-text);
+}
+
+.usability-actions,
+.usability-reasons-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.usability-reasons-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+/* Lightweight bordered choices — visually subordinate to solid Berry primary CTA */
+.usability-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--touch-min);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-ink-900);
+  font-family: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.usability-btn--yes:hover {
+  background: var(--color-ok-bg);
+  border-color: var(--color-ok-border);
+  color: var(--color-ok-text);
+}
+
+.usability-btn--no:hover {
+  background: var(--color-berry-50);
+  border-color: var(--color-berry-600);
+  color: var(--color-berry-700);
+}
+
+.usability-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.usability-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-ink-700);
+  font-family: inherit;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.usability-chip:hover {
+  background: var(--color-berry-50);
+  border-color: var(--color-berry-600);
+  color: var(--color-berry-700);
+}
+
+.usability-dismiss {
+  color: var(--color-ink-500);
+  font-size: var(--text-xs);
+}
+
+@media (max-width: 700px) {
+  .usability-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .usability-actions {
+    width: 100%;
+  }
+
+  .usability-btn {
+    flex: 1 1 auto;
+  }
+}

@@ -10,6 +10,7 @@ const offerFor = (id) =>
   config.tiers
     .flatMap((t) => t.billing_options.map((o) => ({ ...o, tier: t.id })))
     .find((o) => o.offer_id === id);
+const checkoutSources = new Set(["home", "pricing", "quota", "batch", "reuse", "site"]);
 export const paymentEnvironment = (env) => env.PANCAKE_ENV === "live" ? "prod" : env.PANCAKE_ENV;
 export const productFor = (env, o) => {
   const catalogue = config.pancake_environments?.[paymentEnvironment(env)];
@@ -201,6 +202,7 @@ export async function pancake(request, env, user) {
   const b = await request.json().catch(() => null),
     o = offerFor(b?.offer_id),
     product = productFor(env, o);
+  const source = typeof b?.source === "string" && checkoutSources.has(b.source) ? b.source : "pricing";
   if (!o || o.tier === "free") return json({ error: "invalid_offer" }, 400);
   if (!product || !env.PANCAKE_MERCHANT_ID || !env.PANCAKE_PRIVATE_KEY)
     return json({ error: "configuration_unavailable" }, 503);
@@ -249,6 +251,7 @@ export async function pancake(request, env, user) {
         offer_id: o.offer_id,
         moment: "pricing",
         currency: "USD",
+        source,
       }),
       new Date().toISOString(),
     )
