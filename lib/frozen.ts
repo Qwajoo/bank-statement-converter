@@ -67,7 +67,7 @@ export function frozen(path: string) {
     title,
     description,
     body: html.match(/<body>([\s\S]*)<\/body>/)![1],
-    index: paths.indexOf(path) < 3,
+    index: paths.indexOf(path) < 3 || path === "/privacy/" || path === "/terms/",
   };
 }
 export function pageMeta(path: string) {
