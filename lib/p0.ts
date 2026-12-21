@@ -12,17 +12,17 @@ export type P0RouteInfo = {
 export const p0RouteInfo: Record<P0Key, P0RouteInfo> = {
   excel: {
     path: "/bank-statement-to-excel/",
-    title: "Bank Statement PDF to Excel Converter | Native XLSX Export",
+    title: "Bank Statement to Excel Converter | Native XLSX Export",
     description:
-      "Convert selectable-text bank statement PDFs into a native XLSX workbook in your browser. Review rows, source pages, warnings, and balance checks before exporting.",
-    h1: "Convert a Bank Statement PDF to a Native Excel File",
+      "Bank statement to Excel conversion in your browser: turn a selectable-text statement PDF into a native XLSX workbook with numeric amounts and real date cells. Review rows, source pages, warnings, and balance checks before exporting.",
+    h1: "Bank Statement to Excel: Convert a Statement PDF to a Native XLSX",
   },
   csv: {
     path: "/bank-statement-to-csv/",
-    title: "Bank Statement PDF to CSV Converter | UTF-8 Transaction Export",
+    title: "Bank Statement to CSV Converter | UTF-8 Transaction Export",
     description:
-      "Convert selectable-text bank statement PDFs into a UTF-8 CSV with consistent ledger columns. Review rows, dates, warnings, and balance checks locally before export.",
-    h1: "Convert a Bank Statement PDF to a Clean UTF-8 CSV",
+      "Bank statement to CSV conversion in your browser: turn a text-selectable English statement PDF into a UTF-8 CSV, choose a comma or semicolon delimiter, and preview the transaction columns before downloading.",
+    h1: "Bank Statement to CSV: Convert a Statement PDF to a Clean UTF-8 CSV",
   },
   guide: {
     path: "/guides/pdf-bank-statement-to-excel/",
