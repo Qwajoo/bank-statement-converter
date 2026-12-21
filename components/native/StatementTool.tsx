@@ -1216,6 +1216,23 @@ export function StatementTool(_: { s?: UiStrings }) {
           )}
 
         </div>
+        <figure className="statement-demo" aria-labelledby="statement-demo-caption">
+          <video
+            controls
+            muted
+            loop
+            playsInline
+            preload="none"
+            poster="/demo/bank-statement-converter-demo-poster.webp"
+            aria-describedby="statement-demo-caption"
+          >
+            <source src="/demo/bank-statement-converter-demo.mp4" type="video/mp4" />
+            Your browser does not support embedded video.
+          </video>
+          <figcaption id="statement-demo-caption">
+            See the browser-local conversion flow in a short demo.
+          </figcaption>
+        </figure>
       </div>
     </section>
   );

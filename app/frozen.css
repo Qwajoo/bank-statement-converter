@@ -1327,3 +1327,29 @@ input[type="checkbox"] {
     flex: 1 1 auto;
   }
 }
+
+/* The demo sits directly beneath the home tool without competing with it. */
+.statement-demo {
+  width: 100%;
+  max-width: 960px;
+  margin: 16px auto 0;
+}
+
+.statement-demo video {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  aspect-ratio: 16 / 9;
+  height: auto;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  background: transparent;
+}
+
+.statement-demo figcaption {
+  margin-top: 6px;
+  color: var(--color-ink-500);
+  font-size: var(--text-xs);
+  line-height: 1.4;
+  text-align: center;
+}

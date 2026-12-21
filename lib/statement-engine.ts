@@ -9,11 +9,31 @@ export type Transaction = {
   flags: string[];
 };
 export type SourceLine = { text: string; page: number; y?: number };
+const amountPattern =
+  /(?:^|\s)(\(?[-+]?(?:[$\u00a3\u20ac])?(?:\d{1,3}(?:,\d{3})+|\d+)\.\d{2}-?\)?(?:\s+(?:CR|DR))?)(?=\s|$)/gi;
+function amountMatches(text: string) {
+  return [...text.matchAll(amountPattern)];
+}
+type AmountInfo = { value: bigint; direction: "debit" | "credit" | null };
+function amountInfo(raw: string): AmountInfo {
+  const token = raw.trim().toUpperCase();
+  return {
+    value: cents(token),
+    direction: /\bCR$/.test(token) || token.startsWith("+")
+      ? "credit"
+      : /\bDR$/.test(token) || token.startsWith("-") || token.startsWith("(") || /-$/.test(token)
+        ? "debit"
+        : null,
+  };
+}
+function absoluteDecimal(value: bigint) {
+  return decimal(value < 0n ? -value : value);
+}
 export function cents(value: string): bigint {
-  const s = value.trim().replace(/[$£€,\s]/g, "");
-  if (!/^[-+]?\d+(?:\.\d{1,2})?$/.test(s) && !/^\(\d+(?:\.\d{1,2})?\)$/.test(s))
+  const s = value.trim().replace(/[$\u00a3\u20ac\s,]/g, "").replace(/(?:CR|DR)$/i, "");
+  if (!/^\(?[-+]?\d+(?:\.\d{1,2})?-?\)?$/.test(s))
     throw Error("invalid_amount");
-  const negative = s.startsWith("-") || s.startsWith("(");
+  const negative = s.startsWith("-") || s.startsWith("(") || s.endsWith("-");
   const [a, b = ""] = s.replace(/[()+-]/g, "").split(".");
   return (BigInt(a) * 100n + BigInt(b.padEnd(2, "0"))) * (negative ? -1n : 1n);
 }
@@ -34,12 +54,12 @@ export function parseStatement(lines: SourceLine[]): Transaction[] {
   )
     return [];
   const year = header.match(/\b20\d{2}\b/)?.[0];
-  const begin = lines
-    .find((l) =>
-      /beginning balance|opening balance|balance brought forward/i.test(l.text),
-    )
-    ?.text.match(/[-+]?[$£€]?[\d,]+\.\d{2}/g)
-    ?.at(-1);
+  const hasBalanceHeading = /\bbalance\b/i.test(header);
+  const hasDebitCreditHeading = /\bdebit\b[\s\S]*\bcredit\b/i.test(header);
+  const beginText = lines.find((l) =>
+    /beginning balance|opening balance|balance brought forward/i.test(l.text),
+  )?.text;
+  const begin = beginText ? amountMatches(beginText).at(-1)?.[1] : undefined;
   let previous = begin ? cents(begin) : null;
   for (const line of lines) {
     const m = line.text
@@ -61,11 +81,7 @@ export function parseStatement(lines: SourceLine[]): Transaction[] {
       }
       continue;
     }
-    const nums = [
-      ...m[2].matchAll(
-        /(?:^|\s)([-+]?[$£€]?(?:\d{1,3}(?:,\d{3})+|\d+)\.\d{2}|\([$£€]?[\d,.]+\))(?=\s|$)/g,
-      ),
-    ];
+    const nums = amountMatches(m[2]);
     if (!nums.length) {
       rows.push({
         date: m[1],
@@ -84,33 +100,41 @@ export function parseStatement(lines: SourceLine[]): Transaction[] {
     const description = m[2].slice(0, columns[0].index).trim();
     if (/opening|closing|brought forward|carried forward/i.test(description))
       continue;
-    const values = columns.map((n) => decimal(cents(n[1])));
+    const parsed = columns.map((n) => amountInfo(n[1]));
     let debit = "0.00",
       credit = "0.00",
       balance: string | null = null;
-    if (values.length === 3) {
-      [debit, credit, balance] = values;
+    if (parsed.length === 3) {
+      debit = absoluteDecimal(parsed[0].value);
+      credit = absoluteDecimal(parsed[1].value);
+      balance = decimal(parsed[2].value);
       flags.push("Verify debit/credit column mapping");
+    } else if (parsed.length === 2 && hasDebitCreditHeading && !hasBalanceHeading) {
+      debit = absoluteDecimal(parsed[0].value);
+      credit = absoluteDecimal(parsed[1].value);
     } else {
-      balance = values[1] ?? null;
-      const amount = cents(values[0]);
-      if (
-        columns[0][1].startsWith("+") ||
-        /deposit|salary|refund|credit|interest/i.test(description)
-      )
-        credit = decimal(amount < 0n ? -amount : amount);
-      else debit = decimal(amount < 0n ? -amount : amount);
-      flags.push("Verify debit/credit direction");
-    }
-    if (balance !== null && previous !== null && values.length === 2) {
-      const change = cents(balance) - previous;
-      if (
-        (change < 0n ? -change : change) ===
-        (cents(values[0]) < 0n ? -cents(values[0]) : cents(values[0]))
-      ) {
-        debit = change < 0n ? decimal(-change) : "0.00";
-        credit = change > 0n ? decimal(change) : "0.00";
+      const amount = parsed[0];
+      const balanceValue = parsed[1]?.value ?? null;
+      if (balanceValue !== null) balance = decimal(balanceValue);
+      let amountValue = amount.value;
+      let direction = amount.direction;
+      if (balanceValue !== null && previous !== null) {
+        const change = balanceValue - previous;
+        const magnitude = amountValue < 0n ? -amountValue : amountValue;
+        if (magnitude === 0n && change !== 0n) {
+          amountValue = change;
+          direction = change < 0n ? "debit" : "credit";
+        } else if (direction === null && magnitude === (change < 0n ? -change : change)) {
+          direction = change < 0n ? "debit" : "credit";
+        }
       }
+      if (direction === null)
+        direction = /deposit|salary|refund|credit|interest/i.test(description)
+          ? "credit"
+          : "debit";
+      if (direction === "credit") credit = absoluteDecimal(amountValue);
+      else debit = absoluteDecimal(amountValue);
+      flags.push("Verify debit/credit direction");
     }
     if (balance !== null) previous = cents(balance);
     let date = m[1];
@@ -143,7 +167,7 @@ export function parseStatement(lines: SourceLine[]): Transaction[] {
 export function balanceCheck(lines: SourceLine[], rows: Transaction[]) {
   const find = (re: RegExp) => {
     const l = lines.find((l) => re.test(l.text));
-    return l?.text.match(/[-+]?[$£€]?[\d,]+\.\d{2}|\([\d,.]+\)/g)?.at(-1);
+    return l ? amountMatches(l.text).at(-1)?.[1] : undefined;
   };
   const opening = find(
       /beginning balance|opening balance|balance brought forward/i,
