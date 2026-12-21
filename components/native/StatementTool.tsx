@@ -116,7 +116,8 @@ export function StatementTool(_: { s?: UiStrings }) {
       }[]
     >([]),
     [use, setUse] = useState("skipped"),
-    [settingsApplied, setSettingsApplied] = useState(false);
+    [settingsApplied, setSettingsApplied] = useState(false),
+    [hasStarted, setHasStarted] = useState(false);
   const documentPassword = useRef("");
   const paidResult = useRef(false);
   const freeJob = useRef(crypto.randomUUID());
@@ -128,6 +129,7 @@ export function StatementTool(_: { s?: UiStrings }) {
   });
   const [batchIndex, setBatchIndex] = useState(0);
   const input = useRef<HTMLInputElement>(null),
+    demoVideo = useRef<HTMLVideoElement>(null),
     epoch = useRef(0),
     jobEnded = useRef(true),
     started = useRef(0),
@@ -1217,18 +1219,36 @@ export function StatementTool(_: { s?: UiStrings }) {
 
         </div>
         <figure className="statement-demo" aria-labelledby="statement-demo-caption">
-          <video
-            controls
-            muted
-            loop
-            playsInline
-            preload="none"
-            poster="/demo/bank-statement-converter-demo-poster.webp"
-            aria-describedby="statement-demo-caption"
-          >
-            <source src="/demo/bank-statement-converter-demo.mp4" type="video/mp4" />
-            Your browser does not support embedded video.
-          </video>
+          <div className="statement-demo-media">
+            <video
+              ref={demoVideo}
+              controls={hasStarted}
+              muted
+              loop
+              playsInline
+              preload="none"
+              poster="/demo/bank-statement-converter-demo-poster.webp"
+              aria-describedby="statement-demo-caption"
+            >
+              <source src="/demo/bank-statement-converter-demo.mp4" type="video/mp4" />
+              Your browser does not support embedded video.
+            </video>
+            {!hasStarted && (
+              <button
+                type="button"
+                className="statement-demo-play"
+                aria-label="Play demo video"
+                onClick={() => {
+                  const video = demoVideo.current;
+                  if (!video) return;
+                  setHasStarted(true);
+                  void video.play();
+                }}
+              >
+                <span aria-hidden="true">▶</span>
+              </button>
+            )}
+          </div>
           <figcaption id="statement-demo-caption">
             See the browser-local conversion flow in a short demo.
           </figcaption>

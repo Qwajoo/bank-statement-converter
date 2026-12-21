@@ -1331,8 +1331,13 @@ input[type="checkbox"] {
 /* The demo sits directly beneath the home tool without competing with it. */
 .statement-demo {
   width: 100%;
-  max-width: 960px;
+  max-width: none;
   margin: 16px auto 0;
+}
+
+.statement-demo-media {
+  position: relative;
+  width: 100%;
 }
 
 .statement-demo video {
@@ -1346,10 +1351,43 @@ input[type="checkbox"] {
   background: transparent;
 }
 
+.statement-demo-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 76px;
+  height: 76px;
+  min-height: 0;
+  padding: 0 0 0 5px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-berry-600);
+  color: #fff;
+  box-shadow: 0 2px 10px rgba(17, 24, 39, 0.24);
+  transform: translate(-50%, -50%);
+  transition: background-color 120ms ease, transform 120ms ease;
+}
+
+.statement-demo-play:hover {
+  background: var(--color-berry-700);
+  transform: translate(-50%, -50%) scale(1.04);
+}
+
+.statement-demo-play span {
+  font-size: 28px;
+  line-height: 1;
+}
+
 .statement-demo figcaption {
   margin-top: 6px;
   color: var(--color-ink-500);
   font-size: var(--text-xs);
   line-height: 1.4;
   text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .statement-demo-play {
+    transition: none;
+  }
 }
