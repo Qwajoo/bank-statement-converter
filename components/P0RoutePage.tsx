@@ -25,7 +25,7 @@ const hero = {
   csv: {
     eyebrow: "LOCAL CONVERSION · UTF-8 CSV",
     lede:
-      "Turn a selectable-text bank statement PDF into a UTF-8 CSV with consistent transaction columns. Review the source row, date order, and warnings before downloading.",
+      "Convert a text-selectable English bank statement PDF to a UTF-8 CSV in your browser, choosing a comma or semicolon delimiter and previewing the transaction columns before you download.",
   },
   guide: {
     eyebrow: "CONVERSION GUIDE · NATIVE XLSX",
@@ -314,7 +314,12 @@ function ExcelContent() {
           tabular numerals in the live preview.{" "}
           <a href="/bank-statement-to-csv/">
             Need a plain-text format instead? Compare the UTF-8 CSV workflow.
-          </a>
+          </a>{" "}
+          New to the workflow? The{" "}
+          <a href="/guides/pdf-bank-statement-to-excel/">
+            pdf bank statement to excel
+          </a>{" "}
+          guide walks through the whole conversion.
         </p>
       </section>
 
@@ -476,6 +481,80 @@ function CsvContent() {
           The fields mirror the transaction table in the live preview, so you can
           compare the CSV against the original PDF before opening it in another
           tool.
+        </p>
+      </section>
+
+      <section className="p0-section" aria-labelledby="csv-one-column">
+        <p className="p0-kicker">IMPORT FIX</p>
+        <h2 id="csv-one-column">Why did the whole transaction open in one column?</h2>
+        <p>
+          When a downloaded statement.csv opens and every value lands in a single
+          column, the file itself is intact — the application you opened it with
+          split each row on the wrong delimiter. This page exports with a comma
+          (default) or a semicolon; if your spreadsheet expects the other one, it
+          keeps the whole row in one cell instead of splitting it into the Date,
+          Description, Debit, Credit, and Balance columns.
+        </p>
+        <p>
+          The fix is to re-split, not to retype: re-export here with the other
+          delimiter, or run your target application’s text-to-columns step on
+          that first column using the delimiter you selected under Export
+          settings. This differs from a related issue covered on the{" "}
+          <a href="/">bank statement converter home</a> page: descriptions that
+          contain commas stay inside one quoted field by design — it is a
+          mismatched delimiter, not an unquoted comma, that puts the entire row
+          in one column.
+        </p>
+      </section>
+
+      <section className="p0-section" aria-labelledby="csv-delimiter-preview">
+        <p className="p0-kicker">IMPORT PREVIEW</p>
+        <h2 id="csv-delimiter-preview">Match the delimiter in the import preview</h2>
+        <p>
+          Most spreadsheet and table tools show a preview while importing: the
+          rows divided into columns before anything is committed. Use it. Choose
+          the same delimiter you set in the folded Export settings above — comma
+          or semicolon — and confirm the preview splits the header row into
+          Date, Description, Debit, Credit, and Balance. If the preview shows
+          one wide column, switch the delimiter in the import dialog rather than
+          importing first and cleaning up afterwards.
+        </p>
+      </section>
+
+      <section className="p0-section" aria-labelledby="csv-amount-balance">
+        <p className="p0-kicker">BEFORE YOU TRUST THE TOTALS</p>
+        <h2 id="csv-amount-balance">Check the amount and balance</h2>
+        <p>
+          After the columns split correctly, compare the imported rows with the
+          live preview and the original PDF. The row count should match the
+          transaction count shown above, and the running Balance column should
+          still step from the opening to the closing balance in the same order.
+        </p>
+        <ul>
+          <li>
+            Amounts that import as text — a value carrying a currency symbol or
+            a thousands comma, or stray spaces around the digits — drop out of
+            sums and counts. Check the cell type before relying on a total.
+          </li>
+          <li>
+            An empty Credit cell beside a Debit value is normal, not a missing
+            zero. If a count comes back short of the rows you can see, compare
+            the import against the original statement — spaces, empty values,
+            and text-formatted amounts are the usual causes — instead of
+            treating missing values as zeros.
+          </li>
+          <li>
+            Read the balance check line in the tool before exporting; a reported
+            difference is shown, never silently corrected, and should be traced
+            back to the source PDF.
+          </li>
+        </ul>
+        <p>
+          Prefer a spreadsheet with working formulas? Follow the{" "}
+          <a href="/guides/pdf-bank-statement-to-excel/">
+            pdf bank statement to excel
+          </a>{" "}
+          guide for the full conversion workflow.
         </p>
       </section>
 
