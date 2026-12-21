@@ -1,10 +1,14 @@
 // CSP script-src (CSP_SCRIPT_SRC wrangler var):
-//   unset / anything else -> no script-src of either kind (the default). The
-//                            enforced header still carries base-uri,
+//   "enforce"             -> script-src joins the enforced header in every
+//                            environment, by an explicit per-site decision.
+//   unset                 -> production HTML still carries the manifest-driven
+//                            script-src (fail-open: a missing manifest
+//                            withholds it), because the analytics vendors the
+//                            page loads must never depend on a per-site var;
+//                            every other environment sends no script-src.
+//                            The enforced header always carries base-uri,
 //                            object-src, frame-src, frame-ancestors and
 //                            form-action on every response.
-//   "enforce"             -> script-src joins the enforced header, by an
-//                            explicit per-site decision.
 // The default used to be Content-Security-Policy-Report-Only with no report
 // endpoint: it enforced nothing, reported nowhere, and every browser logged a
 // console error about it on every page, which the QA tester reported as the
@@ -30,32 +34,48 @@ const cspManifestCache = new WeakMap();
 // while the page still carried both tags. withMeasurementHosts runs on the
 // final header, so the header can grow anywhere above it. A directive the
 // header leaves out allows everything already; with default-src only, the
-// directive is spelled out from it. Must stay a superset of what
+// directive is spelled out from it; with neither, the measurement hosts alone
+// are spelled out, so reporting is never blocked. Must stay a superset of what
 // shared/measurement-csp.ts reads on the live page.
 const MEASUREMENT_SCRIPT_HOSTS = [
   "https://www.googletagmanager.com", "https://*.googletagmanager.com",
   "https://www.google-analytics.com", "https://*.google-analytics.com",
-  "https://www.clarity.ms", "https://*.clarity.ms",
+  "https://www.clarity.ms", "https://*.clarity.ms", "https://static.clarity.ms",
   "https://static.cloudflareinsights.com",
   "https://plausible.io",
+  // The site's self-hosted Plausible (analyticsTags.plausible.src), which
+  // reports to the same host's /api/event.
+  "https://plausible.shipsolo.io",
 ];
 const MEASUREMENT_CONNECT_HOSTS = [
+  "'self'",
   ...MEASUREMENT_SCRIPT_HOSTS,
-  "https://*.analytics.google.com", "https://www.google.com",
+  "https://*.analytics.google.com", "https://www.google.com", "https://google.com",
+  "https://region1.google-analytics.com",
   "https://cloudflareinsights.com",
 ];
+// GA4's fallback hits and some beacons travel as image requests. 'self',
+// blob: and data: stay so the page's own images and in-browser previews are
+// unaffected by the directive being named at all.
+const MEASUREMENT_IMG_HOSTS = ["'self'", "blob:", "data:", ...MEASUREMENT_SCRIPT_HOSTS];
 
 /** `policy` with the measurement hosts (plus `extraHosts`: the site's own Plausible and ad hosts from csp.json) in its connect-src and script-src. */
 export function withMeasurementHosts(policy, extraHosts = []) {
   const parts = String(policy ?? "").split(";").map((part) => part.trim()).filter(Boolean);
   const named = (name) => parts.findIndex((part) => part.split(/\s+/)[0].toLowerCase() === name);
   const fallback = named("default-src");
-  for (const [directive, hosts] of [["connect-src", MEASUREMENT_CONNECT_HOSTS], ["script-src", MEASUREMENT_SCRIPT_HOSTS]]) {
+  for (const [directive, hosts] of [["connect-src", MEASUREMENT_CONNECT_HOSTS], ["img-src", MEASUREMENT_IMG_HOSTS], ["script-src", MEASUREMENT_SCRIPT_HOSTS]]) {
     let at = named(directive);
     if (at < 0) {
-      if (fallback < 0) continue;
-      parts.push(`${directive} ${parts[fallback].split(/\s+/).slice(1).join(" ")}`.trim());
-      at = parts.length - 1;
+      if (fallback < 0) {
+        // No default-src to inherit: spell the measurement hosts out so a
+        // header that never named the directive still permits reporting.
+        parts.push(`${directive} ${hosts.join(" ")}`);
+        at = parts.length - 1;
+      } else {
+        parts.push(`${directive} ${parts[fallback].split(/\s+/).slice(1).join(" ")}`.trim());
+        at = parts.length - 1;
+      }
     }
     const [name, ...sources] = parts[at].split(/\s+/);
     const kept = sources.filter((source) => source.toLowerCase() !== "'none'");
@@ -226,7 +246,11 @@ export default {
     headers.set("Referrer-Policy", referrerPolicyFor(request.url));
     headers.set("Permissions-Policy", "camera=(), microphone=(self), geolocation=()");
     if (env.CF_VERSION_METADATA?.id) headers.set("X-Shipsite-Worker-Version", env.CF_VERSION_METADATA.id);
-    const enforceScriptSrc = String(env.CSP_SCRIPT_SRC ?? "").toLowerCase() === "enforce";
+    // Production HTML always carries the manifest-driven script-src (fail-open:
+    // a missing or unmapped manifest withholds it), so the analytics vendors
+    // the page loads are either named by the policy or unrestricted — never
+    // silently blocked. Other environments keep the explicit opt-in.
+    const enforceScriptSrc = String(env.CSP_SCRIPT_SRC ?? "").toLowerCase() === "enforce" || env.SHIPSITE_ENVIRONMENT === "production";
     if (enforceScriptSrc && (headers.get("Content-Type") ?? "").toLowerCase().includes("text/html")) {
       const manifest = await loadCspManifest(env, request.url);
       // Unknown paths serve the exported 404 page, so its hashes are the
