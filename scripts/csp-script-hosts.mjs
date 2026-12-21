@@ -51,8 +51,15 @@ export const CSP_EXTRA_SCRIPT_HOSTS = Object.freeze([
   "https://*.adtrafficquality.google",
   "https://fundingchoicesmessages.google.com",
   "https://*.clarity.ms",
+  // Clarity's script host, spelled out beside the family wildcard so a naive
+  // host check never misses it.
+  "https://static.clarity.ms",
   // Cloudflare Web Analytics' beacon (the owner's analyticsTags.cloudflare).
   "https://static.cloudflareinsights.com",
+  // Shipsite's self-hosted Plausible: the production loader pins
+  // analyticsTags.plausible.src to this origin when site settings are
+  // unavailable, so the host ships in the static allowlist.
+  "https://plausible.shipsolo.io",
 ]);
 
 /**
