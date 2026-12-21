@@ -62,3 +62,13 @@
 @keyframes statement-arrive { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
 @media(max-width:600px) { .statement-tool { padding:16px; } .statement-result .ss-scroll { max-height:230px; } }
 @media(prefers-reduced-motion:reduce) { .statement-result { animation:none; } }
+/* "How to check one transaction against the original": the sample statement
+   line and the matching export row share two grid columns on desktop and
+   stack under 768px; the opening balance equation is a separate monospace line. */
+.txn-check-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:24px;align-items:start}
+.txn-check-grid article,.txn-check-equation{background:#fff;border:1px solid var(--line,#aab3ba);border-radius:12px;padding:16px}
+.txn-check-equation{margin-top:24px}
+.txn-check-grid h3,.txn-check-equation h3{margin:0 0 8px}
+.txn-check-sample,.txn-check-equation-line{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;line-height:1.5;background:var(--paper);border:1px solid var(--line,#aab3ba);border-radius:6px;padding:10px 12px;margin:12px 0 0;overflow-wrap:anywhere;white-space:pre-wrap}
+.txn-check-equation-line{display:inline-block}
+@media(max-width:767px){.txn-check-grid{grid-template-columns:1fr;gap:16px}}
