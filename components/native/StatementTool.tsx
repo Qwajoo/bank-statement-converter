@@ -658,6 +658,7 @@ export function StatementTool(_: { s?: UiStrings }) {
             </span>
           )}
         </div>
+        <p className="tool-helper-line" style={{ margin: "0 0 12px" }}>Convert PDF bank statements to CSV or XLSX locally in your browser.</p>
         <div className="tool-shell">
           <input
             ref={input}

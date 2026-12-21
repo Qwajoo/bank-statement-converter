@@ -193,7 +193,7 @@
   "REFUND_WINDOW_DAYS": 7,
   "CANCEL_EFFECTIVE_END_OF_BILLING_PERIOD": true,
   "OPERATOR_LEGAL_NAME": "Bank Statement Converter (Independent Web Service at https://bankstatementconverteronline.com)",
-  "SUPPORT_EMAIL_OR_FORM_ENDPOINT": "support@bankstatementconverteronline.com",
+  "SUPPORT_EMAIL_OR_FORM_ENDPOINT": "hello@bankstatementconverteronline.com",
   "LAST_REVIEWED_DATE": "2026-12-17",
   "TAX_MODE": "merchant_of_record_or_inclusive",
   "pancake_environment": "test",

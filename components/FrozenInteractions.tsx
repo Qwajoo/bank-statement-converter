@@ -6,6 +6,10 @@ import { event } from "@/lib/aggregate";
 import { accountAction, offerForAction, freeAllowance, planLabel } from "@/lib/account-flow.mjs";
 export default function FrozenInteractions() {
   useEffect(() => {
+    const ensureAccountModal = () => {
+      if (document.getElementById("account-modal")) return;
+      document.body.insertAdjacentHTML("beforeend", `<div id="account-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="account-modal-title" data-clarity-mask="true"><div class="modal-dialog"><div style="display:flex;justify-content:space-between;align-items:center"><h2 id="account-modal-title">Sign in to Bank Statement Converter</h2><button class="link-quiet" type="button" aria-label="Close sign in" data-action="closeAccountModal()">×</button></div><p id="checkout-summary">Free conversion does not require an account. Sign in only to keep your paid page credits and orders.</p><p id="account-identity"></p><p id="account-status" role="status" aria-live="polite"></p><a id="account-google" class="btn btn-primary" href="/api/auth/google/start?returnTo=%2F%3Faccount%3D1">Continue with Google</a><button id="account-proceed" class="btn btn-primary" type="button" hidden>Proceed to pancake.waffo.ai</button></div></div>`);
+    };
     let yearly = false,
       offer = "";
     const sources = new Set(["home", "pricing", "quota", "batch", "reuse", "site"]);
@@ -87,7 +91,8 @@ export default function FrozenInteractions() {
           if (!menu.hidden) menu.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
           return;
         }
-        document.querySelector(".modal-backdrop")?.classList.add("is-open");
+        ensureAccountModal();
+        document.getElementById("account-modal")?.classList.add("is-open");
         offer = offerForAction(a, yearly);
         if (offer) event("offer_modal_open", { moment: "pricing", offer_id: offer, source: entrySource(el) });
         void renderAccount();
@@ -98,10 +103,6 @@ export default function FrozenInteractions() {
             : "Free conversion does not require an account. Sign in only to keep your paid page credits and orders.";
       }
     };
-    const google = document.getElementById("account-google") as HTMLAnchorElement;
-    const proceed = document.getElementById("account-proceed") as HTMLButtonElement;
-    const identity = document.getElementById("account-identity")!;
-    const status = document.getElementById("account-status")!;
     let currentUser: {email: string; name?: string} | null = null;
     let csrf = "";
     const trigger = document.querySelector<HTMLAnchorElement>(".account-trigger")!;
@@ -193,6 +194,11 @@ export default function FrozenInteractions() {
       return currentUser;
     };
     const renderAccount = async () => {
+      ensureAccountModal();
+      const google = document.getElementById("account-google") as HTMLAnchorElement;
+      const proceed = document.getElementById("account-proceed") as HTMLButtonElement;
+      const identity = document.getElementById("account-identity")!;
+      const status = document.getElementById("account-status")!;
       proceed.hidden = true;
       google.hidden = false;
       google.href = accountAction(null, offer, location.pathname + location.search).href!;
@@ -364,6 +370,7 @@ export default function FrozenInteractions() {
     document.addEventListener("click", click);
     document.addEventListener("click", pricingLink);
     return () => {
+      document.getElementById("account-modal")?.remove();
       document.removeEventListener("click", click);
       document.removeEventListener("click", pricingLink);
       document.removeEventListener("click", outside);
