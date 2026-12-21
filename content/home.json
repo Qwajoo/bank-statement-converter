@@ -101,6 +101,25 @@
       ]
     },
     {
+      "id": "how-to-check-one-transaction",
+      "title": "How to check one transaction against the original（如何对照原文核对单笔流水）",
+      "body": "This walkthrough shows how the bank statement converter represents a single entry, so you can compare the exported row with the line printed on the original statement before trusting it. The figures below are illustrative examples, not results produced from your file, and they follow the same bank statement conversion methodology the tool applies to every extracted transaction.",
+      "items": [
+        {
+          "title": "Example statement line",
+          "body": "The original statement prints one line per transaction, in this illustrative form: 03 Mar 2026 SUPERMARKET PURCHASE 80.00 920.00. The date comes first, then the description, the amount leaving the account, and the balance remaining after that entry."
+        },
+        {
+          "title": "Matching export row",
+          "body": "The download uses the same column names as the exported workbook — Date, Description, Debit, Credit, Balance — so the row for the line above reads: Date 2026-03-03, Description SUPERMARKET PURCHASE, Debit 80.00, Credit 0.00, Balance 920.00. Debit carries the amount because the money left the account; credit stays 0.00."
+        },
+        {
+          "title": "Opening balance equation",
+          "body": "Check the running balance with a simple equation built around this entry: opening balance 1,000.00 − this debit 80.00 = closing balance 920.00. If the printed balance differs, re-examine the direction or the amount rather than editing an entry just to make the totals agree."
+        }
+      ]
+    },
+    {
       "id": "file-suitability",
       "title": "Check file suitability",
       "body": "This version reads English text-based PDF statements, not scanned statements or photographs. Text that looks clear on screen is not necessarily stored as readable characters underneath. The parser also needs a recognisable statement heading and dated transaction lines.",
