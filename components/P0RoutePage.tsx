@@ -203,22 +203,29 @@ function ExcelContent() {
     <article className="p0-article">
       <section className="p0-section" aria-labelledby="why-xlsx">
         <p className="p0-kicker">NATIVE XLSX OUTPUT</p>
-        <h2 id="why-xlsx">Why native XLSX matters</h2>
+        <h2 id="why-xlsx">Can Excel add up your debits?</h2>
         <p>
-          A native XLSX workbook stores amounts as numbers and ISO dates as real
-          Excel date cells, so you can sort, filter, and calculate without
-          cleaning text first. A tab-separated text file renamed to{" "}
-          <code>.xls</code> only looks like a spreadsheet; formulas and date
-          sorting often break.
+          Yes, when the amounts are stored as numbers. A native XLSX workbook
+          keeps each amount in a numeric cell and each ISO date in a real Excel
+          date cell, so SUM and COUNT work without cleaning text first. The
+          export writes a single <strong>Transactions</strong> worksheet whose
+          first row holds the headers <strong>Date</strong>,{" "}
+          <strong>Description</strong>, <strong>Debit</strong>,{" "}
+          <strong>Credit</strong> (plus <strong>Balance</strong> when that
+          export setting is on), and transaction data starts in row 2. A
+          tab-separated text file renamed to <code>.xls</code> only looks like a
+          spreadsheet; formulas and date sorting often break.
         </p>
         <div className="p0-example">
           <div className="p0-example-head">
-            <strong>Transaction fields you will review</strong>
+            <strong>Three illustrative demo rows in the Transactions sheet</strong>
             <span className="p0-badge">Illustrative example</span>
           </div>
           <p className="p0-example-note">
-            Sample layout for explanation only — not customer data. Your real
-            rows come from the PDF you select above.
+            Illustrative demo rows for explanation only — not customer data and
+            not a record from a downloaded workbook. They show one credit of
+            3,400.00 and two debits of 412.50 and 145.90; your real rows come
+            from the PDF you select above.
           </p>
           <div className="p0-content-table-wrap">
             <table className="p0-content-table">
@@ -263,6 +270,42 @@ function ExcelContent() {
             </table>
           </div>
         </div>
+        <p>
+          If these three demo rows were exported in this order, the header row
+          is row 1, the deposit is row 2, and the two demo debits sit in cells{" "}
+          <strong>C3</strong> and <strong>C4</strong> of the Debit column.
+          Selecting exactly that same range in the spreadsheet gives:
+        </p>
+        <p className="p0-formula">
+          =SUM(C3:C4) → 558.40&nbsp;&nbsp;·&nbsp;&nbsp;=COUNT(C3:C4) → 2
+        </p>
+        <ul>
+          <li>
+            <strong>This is an arithmetic demonstration on the demo rows, not a
+            verified download.</strong> 412.50 + 145.90 = 558.40, and COUNT of
+            the same range is 2. The exported workbook has not been recalculated
+            here, so after you download your own file, run the check in Excel
+            before relying on the total.
+          </li>
+          <li>
+            <strong>Text amounts drop out of totals.</strong> A value carrying a
+            thousands comma or a currency symbol, or stray spaces around the
+            digits, can end up as text; it then fails to join a SUM and is not
+            counted by COUNT.
+          </li>
+          <li>
+            <strong>Blanks are not zeros.</strong> An empty Credit cell next to
+            a Debit is normal, but if COUNT comes back short of the number of
+            transactions you expect, go back to the original PDF: look for
+            missed rows, review the row warnings, and check whether the cell
+            holds text instead of a number.
+          </li>
+          <li>
+            Do not fill unconfirmed amounts with zeros to make a total match,
+            and do not assume every amount in a converted statement is
+            calculation-ready without a quick review.
+          </li>
+        </ul>
         <p>
           The default columns are <strong>Date</strong>,{" "}
           <strong>Description</strong>, <strong>Debit</strong>,{" "}
