@@ -45,6 +45,15 @@ export function decimal(n: bigint) {
     String((n < 0n ? -n : n) % 100n).padStart(2, "0")
   );
 }
+// Balance/summary lines (opening/closing balance, previous/new balance,
+// brought/carried forward, b/f, b/fwd, c/d, c/fwd) are account states, not
+// transactions, so they are skipped before amount parsing and never appended
+// to a previous row's description.
+function isBalanceLine(text: string) {
+  return /\bopening\b|\bclosing\b|\bbalance\b|\bprevious\s+balance\b|\bnew\s+balance\b|\bbrought\s+forward\b|\bcarried\s+forward\b|\bb\/f(?:wd)?\b|\bc\/d\b|\bc\/f(?:wd)?\b/i.test(
+    text,
+  );
+}
 export function parseStatement(lines: SourceLine[]): Transaction[] {
   const rows: Transaction[] = [];
   const header = lines.map((l) => l.text).join("\n");
@@ -71,6 +80,7 @@ export function parseStatement(lines: SourceLine[]): Transaction[] {
       if (
         rows.length &&
         line.text.trim() &&
+        !isBalanceLine(line.text) &&
         !/balance|statement|account|page|date|debit|credit|total/i.test(
           line.text,
         ) &&
@@ -81,6 +91,7 @@ export function parseStatement(lines: SourceLine[]): Transaction[] {
       }
       continue;
     }
+    if (isBalanceLine(line.text)) continue;
     const nums = amountMatches(m[2]);
     if (!nums.length) {
       rows.push({
@@ -98,8 +109,7 @@ export function parseStatement(lines: SourceLine[]): Transaction[] {
     const columns = nums.length >= 3 ? nums.slice(-3) : nums,
       flags: string[] = [];
     const description = m[2].slice(0, columns[0].index).trim();
-    if (/opening|closing|brought forward|carried forward/i.test(description))
-      continue;
+    if (isBalanceLine(description)) continue;
     const parsed = columns.map((n) => amountInfo(n[1]));
     let debit = "0.00",
       credit = "0.00",
