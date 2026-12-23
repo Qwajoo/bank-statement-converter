@@ -1,9 +1,43 @@
+import { Fragment } from "react";
 import P0Tool, { type P0Format } from "./p0/P0Tool";
 import { SiteEvents } from "./SiteEvents";
 import { p0RouteInfo, type P0Key } from "@/lib/p0";
+import convertExcelGuideJson from "@/content/guides/convert-bank-statement-to-excel.json";
+import tallyXmlGuideJson from "@/content/guides/bank-statement-to-tally-xml-converter.json";
+
+/** Shape of the authored guide content JSON these routes render. */
+type GuideBlock = { title: string; body: string };
+type GuideSection = {
+  id: string;
+  title: string;
+  body?: string;
+  steps?: GuideBlock[];
+  items?: GuideBlock[];
+};
+type GuideContentJson = {
+  h1: string;
+  heroText: string;
+  sections: GuideSection[];
+  faq?: { question: string; answer: string }[];
+};
+
+const convertExcelGuide: GuideContentJson = convertExcelGuideJson;
+const tallyXmlGuide: GuideContentJson = tallyXmlGuideJson;
+
+/** Routes that render the embedded converter; the new content-guide routes do not. */
+type ToolKey = "excel" | "csv" | "guide" | "bookkeepers";
+
+function isToolKey(key: P0Key): key is ToolKey {
+  return (
+    key === "excel" ||
+    key === "csv" ||
+    key === "guide" ||
+    key === "bookkeepers"
+  );
+}
 
 const toolConfig: Record<
-  P0Key,
+  ToolKey,
   { format: P0Format; ctaLabel: string; bookkeepers?: boolean }
 > = {
   excel: { format: "xlsx", ctaLabel: "Convert to Excel" },
@@ -31,6 +65,14 @@ const hero = {
     eyebrow: "CONVERSION GUIDE · NATIVE XLSX",
     lede:
       "Follow this five-step workflow for text-based English bank statement PDFs, review each flagged row against its source page, and convert your file locally in the browser.",
+  },
+  "guide-convert-excel": {
+    eyebrow: "CONVERSION GUIDE · NATIVE XLSX",
+    lede: convertExcelGuide.heroText,
+  },
+  "guide-tally-xml": {
+    eyebrow: "CONVERSION GUIDE · UTF-8 CSV",
+    lede: tallyXmlGuide.heroText,
   },
   bookkeepers: {
     eyebrow: "BOOKKEEPER WORKFLOW · REVIEWABLE CSV & XLSX",
@@ -150,6 +192,16 @@ function RelatedLinks() {
           </a>
         </li>
         <li>
+          <a href="/guides/convert-bank-statement-to-excel/">
+            Convert a bank statement to Excel guide
+          </a>
+        </li>
+        <li>
+          <a href="/guides/bank-statement-to-tally-xml-converter/">
+            Bank statement to Tally guide (CSV route)
+          </a>
+        </li>
+        <li>
           <a href="/for-bookkeepers/">For bookkeepers</a>
         </li>
         <li>
@@ -163,6 +215,78 @@ function RelatedLinks() {
         </li>
       </ul>
     </div>
+  );
+}
+
+const guideContent: Partial<Record<P0Key, GuideContentJson>> = {
+  "guide-convert-excel": convertExcelGuide,
+  "guide-tally-xml": tallyXmlGuide,
+};
+
+/** Render the [label](href) links authored inside guide JSON bodies as anchors. */
+function InlineLinks({ text }: { text: string }) {
+  const parts = text.split(/(\[[^\]]+\]\([^)]+\))/g);
+  return (
+    <>
+      {parts.map((part, index) => {
+        const match = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(part);
+        if (!match) return <Fragment key={index}>{part}</Fragment>;
+        return (
+          <a key={index} href={match[2]}>
+            {match[1]}
+          </a>
+        );
+      })}
+    </>
+  );
+}
+
+function GuideJsonContent({ guide }: { guide: GuideContentJson }) {
+  return (
+    <article className="p0-article">
+      {guide.sections.map((section) => (
+        <section key={section.id} className="p0-section" aria-labelledby={section.id}>
+          <h2 id={section.id}>{section.title}</h2>
+          {section.body ? (
+            <p>
+              <InlineLinks text={section.body} />
+            </p>
+          ) : null}
+          {section.steps ? (
+            <ol>
+              {section.steps.map((step) => (
+                <li key={step.title}>
+                  <strong>{step.title}.</strong> <InlineLinks text={step.body} />
+                </li>
+              ))}
+            </ol>
+          ) : null}
+          {section.items ? (
+            <ul>
+              {section.items.map((item) => (
+                <li key={item.title}>
+                  <strong>{item.title}.</strong> <InlineLinks text={item.body} />
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </section>
+      ))}
+      {guide.faq && guide.faq.length > 0 ? (
+        <section className="p0-section" aria-labelledby="guide-faq">
+          <h2 id="guide-faq">Frequently asked questions</h2>
+          {guide.faq.map((entry) => (
+            <div key={entry.question}>
+              <h3>{entry.question}</h3>
+              <p>
+                <InlineLinks text={entry.answer} />
+              </p>
+            </div>
+          ))}
+        </section>
+      ) : null}
+      <RelatedLinks />
+    </article>
   );
 }
 
@@ -1083,43 +1207,59 @@ function BookkeepersContent() {
 export default function P0RoutePage({ routeKey }: { routeKey: P0Key }) {
   const info = p0RouteInfo[routeKey];
   const copy = hero[routeKey];
-  const config = toolConfig[routeKey];
+  const guide = guideContent[routeKey];
+  const config = isToolKey(routeKey) ? toolConfig[routeKey] : null;
   return (
     <div className="p0-page" data-p0-route={routeKey}>
       <SiteHeader active={routeKey} />
       <main id="main">
-        <section
-          className="p0-tool-section"
-          id="tool"
-          aria-labelledby="p0-h1"
-        >
-          <div className="p0-container">
-            <div className="p0-hero">
-              <p className="p0-eyebrow">{copy.eyebrow}</p>
-              <h1 id="p0-h1" className="p0-h1">
-                {info.h1}
-              </h1>
-              <p className="p0-lede">{copy.lede}</p>
-              <p className="p0-boundary">{boundary}</p>
+        {config ? (
+          <section
+            className="p0-tool-section"
+            id="tool"
+            aria-labelledby="p0-h1"
+          >
+            <div className="p0-container">
+              <div className="p0-hero">
+                <p className="p0-eyebrow">{copy.eyebrow}</p>
+                <h1 id="p0-h1" className="p0-h1">
+                  {info.h1}
+                </h1>
+                <p className="p0-lede">{copy.lede}</p>
+                <p className="p0-boundary">{boundary}</p>
+              </div>
+              <P0Tool
+                route={info.path as
+                  | "/bank-statement-to-excel/"
+                  | "/bank-statement-to-csv/"
+                  | "/guides/pdf-bank-statement-to-excel/"
+                  | "/for-bookkeepers/"}
+                format={config.format}
+                ctaLabel={config.ctaLabel}
+                bookkeepers={config.bookkeepers}
+              />
             </div>
-            <P0Tool
-              route={info.path as
-                | "/bank-statement-to-excel/"
-                | "/bank-statement-to-csv/"
-                | "/guides/pdf-bank-statement-to-excel/"
-                | "/for-bookkeepers/"}
-              format={config.format}
-              ctaLabel={config.ctaLabel}
-              bookkeepers={config.bookkeepers}
-            />
-          </div>
-        </section>
+          </section>
+        ) : (
+          <section className="p0-tool-section" aria-labelledby="p0-h1">
+            <div className="p0-container">
+              <div className="p0-hero">
+                <p className="p0-eyebrow">{copy.eyebrow}</p>
+                <h1 id="p0-h1" className="p0-h1">
+                  {info.h1}
+                </h1>
+                <p className="p0-lede">{copy.lede}</p>
+              </div>
+            </div>
+          </section>
+        )}
         <section className="p0-content">
           <div className="p0-container">
             {routeKey === "excel" && <ExcelContent />}
             {routeKey === "csv" && <CsvContent />}
             {routeKey === "guide" && <GuideContent />}
             {routeKey === "bookkeepers" && <BookkeepersContent />}
+            {guide && <GuideJsonContent guide={guide} />}
           </div>
         </section>
       </main>
