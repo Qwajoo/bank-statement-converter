@@ -1,0 +1,119 @@
+{
+  "title": "Bank Statement to Tally XML Converter — the CSV Route",
+  "description": "Get PDF bank statement transactions into Tally without uploading your file: convert to CSV locally, review, then import and verify in TallyPrime. XML export is not offered here.",
+  "keyword": "bank statement to tally xml converter",
+  "role": "guide",
+  "hub": "/bank-statement-to-csv",
+  "siblings": ["/bank-statement-to-excel", "/"],
+  "h1": "Bank Statement to Tally — the CSV Route",
+  "heroText": "There is no Tally XML export on this site; the working route is a local PDF-to-CSV conversion followed by an import you verify in TallyPrime.",
+  "ctas": [
+    {
+      "label": "Convert to CSV",
+      "href": "/#tool",
+      "primary": true
+    },
+    {
+      "label": "Bank statement to CSV hub",
+      "href": "/bank-statement-to-csv/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "direct-answer",
+      "title": "The short answer",
+      "body": "A bank statement to Tally XML converter is not something this site offers: there is no XML export here today. What does work, entirely on your device, is converting the PDF statement to CSV, reviewing it against the original, and then bringing those rows into TallyPrime through its import or bank reconciliation workflow. The [bank statement to CSV hub](/bank-statement-to-csv/) has the details of the CSV step, and the whole conversion starts from the [converter home page](/)."
+    },
+    {
+      "id": "steps",
+      "title": "Step by step: PDF statement into Tally",
+      "body": "Follow the steps in order; each one protects the next.",
+      "steps": [
+        {
+          "title": "Convert the PDF to CSV locally",
+          "body": "Open the [converter](/), select a text-based English statement PDF and press Convert statement, then Download CSV. Parsing happens in your browser, so nothing is uploaded."
+        },
+        {
+          "title": "Review the CSV before it touches your books",
+          "body": "Compare the row count with the statement, use the source page and original text columns to spot wrapped descriptions, and confirm debit and credit directions. Fix problems in the CSV, not inside Tally afterwards."
+        },
+        {
+          "title": "Match the CSV to TallyPrime's import expectations",
+          "body": "Check which date format, column order and amount convention your Tally version's import or banking module requires, and adjust the CSV in a spreadsheet editor. Acceptance varies between Tally versions, so test with a short period first."
+        },
+        {
+          "title": "Import into Tally",
+          "body": "Use TallyPrime's import, or its bank statement handling for the ledger you maintain, to bring the entries in as vouchers or reconciliation lines. Keep a backup of your company data before any import."
+        },
+        {
+          "title": "Verify inside Tally",
+          "body": "Recount the entries against the statement, total the debits and credits, and confirm the ledger balance moves as expected before relying on the imported period."
+        }
+      ]
+    },
+    {
+      "id": "xml-status",
+      "title": "About XML export",
+      "body": "Tally's native interchange format is XML, which is why many people search for a bank statement to Tally XML converter. This site exports CSV and XLSX only; an XML export is not available today. If your workflow strictly requires XML, generate it from your reviewed CSV with a tool you control and verify a small batch in Tally before scaling up — do not import an unverified XML file straight into your books."
+    },
+    {
+      "id": "privacy",
+      "title": "No upload, no account",
+      "body": "The conversion runs in your browser, so your statement and its transactions never leave your device — there is no upload step to avoid, because none exists. See [file security](/security/) for the processing boundary and [privacy information](/privacy/) for the anonymous job summaries."
+    },
+    {
+      "id": "related-guides",
+      "title": "Related guides",
+      "body": "Continue with the [bank statement to CSV hub](/bank-statement-to-csv/), read how to [convert a bank statement to Excel](/bank-statement-to-excel/), or return to the [converter home page](/)."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Does this tool export Tally XML?",
+      "answer": "No. XML export is not available today; the exports are CSV and native XLSX. The reliable Tally route is the CSV import described on this page."
+    },
+    {
+      "question": "Will Tally import the CSV directly?",
+      "answer": "It depends on your Tally version and its configured import mapping. Check the required date format and amount convention, test with a short period, and verify the imported vouchers against the statement."
+    },
+    {
+      "question": "Is my bank statement uploaded anywhere?",
+      "answer": "No. The PDF is parsed on your device, and anonymous job summaries contain no file content or transaction rows."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "headline": "Bank Statement to Tally — the CSV Route",
+        "description": "Convert a PDF bank statement to CSV locally and import it into TallyPrime; XML export is not offered.",
+        "url": "https://site.example/guides/bank-statement-to-tally-xml-converter/"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bank Statement Converter",
+            "item": "https://site.example/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Bank Statement to CSV",
+            "item": "https://site.example/bank-statement-to-csv/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Bank Statement to Tally — the CSV Route",
+            "item": "https://site.example/guides/bank-statement-to-tally-xml-converter/"
+          }
+        ]
+      }
+    ]
+  }
+}
