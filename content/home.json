@@ -19,7 +19,7 @@
     {
       "id": "tool",
       "title": "Convert your statement",
-      "body": "Choose an English text-based bank statement PDF, then press Convert statement. The free converter reads one file at a time, up to 20 pages and 10 MB. Keep the original available while you review the extracted table.",
+      "body": "Choose an English text-based bank statement PDF, then press Convert statement. The free converter reads one file at a time, up to 20 pages and 10 MB. Keep the original available while you review the extracted table. For spreadsheet-ready results, follow the guide on turning a [pdf bank statement to excel](/guides/pdf-bank-statement-to-excel) step by step.",
       "items": [
         {
           "title": "Before you start",

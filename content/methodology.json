@@ -1,0 +1,138 @@
+{
+  "title": "How We Check Conversions — Bank Statement Converter",
+  "description": "See how coordinate extraction, opening-to-closing balance checks, and zero-upload browser processing work, plus where manual review is required.",
+  "h1": "How We Check Statement Conversions",
+  "heroText": "Accurate bookkeeping depends on knowing where every number came from. This page explains how Bank Statement Converter extracts transactions from text-based PDFs, checks mathematical consistency, and marks edge cases that require your review.",
+  "ctas": [
+    {
+      "label": "Convert my statement",
+      "href": "/#tool",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "extraction",
+      "title": "Coordinate-based text extraction (zero server upload)",
+      "body": "When you select a PDF statement, the browser reads its raw text items and (x, y) page coordinates locally using PDF.js. The document is not sent to remote servers or external AI models.",
+      "items": [
+        {
+          "title": "Line reconstruction",
+          "body": "Text fragments sharing a horizontal baseline are grouped into candidate lines. Repeated bank headers, page numbers, and legal footers detected across multiple pages are filtered out."
+        },
+        {
+          "title": "Multi-line descriptions",
+          "body": "Continuation lines that lack a date and amount are attached to the preceding transaction row so merchant names and memos stay intact."
+        },
+        {
+          "title": "Candidate preservation",
+          "body": "Lines that look partially structured but fail strict column matching are kept as reviewable candidate rows rather than silently discarded."
+        }
+      ]
+    },
+    {
+      "id": "reconciliation",
+      "title": "Balance reconciliation and sign verification",
+      "body": "Extracting text is only half the task; verifying financial direction prevents costly ledger errors. Transaction direction is assigned using explicit column headers (Debit/Credit, Withdrawal/Deposit), negative signs or parentheses such as (123.45), trailing minus signs such as 123.45-, and running balance deltas when present. Whenever your statement reports both an opening balance and a closing balance, the tool computes opening balance plus total credits minus total debits and compares the result with the printed closing balance. All calculations use exact integer minor currency units to avoid floating-point rounding drift. If the computed closing balance differs from the printed closing balance, the exact difference is shown prominently. Ambiguous date formats such as 03/04/2026, unclear signs, and possible duplicate rows are highlighted for your inspection rather than silently exported."
+    },
+    {
+      "id": "exports",
+      "title": "Native XLSX and safe CSV generation",
+      "body": "Free local alternatives sometimes rename tab-separated text to .xls, which triggers Excel warnings and breaks SUM formulas. Bank Statement Converter generates genuine OpenXML .xlsx workbooks via SheetJS with numeric amount cells and real date cells, alongside UTF-8 CSV files with proper quote escaping and formula-injection protection that leaves negative numbers intact."
+    },
+    {
+      "id": "limits",
+      "title": "Known limits and verification benchmark",
+      "body": "This version reads text-based English PDFs only. Scanned image PDFs, camera photos, and handwritten statements are not supported. Before production release, every parser release is tested against a permissioned benchmark of 30 anonymized real-structure statements across at least 5 bank layouts (including 10 mobile runs), targeting at least 90% severe-error-free completion and at most 1% unflagged omission or sign error. Sample verification sources, expected tables, actual outputs, and the parser version are published here once the permissioned public sample set is finalized.",
+      "items": [
+        {
+          "title": "Text-based English PDFs only",
+          "body": "Scanned image PDFs, camera photos, and handwritten statements are not supported in this version."
+        },
+        {
+          "title": "Benchmark transparency",
+          "body": "Release targets are published in advance so you can judge the tool against a stated standard rather than a marketing claim."
+        }
+      ]
+    },
+    {
+      "id": "balance-check-example",
+      "title": "Balance check example with real numbers",
+      "body": "The short answer first: opening balance 1,250.00 plus total credits 630.75 minus total debits 480.20 equals a closing balance of 1,400.55. If the statement's printed closing balance is 1,400.55, the conversion reconciles exactly, and the page tells you so. The table below is an illustrative March 2026 statement layout used to show the whole path from extracted input rows to the reconciliation output — these are example figures, not a result produced from your file. Read it top to bottom: each row is a transaction the converter extracted, and the balance column is what the statement itself printed after that entry. Tip: this reconciliation runs locally in your browser with opening + credits − debits = closing. The tool flags the difference directly when it is not zero, and you can edit each line in place until the check explains itself — nothing is uploaded and no account is needed.",
+      "table": {
+        "caption": "Illustrative input rows for the worked example",
+        "columns": ["Date", "Description", "Debit", "Credit", "Balance"],
+        "rows": [
+          { "cells": ["2026-03-01", "Opening balance", "", "", "1,250.00"] },
+          { "cells": ["2026-03-02", "Salary deposit", "0.00", "500.00", "1,750.00"] },
+          { "cells": ["2026-03-05", "Grocery purchase", "120.40", "0.00", "1,629.60"] },
+          { "cells": ["2026-03-11", "Utility payment", "240.00", "0.00", "1,389.60"] },
+          { "cells": ["2026-03-18", "Refund received", "0.00", "130.75", "1,520.35"] },
+          { "cells": ["2026-03-24", "Card repayment", "119.80", "0.00", "1,400.55"] }
+        ]
+      },
+      "items": [
+        {
+          "title": "Step 1 — total each direction",
+          "body": "Credits: 500.00 + 130.75 = 630.75. Debits: 120.40 + 240.00 + 119.80 = 480.20."
+        },
+        {
+          "title": "Step 2 — apply the formula",
+          "body": "1,250.00 + 630.75 − 480.20 = 1,400.55, which matches the printed closing balance of 1,400.55, so the difference is 0.00 and every running balance in the table also recomputes correctly row by row."
+        }
+      ]
+    },
+    {
+      "id": "nonzero-difference",
+      "title": "What the page shows and how to fix it when the difference is not zero",
+      "body": "When the check fails, the page shows three numbers side by side: the expected closing balance it computed (for the example above, 1,400.55), the printed closing balance from your statement, and the exact difference between them, highlighted so a 40.00 gap cannot hide as a rounding note. The fix is a trace, not an edit-to-zero. First look for a missing row: a fee or interest entry at the bottom of a page is the most common omission, and 40.00 is a typical monthly service charge. Second look for a duplicated entry, which shows up as a difference of exactly double one amount. Third check the direction of the rows nearest the gap — a debit exported as a credit moves the total by twice that amount. Edit the suspect line directly in the review table, restore any excluded candidate row, and recheck. If the original statement itself supports the numbers, the difference is real: investigate the account, do not adjust an entry just to make the totals agree."
+    },
+    {
+      "id": "debit-credit-direction",
+      "title": "Worked contrast examples for debit vs credit direction",
+      "body": "Two lines can look almost identical and mean the opposite, so the direction test is worth practising on pairs. Take 12 Mar 2026 INTEREST CREDIT 4.10 1,404.65 and 13 Mar 2026 SERVICE FEE 4.10 1,396.45. Same amount, opposite meaning: the first balance rose from 1,400.55 to 1,404.65, so money entered the account and 4.10 belongs in the credit column; the second balance fell, so money left and the same-sized amount belongs in the debit column. Signs give the same answer in other layouts: (45.00) or 45.00- means a debit in the great majority of bank statements, while a trailing CR or a Deposit column heading means a credit. The reliable rule when wording is ambiguous is to follow the running balance, not the description: if the balance after the entry is higher than before it, the amount was a credit, and if it is lower, a debit. Check refunds and reversals with this rule particularly carefully."
+    },
+    {
+      "id": "missing-balance",
+      "title": "How to handle a missing balance",
+      "body": "Some statements print transactions without an opening balance, or end without a closing balance. The tool explicitly displays Balance check unavailable in that case instead of claiming a match it cannot verify — an absent check is never reported as a passed check. You still have options. If running balances exist on individual rows, the first running balance acts as a usable opening figure for the entries after it, and the last one as a closing figure for the entries before it. Check whether the statement period boundary is the cause: an opening balance printed on a summary page the parser did not recognise, or pending activity outside the period, both explain a missing endpoint without any parsing fault. Compare like with like — same account, same currency, same period — and read the printed period dates before concluding a balance is genuinely absent."
+    },
+    {
+      "id": "edge-cases",
+      "title": "Known edge cases and the manual review checklist",
+      "body": "A conversion can be readable and still need your eyes. These are the cases this version knows about, followed by a short checklist worth running on every export before the numbers reach your books.",
+      "items": [
+        {
+          "title": "Ambiguous dates",
+          "body": "03/04/2026 can mean 3 April or March 4 depending on region. Compare the row with the statement period and correct uncertain dates in your downloaded copy."
+        },
+        {
+          "title": "Wrapped descriptions",
+          "body": "A memo continued on the next line may not join its transaction. Use the source view on a row to read the original extracted line and its page number."
+        },
+        {
+          "title": "Duplicates and reversals",
+          "body": "A retry after a failed payment can look like two identical entries. Check both against the original before deleting either."
+        },
+        {
+          "title": "Amounts that read as text",
+          "body": "A cell containing commas or currency symbols may not total correctly in a spreadsheet until the amount is a plain number."
+        },
+        {
+          "title": "The checklist",
+          "body": "Row count matches the statement's activity; every date falls inside the statement period; direction follows the running balance; opening + credits − debits = closing, or the gap is explained."
+        }
+      ]
+    },
+    {
+      "id": "back-to-tool",
+      "title": "Back to the tool to retry",
+      "body": "Everything on this page runs on the same converter you can open right now: choose your statement, review the extracted table against the original, and let the browser-local balance check show whether opening + credits − debits = closing. If your goal is a spreadsheet you can total yourself, the walkthrough on [pdf bank statement to excel](/guides/pdf-bank-statement-to-excel) continues from exactly the review step this page describes, through export to formulas in the workbook."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "How We Check Statement Conversions",
+    "description": "See how coordinate extraction, opening-to-closing balance checks, and zero-upload browser processing work, plus where manual review is required."
+  }\}
