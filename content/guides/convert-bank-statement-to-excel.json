@@ -1,0 +1,128 @@
+{
+  "title": "Convert a Bank Statement to Excel — Step-by-Step",
+  "description": "Step-by-step guide to convert a text-based PDF bank statement to an Excel workbook for free, then verify dates, amounts and balances against the original.",
+  "keyword": "convert bank statement to excel",
+  "role": "guide",
+  "hub": "/bank-statement-to-excel",
+  "siblings": ["/guides/pdf-bank-statement-to-excel", "/bank-statement-to-csv", "/"],
+  "h1": "Convert a Bank Statement to Excel",
+  "heroText": "Turn a text-based PDF statement into a checked Excel workbook in five steps, free and without an account.",
+  "ctas": [
+    {
+      "label": "Convert my statement",
+      "href": "/#tool",
+      "primary": true
+    },
+    {
+      "label": "Bank statement to Excel hub",
+      "href": "/bank-statement-to-excel/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "direct-answer",
+      "title": "The short answer",
+      "body": "Open the [free converter](/), choose a text-based PDF statement and press Convert statement, then download the result as an Excel workbook — the whole conversion runs in your browser and no account is needed. This guide walks through each step, and every step includes a check you can make before trusting the numbers. If your destination is a plain text table instead, the [bank statement to CSV guide](/bank-statement-to-csv/) covers that route, and the [PDF bank statement to Excel guide](/guides/pdf-bank-statement-to-excel/) stays closer to the document itself."
+    },
+    {
+      "id": "steps",
+      "title": "Step by step: PDF to Excel",
+      "body": "Each step below takes a minute or two for a typical monthly statement.",
+      "steps": [
+        {
+          "title": "Choose a readable statement",
+          "body": "Pick an English, text-based PDF you are authorised to process, up to 20 pages and 10 MB. Try selecting a transaction description in a PDF viewer: selectable text is a good sign, although an unusual layout can still fail to convert."
+        },
+        {
+          "title": "Convert on your device",
+          "body": "Open the [converter](/) and select the file. The PDF is read in your browser; the file and its transactions are never uploaded. Cancel stops a job without creating an export."
+        },
+        {
+          "title": "Review the extracted rows",
+          "body": "Compare the displayed transaction count with the activity printed on the statement. Use the Source action on a row to check the page number and original text behind each entry, especially where a description wraps onto another line."
+        },
+        {
+          "title": "Download the XLSX",
+          "body": "Download XLSX produces a native workbook with numeric debit, credit and balance cells, ready for formulas. Dates are written as text in the format chosen under More options, so set that before sorting."
+        },
+        {
+          "title": "Confirm the saved file",
+          "body": "Open the workbook from your downloads and check the row count before closing the browser tab. A download click alone does not confirm that the file reached your device."
+        }
+      ]
+    },
+    {
+      "id": "verify",
+      "title": "Verify the result in Excel",
+      "body": "An export is a working table, not an audited record. Three quick checks in the workbook catch most conversion mistakes.",
+      "items": [
+        {
+          "title": "Recount against the statement",
+          "body": "Compare the workbook's row count with the entries on the statement period. Missing continuation lines are the most common gap."
+        },
+        {
+          "title": "Tie the balance column",
+          "body": "For a sampled row, check that the previous balance plus money in minus money out equals the new balance. If it does not, inspect the debit or credit direction on the [converter](/) result before editing the cell."
+        },
+        {
+          "title": "Resolve ambiguous dates",
+          "body": "A date such as 04/05 can mean different days in different regions. Compare with the statement period and correct uncertain dates in the workbook, not in the original."
+        }
+      ]
+    },
+    {
+      "id": "related-guides",
+      "title": "Related guides",
+      "body": "Continue with the [bank statement to Excel hub](/bank-statement-to-excel/), read the [PDF bank statement to Excel guide](/guides/pdf-bank-statement-to-excel/) for a document-focused walkthrough, follow the [bank statement to CSV guide](/bank-statement-to-csv/) for a plain text table, or head back to the [converter home page](/)."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Is the Excel conversion free?",
+      "answer": "Yes. The converter and the XLSX download are free without an account, within the 20-page and 10 MB limits per file."
+    },
+    {
+      "question": "Can a scanned statement be converted to Excel?",
+      "answer": "Not here. This tool needs readable text; a photo or image-only scan needs OCR first, and even then the layout may not convert."
+    },
+    {
+      "question": "Where does my statement go during conversion?",
+      "answer": "Nowhere. The PDF is parsed in your browser, and anonymous job summaries never contain your file or transaction rows."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "headline": "Convert a Bank Statement to Excel",
+        "description": "Step-by-step conversion of a text-based PDF bank statement into a verified Excel workbook.",
+        "url": "https://site.example/guides/convert-bank-statement-to-excel/"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bank Statement Converter",
+            "item": "https://site.example/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Bank Statement to Excel",
+            "item": "https://site.example/bank-statement-to-excel/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Convert a Bank Statement to Excel",
+            "item": "https://site.example/guides/convert-bank-statement-to-excel/"
+          }
+        ]
+      }
+    ]
+  }
+}
