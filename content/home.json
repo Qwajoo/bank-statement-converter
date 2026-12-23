@@ -42,7 +42,7 @@
     {
       "id": "outputs",
       "title": "Choose your output",
-      "body": "Download CSV and Download XLSX export the same extracted transactions without requiring sign-in. Both include the source page and original text alongside the transaction fields, keeping the evidence available after you leave the converter.",
+      "body": "Download CSV and Download XLSX export the same extracted transactions without requiring sign-in. Both include the source page and original text alongside the transaction fields, keeping the evidence available after you leave the converter. For step-by-step walkthroughs, see [convert a bank statement to Excel](/guides/convert-bank-statement-to-excel/) and [bank statement to Tally via CSV](/guides/bank-statement-to-tally-xml-converter/).",
       "items": [
         {
           "title": "Excel workbook",
