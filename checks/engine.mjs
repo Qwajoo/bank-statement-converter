@@ -23,3 +23,37 @@ assert.deepEqual(parseStatement([
   {debit:'10.00',credit:'0.00'},
   {debit:'0.00',credit:'25.00'},
 ]);
+
+// Balance lines must not become transactions: integer amounts without
+// decimals and b/f / c/d abbreviations used to fall through to 'Amount
+// columns unresolved' rows, turning 3 real transactions into 5.
+const balanceSampleRows=parseStatement([
+  {text:'Account Statement January 2026',page:1},
+  {text:'Date Description Debit Credit Balance',page:1},
+  {text:'2026-01-01 Opening Balance 1,000',page:1},
+  {text:'2026-01-02 Grocery 10.00 990.00',page:1},
+  {text:'b/f 1,000',page:1},
+  {text:'2026-01-03 Salary CR 500.00 1,490.00',page:1},
+  {text:'2026-01-04 Rent 600.00 890.00',page:1},
+  {text:'2026-01-31 Balance b/f 1,000',page:1},
+  {text:'2026-01-31 Balance c/d 890',page:1},
+]);
+assert.equal(balanceSampleRows.length,3);
+assert.equal(balanceSampleRows.map((r)=>r.description).join('|'),'Grocery|Salary|Rent');
+for(const row of balanceSampleRows){
+  assert(!/(opening balance|b\/f|c\/d)/i.test(row.description));
+  assert(!/(opening balance|b\/f|c\/d)/i.test(row.snippet));
+}
+// Standard two-decimal balance lines stay skipped (no regression).
+const decimalBalanceRows=parseStatement([
+  {text:'Date Description Debit Credit Balance',page:1},
+  {text:'2026-01-01 Opening Balance 1,000.00',page:1},
+  {text:'2026-01-02 Grocery 10.00 990.00',page:1},
+  {text:'2026-01-31 Closing Balance 990.00',page:1},
+]);
+assert.equal(decimalBalanceRows.length,1);
+assert.equal(decimalBalanceRows[0].description,'Grocery');
+assert.equal(decimalBalanceRows[0].debit,'10.00');
+assert.equal(decimalBalanceRows[0].balance,'990.00');
+// Existing balanceCheck scenario stays unchanged and matched.
+assert.equal(balanceCheck([{text:'Opening Balance 0.10',page:1},{text:'Closing Balance 0.30',page:1}],[{credit:'0.20',debit:'0.00'}]),'Balance check: Matched');

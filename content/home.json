@@ -19,7 +19,7 @@
     {
       "id": "tool",
       "title": "Convert your statement",
-      "body": "Choose an English text-based bank statement PDF, then press Convert statement. The free converter reads one file at a time, up to 20 pages and 10 MB. Keep the original available while you review the extracted table.",
+      "body": "Choose an English text-based bank statement PDF, then press Convert statement. The free converter reads one file at a time, up to 20 pages and 10 MB. Keep the original available while you review the extracted table. For spreadsheet-ready results, follow the guide on turning a [pdf bank statement to excel](/guides/pdf-bank-statement-to-excel) step by step.",
       "items": [
         {
           "title": "Before you start",
@@ -42,7 +42,7 @@
     {
       "id": "outputs",
       "title": "Choose your output",
-      "body": "Download CSV and Download XLSX export the same extracted transactions without requiring sign-in. Both include the source page and original text alongside the transaction fields, keeping the evidence available after you leave the converter.",
+      "body": "Download CSV and Download XLSX export the same extracted transactions without requiring sign-in. Both include the source page and original text alongside the transaction fields, keeping the evidence available after you leave the converter. For step-by-step walkthroughs, see [convert a bank statement to Excel](/guides/convert-bank-statement-to-excel/) and [bank statement to Tally via CSV](/guides/bank-statement-to-tally-xml-converter/).",
       "items": [
         {
           "title": "Excel workbook",
