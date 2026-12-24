@@ -22,3 +22,6 @@ _(none yet)_
 
 ## Lessons
 _(none yet)_
+
+## Release records
+- 2026-12-16 · Release record — main head `c91c296527ecc1b89ffe090bf6207058d223e0e1` (c91c296527ec) is the production deploy candidate for Cloudflare Worker `bank-statement-converter` on `bankstatementconverteronline.com`, incorporating the consolidated change (guide routes + analytics tags + CSP). Existing bindings, secrets, and migration set (migrations/0001-0005) are preserved; no new source change is introduced by this release. Shipsite performs the rebuild, deploy and live verification. Verified at pinned base aba6caf50894 against the release report: `wrangler.toml` [env.production] has ASSETS binding to `dist`, D1 database `bank-statement-converter-production` id `3cc790bf-2108-445d-ac39-bb02faeae4ef`, vars `NEXT_PUBLIC_SITE_URL` and `SHIPSITE_ENVIRONMENT`, main `worker.mjs`; build path is `scripts/ops/build-production.mjs` -> OpenNext Cloudflare -> `wrangler deploy`. No discrepancy found. (from release-c91c296-production)
