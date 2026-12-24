@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect } from "react";
-import siteConfig from "../lib/site-config.json";
 
 type AnalyticsConfig = {
   ga4?: string;
@@ -15,10 +14,35 @@ type QueuedFunction = {
   q?: IArguments[];
 };
 
+// Owner-authorized production analytics tags for this site. Kept static (not
+// read from site-config.json, which ships an empty analyticsTags object) so
+// the tags load from the static export in production with no API or database
+// dependency. Only the ids recorded in the site's settings appear here.
+const tags: AnalyticsConfig = {
+  ga4: "G-GPSLELDDEW",
+  gtm: "GTM-PJX7G3QK",
+  clarity: "zuvk7x8u8q",
+  cloudflare: "b8a8d67f2963415cb095ceec14895635",
+  plausible: {
+    src: "https://plausible.shipsolo.io/js/script.js",
+    domain: "bankstatementconverteronline.com",
+  },
+};
+
 export default function AnalyticsTags() {
   useEffect(() => {
-    if (process.env.NEXT_PUBLIC_BUILD_ENV !== "production") return;
-    const tags: AnalyticsConfig = siteConfig.analyticsTags;
+    const host = window.location.hostname;
+    if (
+      host !== "bankstatementconverteronline.com" &&
+      host !== "www.bankstatementconverteronline.com"
+    ) {
+      return;
+    }
+    try {
+      if (localStorage.getItem("bsc-analytics-consent-v1") === "denied") return;
+    } catch {
+      /* Storage unavailable — proceed with default analytics loading. */
+    }
     const analyticsWindow = window as Window & {
       dataLayer?: unknown[];
       gtag?: (...args: unknown[]) => void;
