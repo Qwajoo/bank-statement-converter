@@ -29,6 +29,8 @@ export const SANCTIONED_SCRIPT_URL_PREFIXES = Object.freeze([
   "https://www.googletagmanager.com/gtm.js",
   "https://www.clarity.ms/tag/",
   "https://plausible.io/js/script.js",
+  // This site's self-hosted Plausible proxy (the analyticsTags.plausible.src).
+  "https://plausible.shipsolo.io/js/script.js",
   "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js",
 ]);
 
@@ -53,6 +55,9 @@ export const CSP_EXTRA_SCRIPT_HOSTS = Object.freeze([
   "https://*.clarity.ms",
   // Cloudflare Web Analytics' beacon (the owner's analyticsTags.cloudflare).
   "https://static.cloudflareinsights.com",
+  // The self-hosted Plausible the owner's analyticsTags.plausible points at;
+  // also its event/reporting host (script and /api/event share the origin).
+  "https://plausible.shipsolo.io",
 ]);
 
 /**
