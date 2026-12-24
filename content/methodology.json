@@ -127,7 +127,7 @@
     {
       "id": "back-to-tool",
       "title": "Back to the tool to retry",
-      "body": "Everything on this page runs on the same converter you can open right now: choose your statement, review the extracted table against the original, and let the browser-local balance check show whether opening + credits − debits = closing. If your goal is a spreadsheet you can total yourself, the walkthrough on [pdf bank statement to excel](/guides/pdf-bank-statement-to-excel) continues from exactly the review step this page describes, through export to formulas in the workbook."
+      "body": "Everything on this page runs on the same converter you can open right now: choose your statement, review the extracted table against the original, and let the browser-local balance check show whether opening + credits − debits = closing. If your goal is a spreadsheet you can total yourself, the walkthrough on [pdf bank statement to excel](/guides/pdf-bank-statement-to-excel) continues from exactly the review step this page describes, through export to formulas in the workbook. For a general five-step version, follow [convert a bank statement to Excel](/guides/convert-bank-statement-to-excel/), and for accounting-software imports, see [bank statement to Tally via CSV](/guides/bank-statement-to-tally-xml-converter/)."
     }
   ],
   "schema": {

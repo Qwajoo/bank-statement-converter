@@ -1,6 +1,6 @@
 import config from "../config/approved.json";
 
-export type P0Key = "excel" | "csv" | "guide" | "bookkeepers";
+export type P0Key = "excel" | "csv" | "guide" | "bookkeepers" | "guide-excel" | "guide-tally";
 
 export type P0RouteInfo = {
   path: string;
@@ -37,6 +37,20 @@ export const p0RouteInfo: Record<P0Key, P0RouteInfo> = {
     description:
       "A reviewable monthly bank statement workflow for bookkeepers: trace rows to the source PDF, check warnings and balances, then export CSV or native XLSX locally.",
     h1: "A Bank Statement Conversion Workflow for Bookkeepers",
+  },
+  "guide-excel": {
+    path: "/guides/convert-bank-statement-to-excel/",
+    title: "Convert a Bank Statement to Excel — Step-by-Step",
+    description:
+      "Step-by-step guide to convert a text-based PDF bank statement to an Excel workbook for free, then verify dates, amounts and balances against the original.",
+    h1: "Convert a Bank Statement to Excel",
+  },
+  "guide-tally": {
+    path: "/guides/bank-statement-to-tally-xml-converter/",
+    title: "Bank Statement to Tally XML Converter — the CSV Route",
+    description:
+      "Get PDF bank statement transactions into Tally without uploading your file: convert to CSV locally, review, then import and verify in TallyPrime. XML export is not offered here.",
+    h1: "Bank Statement to Tally — the CSV Route",
   },
 };
 

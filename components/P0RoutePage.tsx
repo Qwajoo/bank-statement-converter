@@ -9,6 +9,8 @@ const toolConfig: Record<
   excel: { format: "xlsx", ctaLabel: "Convert to Excel" },
   csv: { format: "csv", ctaLabel: "Convert to CSV" },
   guide: { format: "xlsx", ctaLabel: "Convert to Excel" },
+  "guide-excel": { format: "xlsx", ctaLabel: "Convert to Excel" },
+  "guide-tally": { format: "csv", ctaLabel: "Convert to CSV" },
   bookkeepers: {
     format: "csv",
     ctaLabel: "Convert to CSV",
@@ -36,6 +38,16 @@ const hero = {
     eyebrow: "BOOKKEEPER WORKFLOW · REVIEWABLE CSV & XLSX",
     lede:
       "Turn a client’s selectable-text PDF statement into a reviewable transaction table. Keep the source page beside each row, check balance differences, and export CSV or native XLSX from the browser.",
+  },
+  "guide-excel": {
+    eyebrow: "CONVERSION GUIDE · STEP BY STEP",
+    lede:
+      "Turn a text-based PDF statement into a checked Excel workbook in five steps, free and without an account. Review each extracted row against its source page before you download.",
+  },
+  "guide-tally": {
+    eyebrow: "CONVERSION GUIDE · CSV ROUTE",
+    lede:
+      "There is no Tally XML export on this site; the working route is a local PDF-to-CSV conversion followed by an import you verify in TallyPrime.",
   },
 } as const;
 
