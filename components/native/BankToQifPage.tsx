@@ -18,7 +18,7 @@ export default function BankToQifPage({content,config}:NativeRouteProps){
     <a className="skip-link" href="#main">{t.skip}</a>
     <SiteHeader config={config}/>
     <main id="main">
-      <HeroTool title={content.h1} text={content.heroText} ctas={content.ctas}>
+      <HeroTool title={content.h1}>
         <StatementTool s={t}/>
       </HeroTool>
       {content.sections.map(s=>
