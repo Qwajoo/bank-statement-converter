@@ -65,7 +65,7 @@
     {
       "id": "related-guides",
       "title": "Related guides",
-      "body": "Continue with the [bank statement to CSV hub](/bank-statement-to-csv/), read how to [convert a bank statement to Excel](/bank-statement-to-excel/), or return to the [converter home page](/)."
+      "body": "Continue with the [bank statement to CSV hub](/bank-statement-to-csv/), read how to [convert a bank statement to Excel](/bank-statement-to-excel/), follow the [QBO conversion walkthrough](/csv-to-qbo-converter/) if QuickBooks is your destination, see the [QIF output route](/bank-statement-to-qif/) or the [free PDF-to-OFX page](/convert-pdf-bank-statement-to-ofx-free/) for other import formats, or return to the [converter home page](/)."
     }
   ],
   "faq": [
