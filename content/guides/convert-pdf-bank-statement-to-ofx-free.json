@@ -1,0 +1,124 @@
+{
+  "title": "Convert PDF Bank Statement to OFX Free — Browser Tool",
+  "description": "Convert a text-based PDF bank statement to OFX free in your browser: extract transactions locally, review them against the original and download an OFX file for accounting import.",
+  "keyword": "convert pdf bank statement to ofx free",
+  "role": "guide",
+  "hub": "/",
+  "siblings": ["/", "/guides/convert-bank-statement-to-excel"],
+  "h1": "Convert PDF Bank Statement to OFX Free",
+  "heroText": "The converter below reads your PDF bank statement on this device and produces an OFX file you can import into accounting software — free within the daily allowance, with no account required.",
+  "ctas": [
+    {
+      "label": "Convert my statement",
+      "href": "#tool",
+      "primary": true
+    },
+    {
+      "label": "More free conversion options",
+      "href": "/pricing/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "direct-answer",
+      "title": "The short answer",
+      "body": "Choose a text-based PDF bank statement in the tool above and press Convert statement, then use Download OFX to export the extracted transactions in OFX format. The conversion is free within the 5 pages/day allowance; a 200-page pack is available on the [pricing page](/pricing/) when you need more. To check the short answer before importing, compare the row count and balances with the original statement, as the [Excel conversion guide](/guides/convert-bank-statement-to-excel/) also recommends for its workbook output."
+    },
+    {
+      "id": "steps",
+      "title": "How to convert a PDF statement to OFX",
+      "body": "Each step runs locally in your browser; the file and its transactions are never uploaded.",
+      "steps": [
+        {
+          "title": "Choose a readable statement",
+          "body": "Select an English, text-based PDF you are authorised to process, up to 20 pages and 10 MB. Scans and photographs need readable text first."
+        },
+        {
+          "title": "Extract the transactions",
+          "body": "Press Convert statement and watch the page counter. The parser reads dated transaction lines and displays them as an editable table you can check against the original PDF."
+        },
+        {
+          "title": "Set the account details",
+          "body": "Open Export options and fill in the bank identifier, account identifier and currency. OFX imports use these values, so verify them against your bank's requirements before downloading."
+        },
+        {
+          "title": "Download the OFX file",
+          "body": "Use Download OFX under the table. The free tier covers about 5 pages per day; beyond that, the converter points you to the [paid 200-page pack](/pricing/) instead of silently exceeding the allowance."
+        },
+        {
+          "title": "Import and verify",
+          "body": "Import the OFX file into your accounting application, then reconcile the imported entries against the statement period. Check for missing continuation lines and reversed debit or credit direction."
+        }
+      ]
+    },
+    {
+      "id": "verify",
+      "title": "Check the result before importing",
+      "body": "An OFX export is a working table built from your PDF, not an audited record. Three checks catch most problems before they reach your books.",
+      "items": [
+        {
+          "title": "Recount the entries",
+          "body": "Compare the displayed transaction count with the activity printed on the statement. Wrapped descriptions and page boundaries are the most common gaps."
+        },
+        {
+          "title": "Tie the balances",
+          "body": "For a sampled entry, confirm that the previous balance plus money in minus money out equals the new balance, matching the statement's printed figures."
+        },
+        {
+          "title": "Confirm account settings",
+          "body": "Wrong bank or account identifiers can make your software reject or duplicate an import. Check them in Export options before each download."
+        }
+      ]
+    },
+    {
+      "id": "related-guides",
+      "title": "Related guides",
+      "body": "Head back to the [converter home page](/) for the full workflow, read the [bank statement to Excel guide](/guides/convert-bank-statement-to-excel/) for spreadsheet output, or see the [pricing page](/pricing/) for allowances beyond the free tier."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Is the PDF to OFX conversion free?",
+      "answer": "Yes, within the free tier of about 5 pages per day, without an account. Larger workloads can use the 200-page pack described on the pricing page."
+    },
+    {
+      "question": "Where does my statement go during conversion?",
+      "answer": "Nowhere. The PDF is parsed in your browser and the transactions never leave this device; only anonymous job summaries are recorded, and they contain no file contents or transaction rows."
+    },
+    {
+      "question": "Can a scanned statement be converted to OFX?",
+      "answer": "Not here. The tool needs selectable English text in the PDF; an image-only scan needs OCR first, and even then an unusual layout may not convert."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "PDF Bank Statement to OFX Converter",
+        "url": "https://bankstatementconverteronline.com/convert-pdf-bank-statement-to-ofx-free/",
+        "applicationCategory": "FinanceApplication",
+        "operatingSystem": "Web browser",
+        "description": "Convert text-based PDF bank statements to OFX files locally in the browser, free within a daily page allowance."
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bank Statement Converter",
+            "item": "https://bankstatementconverteronline.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Convert PDF Bank Statement to OFX Free",
+            "item": "https://bankstatementconverteronline.com/convert-pdf-bank-statement-to-ofx-free/"
+          }
+        ]
+      }
+    ]
+  }
+}
