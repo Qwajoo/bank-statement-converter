@@ -1,0 +1,130 @@
+{
+  "title": "PDF Bank Statement to Excel — Full Conversion Guide",
+  "description": "Convert a text-based PDF bank statement to Excel step by step: run the local converter, review a worked sample statement end to end, avoid scanned and multi-column pitfalls, and get answers on Excel, CSV and how-to-convert questions.",
+  "keyword": "pdf bank statement to excel",
+  "role": "guide",
+  "siblings": ["/guides/convert-bank-statement-to-excel", "/guides/bank-statement-to-tally-xml-converter", "/"],
+  "h1": "PDF Bank Statement to Excel",
+  "heroText": "A complete walkthrough for turning a text-based PDF bank statement into an Excel workbook: convert it on your own device, check a worked example line by line, and know exactly which statement layouts cause trouble before they do.",
+  "ctas": [
+    {
+      "label": "Convert my statement now",
+      "href": "/#tool",
+      "primary": true
+    },
+    {
+      "label": "Step-by-step Excel guide",
+      "href": "/guides/convert-bank-statement-to-excel/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "direct-answer",
+      "title": "How to convert a PDF bank statement to Excel",
+      "body": "Open the [converter on the home page](/), select a text-based English statement PDF, press Convert statement, review the extracted transactions against the original, and press Download XLSX to save a native Excel workbook. The whole conversion runs inside your browser: the file and its transactions are never uploaded, and no account is needed. This page walks the full workflow, shows a worked example on a realistic statement, and lists the table formats that most often break a conversion. For a shorter checklist version, see the [convert bank statement to Excel guide](/guides/convert-bank-statement-to-excel/); if your destination is accounting software, the [bank statement to Tally CSV route guide](/guides/bank-statement-to-tally-xml-converter/) continues from the same first step."
+    },
+    {
+      "id": "workflow",
+      "title": "Step by step: PDF statement to Excel workbook",
+      "body": "Follow the steps in order. A typical monthly statement takes a minute or two; the review step is the one that earns its keep.",
+      "steps": [
+        {
+          "title": "Check the PDF is text-based",
+          "body": "Open the statement in a PDF viewer and try to select a transaction description. Selectable text means the parser can read it; an image-only scan has no text to read and needs OCR first. Also confirm you are authorised to process the document and that it is within the 20-page, 10 MB per-file limits."
+        },
+        {
+          "title": "Convert it on your device",
+          "body": "Open the [converter on the home page](/) and choose the PDF. Parsing happens locally with PDF.js in your browser, so nothing is uploaded. Progress shows real page counts, and Cancel stops a job at any point without producing an export."
+        },
+        {
+          "title": "Review the extracted transactions",
+          "body": "Compare the row count with the entries printed on the statement. Open the source view on any row to see the page number and the original text fragment behind it — this catches wrapped descriptions and missed continuation lines, the two most common extraction gaps. Fix dates or debit and credit directions before downloading, not after."
+        },
+        {
+          "title": "Download the XLSX",
+          "body": "Download XLSX writes a native workbook with numeric debit, credit and balance cells, ready for formulas and sorting. Dates are written as text in the format chosen under More options, so pick the right date format before downloading. Download CSV on the same result gives a plain text table for other tools."
+        },
+        {
+          "title": "Verify the saved workbook",
+          "body": "Open the file from your downloads folder, not just the browser's download toast. Recount rows against the statement period, and spot-check that previous balance plus money in minus money out equals the new balance on a sampled row before you rely on the numbers."
+        }
+      ]
+    },
+    {
+      "id": "worked-example",
+      "title": "Worked example: one month of a personal current account",
+      "body": "Take a one-page statement for December 2026 with an opening balance of 1,000.00 and three entries: a salary credit of 2,500.00 on 1 December, a rent debit of 800.00 on 2 December, and a groceries debit of 120.45 on 5 December, closing at 2,579.55. Convert the PDF locally, and the review table shows three transactions, one per statement line. Checking the first row's source view shows page 1 and the original line '2026-12-01 Salary 0 2500 1000', confirming the credit landed in the credit column. The downloaded XLSX holds Date, Description, Debit, Credit and Balance columns, where the balance cells are numbers: 1,000.00 / 3,500.00 / 2,700.00 / 2,579.55. The balance check passes because 1,000.00 + 2,500.00 − 800.00 = 2,700.00 and 2,700.00 − 120.45 = 2,579.55 — the row count matches the statement and the closing balance agrees, so the workbook can be trusted."
+    },
+    {
+      "id": "pitfalls",
+      "title": "Table formats that break conversions",
+      "body": "Most failed conversions are not file problems; they are layout problems. Knowing them in advance saves a retry.",
+      "items": [
+        {
+          "title": "Scanned or image-only PDFs",
+          "body": "A scan carries pixels, not text, so there is nothing for the parser to read and the tool reports that no usable transactions were found. Run the file through OCR first, then convert the OCR output — and expect to review it closely, because OCR errors in amounts are silent and expensive."
+        },
+        {
+          "title": "Multi-column and side-by-side layouts",
+          "body": "Some statements print two periods side by side, or a summary column beside the transaction table. Reading order in such PDFs can interleave the columns line by line, producing jumbled dates. If the review table looks scrambled, crop the PDF to just the transaction table and convert that region on its own."
+        },
+        {
+          "title": "Balance and running-total rows",
+          "body": "Opening balance, closing balance and interest-summary rows are not transactions, but a loose parser can treat them as credits. The balance-difference hint in the review view flags rows where previous balance plus in minus out does not hold — investigate those rows first, and exclude summary rows before downloading. A converted table whose balances chain correctly from the opening figure is the strongest sign the extraction is right."
+        }
+      ]
+    },
+    {
+      "id": "related-guides",
+      "title": "Keep going",
+      "body": "Read the [convert bank statement to Excel guide](/guides/convert-bank-statement-to-excel/) for the compact checklist, follow the [bank statement to Tally CSV route guide](/guides/bank-statement-to-tally-xml-converter/) to move reviewed rows into TallyPrime, or head back to the [converter on the home page](/) to start your own file."
+    }
+  ],
+  "faq": [
+    {
+      "question": "How do I convert a PDF bank statement to Excel?",
+      "answer": "Select a text-based PDF in the converter, press Convert statement, review the extracted rows against the original, then download the XLSX. The conversion runs in your browser and no account is required."
+    },
+    {
+      "question": "Can I get the statement as CSV instead of Excel?",
+      "answer": "Yes. The same result offers Download CSV, which writes a plain text table with the same reviewed columns — useful for imports, scripts and tools that do not read Excel. If CSV is your main destination, the bank statement to Tally CSV route guide shows how reviewed rows continue into accounting software."
+    },
+    {
+      "question": "Why does my statement fail to convert?",
+      "answer": "The usual causes are an image-only scan with no selectable text, a multi-column layout that scrambles reading order, or rows such as opening and closing balances being read as transactions. Check the pitfalls section above for the fix for each."
+    },
+    {
+      "question": "Does my statement leave my device during conversion?",
+      "answer": "No. The PDF is parsed locally in your browser, and the resulting transactions never leave your device. Anonymous job summaries contain no file content and no transaction rows."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "headline": "PDF Bank Statement to Excel",
+        "description": "Full workflow to convert a text-based PDF bank statement to a verified Excel workbook locally, with a worked example and common table-format pitfalls.",
+        "url": "https://site.example/guides/pdf-bank-statement-to-excel/"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bank Statement Converter",
+            "item": "https://site.example/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "PDF Bank Statement to Excel",
+            "item": "https://site.example/guides/pdf-bank-statement-to-excel/"
+          }
+        ]
+      }
+    ]
+  }
+}
