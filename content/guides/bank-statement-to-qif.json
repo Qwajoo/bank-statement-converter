@@ -1,0 +1,123 @@
+{
+  "title": "Bank Statement to QIF — Convert a PDF Statement for Quicken",
+  "description": "Turn a text-based PDF bank statement into a checked transaction table in your browser, then prepare it for a QIF import into Quicken — free, without uploading your statement.",
+  "keyword": "bank statement to qif",
+  "role": "guide",
+  "hub": "/",
+  "siblings": ["/guides/convert-bank-statement-to-excel", "/"],
+  "h1": "Bank Statement to QIF",
+  "heroText": "Convert a text-based PDF bank statement into a transaction table you can check, right in this page, and prepare it for a QIF import into Quicken — free, with your file never leaving your device.",
+  "ctas": [
+    {
+      "label": "Convert my statement",
+      "href": "#statement-convert",
+      "primary": true
+    },
+    {
+      "label": "Bank statement to Excel guide",
+      "href": "/guides/convert-bank-statement-to-excel/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "direct-answer",
+      "title": "The short answer",
+      "body": "Choose a text-based PDF bank statement below and press Convert statement — the parser runs entirely in your browser, so the file and its transactions are never uploaded. Review the extracted rows against the original, then download CSV or Excel and follow your destination's QIF import route. The free allowance is about 5 pages per day; larger files can use the paid page pack from the pricing page. If you need a spreadsheet-focused walkthrough instead, the [bank statement to Excel guide](/guides/convert-bank-statement-to-excel/) covers that step by step."
+    },
+    {
+      "id": "how-it-works",
+      "title": "How the converter works",
+      "body": "The converter on this page is the same local parser as the [homepage converter](/). It reads English text-based PDF statements, extracts dated transaction lines, and shows each row beside the original statement text so you can verify dates, amounts and direction before exporting.",
+      "steps": [
+        {
+          "title": "Choose your statement",
+          "body": "Select an English, text-based PDF you are authorised to process, up to 20 pages and 10 MB. Scans and photographs need readable text and are not supported."
+        },
+        {
+          "title": "Convert locally",
+          "body": "Press Convert statement. The PDF is parsed on your device; a progress counter shows how much has been read, and Cancel stops a job without creating an export."
+        },
+        {
+          "title": "Review the rows",
+          "body": "Compare the transaction count with the statement, and use the Source action to inspect the page number and original line behind each entry before trusting it."
+        },
+        {
+          "title": "Export and import as QIF",
+          "body": "Download CSV or XLSX from the reviewed table, then convert or import it into Quicken following its QIF import requirements. Check dates and debit and credit direction against the original before the import lands in your ledger."
+        }
+      ]
+    },
+    {
+      "id": "qif-notes",
+      "title": "Notes on the QIF route",
+      "body": "QIF is an older Quicken interchange format, and modern Quicken versions vary in what they accept. The safest route is to produce a reviewed transaction table here, export it as CSV, and let your destination application map the fields, or use a trusted CSV-to-QIF step you control. Verify the imported period and row count in Quicken against the statement before reconciling — a converted table is a working table to check, not an audited record.",
+      "items": [
+        {
+          "title": "Mind the date format",
+          "body": "A date such as 04/05 can mean different days in different regions. Set the output date format before exporting so your QIF import reads the days you intend."
+        },
+        {
+          "title": "Avoid importing a period twice",
+          "body": "Check the date range already in your Quicken account before importing, and compare references and amounts, not just dates, before removing apparent duplicates."
+        }
+      ]
+    },
+    {
+      "id": "limits-and-privacy",
+      "title": "Free allowance and privacy",
+      "body": "The free tier covers about 5 statement pages per day, with single files up to 20 pages and 10 MB; the [pricing page](/pricing/) lists the paid page pack when you need more. Conversion happens on your device — file contents and transactions are never uploaded, and anonymous job summaries never contain your file or rows. See [file security](/security/) and [privacy information](/privacy/) for details."
+    },
+    {
+      "id": "return-to-tool",
+      "title": "Convert your statement now",
+      "body": "Choose your PDF above and build a transaction table you can check against the original — free, locally, and without an account."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Is the bank statement to QIF conversion free?",
+      "answer": "Yes, within the free allowance of about 5 pages per day, including full CSV and native XLSX downloads without an account. Larger volumes can use the paid page pack on the pricing page."
+    },
+    {
+      "question": "Does the converter produce a QIF file directly?",
+      "answer": "The parser on this page exports a reviewed CSV or Excel table. Use your destination's import mapping, or your own trusted CSV-to-QIF step, to land the transactions in Quicken, and verify the imported rows against the statement."
+    },
+    {
+      "question": "Is my bank statement uploaded?",
+      "answer": "No. The PDF is read in your browser on your device, and anonymous job summaries never contain your file or transaction rows."
+    },
+    {
+      "question": "Can a scanned statement be converted?",
+      "answer": "No. This tool needs readable English text; a photo or image-only scan needs OCR first, and even selectable text may have a layout the parser cannot recognise."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "name": "Bank Statement to QIF",
+        "description": "Convert a text-based PDF bank statement into a checked transaction table in your browser and prepare it for a QIF import into Quicken.",
+        "url": "https://bankstatementconverteronline.com/bank-statement-to-qif/"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bank Statement Converter",
+            "item": "https://bankstatementconverteronline.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Bank Statement to QIF",
+            "item": "https://bankstatementconverteronline.com/bank-statement-to-qif/"
+          }
+        ]
+      }
+    ]
+  }
+}

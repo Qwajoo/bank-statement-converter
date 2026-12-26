@@ -23,7 +23,7 @@
     {
       "id": "direct-answer",
       "title": "The short answer",
-      "body": "Open the [free converter](/), choose a text-based PDF statement and press Convert statement, then download the result as an Excel workbook — the whole conversion runs in your browser and no account is needed. This guide walks through each step, and every step includes a check you can make before trusting the numbers. If your destination is a plain text table instead, the [bank statement to CSV guide](/bank-statement-to-csv/) covers that route, and the [PDF bank statement to Excel guide](/guides/pdf-bank-statement-to-excel/) stays closer to the document itself."
+      "body": "Open the [free converter](/), choose a text-based PDF statement and press Convert statement, then download the result as an Excel workbook — the whole conversion runs in your browser and no account is needed. This guide walks through each step, and every step includes a check you can make before trusting the numbers. If your destination is a plain text table instead, the [bank statement to CSV guide](/bank-statement-to-csv/) covers that route, and the [PDF bank statement to Excel guide](/guides/pdf-bank-statement-to-excel/) stays closer to the document itself. If you need a QuickBooks-ready file instead of a spreadsheet, the [CSV to QBO converter](/csv-to-qbo-converter/) covers that export from the same local workflow."
     },
     {
       "id": "steps",
@@ -74,7 +74,7 @@
     {
       "id": "related-guides",
       "title": "Related guides",
-      "body": "Continue with the [bank statement to Excel hub](/bank-statement-to-excel/), read the [PDF bank statement to Excel guide](/guides/pdf-bank-statement-to-excel/) for a document-focused walkthrough, follow the [bank statement to CSV guide](/bank-statement-to-csv/) for a plain text table, or head back to the [converter home page](/)."
+      "body": "Continue with the [bank statement to Excel hub](/bank-statement-to-excel/), read the [PDF bank statement to Excel guide](/guides/pdf-bank-statement-to-excel/) for a document-focused walkthrough, follow the [bank statement to CSV guide](/bank-statement-to-csv/) for a plain text table, see how to [get statements into QuickBooks](/csv-to-qbo-converter/) or [into QIF files](/bank-statement-to-qif/), read about converting [PDF bank statements to OFX at no cost](/convert-pdf-bank-statement-to-ofx-free/), or head back to the [converter home page](/)."
     }
   ],
   "faq": [

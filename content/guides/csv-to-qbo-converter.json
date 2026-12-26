@@ -1,0 +1,128 @@
+{
+  "title": "CSV to QBO Converter — Free, In Your Browser",
+  "description": "Convert bank statement transactions to QBO for QuickBooks import. Review rows against the original PDF in your browser, free up to 5 pages a day without an account.",
+  "keyword": "csv to qbo converter",
+  "role": "guide",
+  "hub": "/",
+  "siblings": ["/", "/guides/convert-bank-statement-to-excel", "/pricing"],
+  "h1": "CSV to QBO Converter",
+  "heroText": "Turn a text-based PDF bank statement into a checked transaction table and export it as a QBO file QuickBooks can import — the conversion runs locally in your browser and nothing is uploaded.",
+  "ctas": [
+    {
+      "label": "Convert to QBO now",
+      "href": "#tool",
+      "primary": true
+    },
+    {
+      "label": "See pricing options",
+      "href": "/pricing/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "direct-answer",
+      "title": "The short answer",
+      "body": "Use the converter above: choose a text-based PDF bank statement, press Convert statement, review the extracted rows against the original, then use Export options to fill in your bank and account details and download the QBO file for QuickBooks import. The whole conversion runs on your device. A free allowance of about 5 pages per day covers everyday statements, and the [200-page pack](/pricing/) is there when one file is not enough. If you need a spreadsheet instead, the [bank statement to Excel guide](/guides/convert-bank-statement-to-excel/) covers that route step by step."
+    },
+    {
+      "id": "steps",
+      "title": "Step by step: statement to QBO",
+      "body": "Each step below takes a minute or two for a typical monthly statement.",
+      "steps": [
+        {
+          "title": "Choose a readable statement",
+          "body": "Pick an English, text-based PDF you are authorised to process, up to 20 pages and 10 MB per file. Selectable text in a PDF viewer is a good sign, although an unusual layout can still fail to convert."
+        },
+        {
+          "title": "Convert on your device",
+          "body": "Select the file in the converter above. The PDF is read in your browser; the file and its transactions are never uploaded. The free allowance is about 5 pages per day — when a file goes over, the tool offers paid options instead of stopping you silently."
+        },
+        {
+          "title": "Review the extracted rows",
+          "body": "Compare the displayed transaction count with the activity printed on the statement. Use the Source action on a row to check the page number and original text behind each entry, and confirm debit and credit direction before export."
+        },
+        {
+          "title": "Set the accounting export details",
+          "body": "Open Export options and fill in the bank identifier, account identifier, currency and bank id fields QuickBooks expects for your institution. Verify these against your accounting file — an incorrect identifier is the most common import failure."
+        },
+        {
+          "title": "Download the QBO and import it",
+          "body": "Download QBO produces a file you can open in QuickBooks under File → Import → Bank transactions. Import into a test account or a backup company file first, and reconcile the imported period against the original statement."
+        }
+      ]
+    },
+    {
+      "id": "verify",
+      "title": "Verify the result before you import",
+      "body": "A QBO export is a working conversion, not an audited record. Three quick checks catch most import mistakes.",
+      "items": [
+        {
+          "title": "Recount against the statement",
+          "body": "Compare the converter's transaction count with the entries on the statement period. Missing continuation lines are the most common gap."
+        },
+        {
+          "title": "Check money direction",
+          "body": "Debit means money leaving the account; credit means money entering it. QuickBooks posts what the file says, so a reversed direction becomes a wrong ledger entry."
+        },
+        {
+          "title": "Tie the running balance",
+          "body": "For a sampled row, check that the previous balance plus money in minus money out equals the new balance on the original statement before trusting the export."
+        }
+      ]
+    },
+    {
+      "id": "related-guides",
+      "title": "Related guides",
+      "body": "Continue with the [bank statement to Excel guide](/guides/convert-bank-statement-to-excel/), review the free and paid limits on the [pricing page](/pricing/), or head back to the [converter home page](/) for the full workflow."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Is the CSV to QBO conversion free?",
+      "answer": "Yes, within a free allowance of about 5 pages per day, with no account required. For larger files, the converter points you to paid page packs instead of cutting you off silently."
+    },
+    {
+      "question": "Does my statement leave my device?",
+      "answer": "No. The PDF is parsed in your browser and the QBO file is generated locally. Anonymous job summaries never contain your file or transaction rows."
+    },
+    {
+      "question": "Why will QuickBooks not import my QBO file?",
+      "answer": "Check the bank and account identifiers in Export options against your accounting file, confirm the statement period is not already imported, and try a test company file first."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "CSV to QBO Converter",
+        "url": "https://bankstatementconverteronline.com/csv-to-qbo-converter/",
+        "applicationCategory": "FinanceApplication",
+        "operatingSystem": "Web browser",
+        "description": "Convert bank statement transactions to QBO files for QuickBooks import, locally in your browser."
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Is the CSV to QBO conversion free?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes, within a free allowance of about 5 pages per day, with no account required."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does my statement leave my device?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. The PDF is parsed in your browser and the QBO file is generated locally."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
