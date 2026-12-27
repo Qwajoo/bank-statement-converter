@@ -8,6 +8,7 @@ const toolPages = [
   "/csv-to-qbo-converter/",
   "/bank-statement-to-qif/",
   "/convert-pdf-bank-statement-to-ofx-free/",
+  "/bank-statement-to-qbo/",
 ];
 export default function sitemap() {
   return [
