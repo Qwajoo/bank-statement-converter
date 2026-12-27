@@ -144,6 +144,56 @@
       ]
     },
     {
+      "id": "format-pitfalls",
+      "title": "Format Pitfalls That Distort Excel Conversion Results",
+      "body": "Even when a statement converts cleanly enough to produce an XLSX file, certain PDF formats and banking print conventions can quietly distort cells in Excel. The safest habit is to treat every exported workbook as a draft until its format quirks have been checked against the original PDF. The pitfalls below account for most surprises people meet after they convert bank statement to excel spreadsheets: numbers stored as text, currency symbols pasted into amount columns, negative signs that invert money in and money out, dates split across regional conventions, and page furniture such as headers and subtotals bleeding into transaction descriptions. None of these require retyping the statement, but each one needs a deliberate check either in the preview table before export or with a quick formula after you open the workbook in Excel.",
+      "items": [
+        {
+          "title": "Thousands separators and currency symbols",
+          "body": "Amounts such as 1,234.56 or $1,234.56 can confuse a naive parser if a symbol or separator is left attached to the digits. Confirm that Debit, Credit, and Balance cells contain plain numbers: if =SUM(C2:C100) returns 0 in Excel, some amount cells may be text and should be corrected in the preview or converted to numbers."
+        },
+        {
+          "title": "Trailing minus signs and bracketed debits",
+          "body": "Layouts that print 412.50- or (412.50) rather than separate Debit and Credit columns can land a payment on the wrong side. Trace the running balance movement on the Source page: if the balance fell, the value belongs in Debit."
+        },
+        {
+          "title": "Wrapped descriptions and multi-line transactions",
+          "body": "A payee name that wraps onto a second printed line, or a foreign-exchange reference printed below the main entry, can split one transaction into two rows or merge two transactions into one. Compare the preview row count page by page and join or split rows against the printed source before exporting."
+        },
+        {
+          "title": "Page headers, footers, and subtotal lines",
+          "body": "Statements that repeat a summary box or 'balance brought forward' line at the top of each page sometimes produce extra rows that look like real transactions. Search the Description column in Excel for words like balance, subtotal, or brought forward and verify each match against the Source page."
+        },
+        {
+          "title": "Day-first versus month-first date formats",
+          "body": "A sequence such as 02/03, 03/03, 04/03 may be 2 March through 4 March or February 3 through April 3. Check the statement period before choosing a date format, then prefer YYYY-MM-DD under Export options so Excel stores real date values rather than ambiguous text strings."
+        }
+      ]
+    },
+    {
+      "id": "faq-variants",
+      "title": "FAQ Variants: Common Follow-Up Questions About Excel Bank Statement Conversion",
+      "body": "Beyond the core troubleshooting questions above, readers regularly ask about slight variations of the same workflow: exporting to CSV instead of XLSX, handling password-protected statements, converting several months at once, and moving checked rows into accounting software. These short answers address the most common variants so you do not have to guess whether a different file format or statement period changes the rules.",
+      "items": [
+        {
+          "title": "Should I download XLSX or CSV?",
+          "body": "Choose XLSX when you will work directly in Excel and want numeric cells plus an optional running balance column on a single Transactions sheet. Choose CSV when another program, script, or accounting importer expects plain delimited text, and remember that delimiter settings affect CSV rather than XLSX."
+        },
+        {
+          "title": "Can I convert several monthly statements into one workbook?",
+          "body": "Convert one statement period at a time within the 20-page and 10 MB limits, save each reviewed XLSX file, and then combine the rows in Excel. Sort the combined table by Date and re-check that the closing balance of each month agrees with the opening balance of the next before relying on a merged running balance."
+        },
+        {
+          "title": "Does a password-protected PDF work?",
+          "body": "Yes, provided it is a text-based English PDF rather than a scan. Enter the document password from your bank in the local browser prompt; that document password is not your online-banking password, and neither the file nor its password is uploaded."
+        },
+        {
+          "title": "Why does Excel not sort my dates chronologically?",
+          "body": "If dates were exported as text strings such as DD/MM/YYYY, Excel sorts them alphabetically rather than by calendar order. Re-export with YYYY-MM-DD selected under Export options and confirm the cells align as Excel dates rather than left-aligned text."
+        }
+      ]
+    },
+    {
       "id": "next-steps",
       "title": "Next Steps: QBO and CSV Exports",
       "body": "Once your checked rows are clean, the next step depends on where the ledger goes. If your bookkeeping workflow needs QuickBooks Web Connect files instead of a spreadsheet, read the [bank statement to QBO guide](/bank-statement-to-qbo/) or the [CSV to QBO converter guide](/csv-to-qbo-converter/) to prepare QBO exports and check the bank and account identifiers before import. In the converter preview itself, reviewed transactions can also be downloaded with Download QBO using the bankId, accountId, currency, and intuBid values you enter under Export options, so confirm those identifiers carefully before importing into accounting software. If you want a plain UTF-8 delimited table for another spreadsheet tool or script rather than a native workbook, follow the [bank statement to CSV guide](/bank-statement-to-csv/) — it covers comma versus semicolon delimiters and quoted descriptions. For broader reading, return to the [bank statement to Excel hub](/bank-statement-to-excel/), compare the document-focused [PDF bank statement to Excel guide](/guides/pdf-bank-statement-to-excel/) (a good companion if you searched for pdf bank statement to excel), see how to [get statements into QIF files](/bank-statement-to-qif/), read about converting [PDF bank statements to OFX at no cost](/convert-pdf-bank-statement-to-ofx-free/), or head back to the [converter home page](/).",
