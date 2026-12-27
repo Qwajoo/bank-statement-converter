@@ -6,7 +6,7 @@
   "hub": "/",
   "siblings": ["/", "/guides/convert-bank-statement-to-excel", "/pricing"],
   "h1": "CSV to QBO Converter",
-  "heroText": "Turn a text-based PDF bank statement into a checked transaction table and export it as a QBO file QuickBooks can import — the conversion runs locally in your browser and nothing is uploaded.",
+  "heroText": "Parse a text PDF locally, check its rows, then export QBO.",
   "ctas": [
     {
       "label": "Convert to QBO now",
@@ -22,59 +22,97 @@
   "sections": [
     {
       "id": "direct-answer",
-      "title": "The short answer",
-      "body": "Use the converter above: choose a text-based PDF bank statement, press Convert statement, review the extracted rows against the original, then use Export options to fill in your bank and account details and download the QBO file for QuickBooks import. The whole conversion runs on your device. A free allowance of about 5 pages per day covers everyday statements, and the [200-page pack](/pricing/) is there when one file is not enough. If you need a spreadsheet instead, the [bank statement to Excel guide](/guides/convert-bank-statement-to-excel/) covers that route step by step."
+      "title": "Export QBO directly with the tool above",
+      "body": "The direct answer is to use the [csv to qbo converter](#tool) above: choose a text-based PDF bank statement, select Convert statement, check the transaction rows against the original, open Export options to enter your bank and account identifiers, and select Download QBO. This csv to qbo converter also works as a pdf to qbo converter because the source document is a PDF, not a CSV file. People searching for a bank statement to qbo converter can use the same local workflow. The PDF is parsed in your browser rather than uploaded to a conversion server, and the transaction rows and QBO file are handled on your device. If you need a spreadsheet before accounting import, the [bank statement to Excel guide](/guides/convert-bank-statement-to-excel/) explains that route."
     },
     {
       "id": "steps",
-      "title": "Step by step: statement to QBO",
-      "body": "Each step below takes a minute or two for a typical monthly statement.",
+      "title": "Step by step: PDF or CSV to QBO",
+      "body": "For a PDF statement, the complete path from source document to QBO happens in the tool above. Keep the original statement open beside your review so you can verify both the extracted values and the running balance.",
       "steps": [
         {
-          "title": "Choose a readable statement",
-          "body": "Pick an English, text-based PDF you are authorised to process, up to 20 pages and 10 MB per file. Selectable text in a PDF viewer is a good sign, although an unusual layout can still fail to convert."
+          "title": "1. Choose a text-based PDF",
+          "body": "Select Choose PDF and pick an English bank statement whose text you can highlight and copy in a PDF viewer. The current uploader accepts PDF files; it does not accept a CSV file as an input. A password-protected PDF can be opened locally by entering its document password when prompted."
         },
         {
-          "title": "Convert on your device",
-          "body": "Select the file in the converter above. The PDF is read in your browser; the file and its transactions are never uploaded. The free allowance is about 5 pages per day — when a file goes over, the tool offers paid options instead of stopping you silently."
+          "title": "2. Convert locally in your browser",
+          "body": "Select Convert statement. The PDF is read on your device and transaction rows appear progressively. You do not need to upload the statement to a remote parsing service. Keep the tab open until processing finishes so the local result remains available."
         },
         {
-          "title": "Review the extracted rows",
-          "body": "Compare the displayed transaction count with the activity printed on the statement. Use the Source action on a row to check the page number and original text behind each entry, and confirm debit and credit direction before export."
+          "title": "3. Check and edit the transaction rows",
+          "body": "Compare the row count with the activity on your statement. Select a row to inspect its original PDF page and source snippet, and use the editable Date, Description, Debit, Credit and Balance fields to correct an extracted value. Check warning flags and confirm that money leaving the account is in Debit while money entering is in Credit. Confirm rows and direction when the review is complete."
         },
         {
-          "title": "Set the accounting export details",
-          "body": "Open Export options and fill in the bank identifier, account identifier, currency and bank id fields QuickBooks expects for your institution. Verify these against your accounting file — an incorrect identifier is the most common import failure."
+          "title": "4. Enter identifiers and download QBO",
+          "body": "Open Export options, complete the accounting identifiers described below, and choose your date format. Select Download QBO to generate statement.qbo locally, then import it into a test QuickBooks company or a backup file before using a live register."
         },
         {
-          "title": "Download the QBO and import it",
-          "body": "Download QBO produces a file you can open in QuickBooks under File → Import → Bank transactions. Import into a test account or a backup company file first, and reconcile the imported period against the original statement."
+          "title": "If your starting point is already a CSV",
+          "body": "A CSV exported from this tool is a review and spreadsheet reference; it cannot be re-uploaded here to make QBO. Keep that CSV to compare dates, descriptions and amounts, then run a fresh conversion from the original PDF and download QBO from the checked row table. This avoids pretending that the page offers a CSV-import mode it does not have."
         }
       ]
     },
     {
-      "id": "verify",
-      "title": "Verify the result before you import",
-      "body": "A QBO export is a working conversion, not an audited record. Three quick checks catch most import mistakes.",
+      "id": "export-options",
+      "title": "Export options: bankId, accountId, currency and intuitBid",
+      "body": "Export options contains four accounting fields: bankId, accountId, currency and intuBid. The intuBid field is the Intuit bank identifier often described in import documentation as intuitBid; it is not a second separate box on this page. bankId identifies the financial institution in the accounting file, accountId identifies the particular bank account or QuickBooks account mapping, and currency is the three-letter currency code such as USD. Fill every field from your bank's documentation or an existing accounting export rather than guessing. A plausible-looking identifier for another account can create a clean-looking file that imports into the wrong place. The same panel also sets date format and delimiter for CSV exports and whether the running balance column is included; those spreadsheet settings do not replace checking the four accounting identifiers."
+    },
+    {
+      "id": "worked-example",
+      "title": "Sample data worked example: three transactions to closing balance",
+      "body": "The editable table below uses sample data only. With an opening balance of 1000.00, three entries produce closing balances of 879.50, 1529.50 and 1514.50: 1000.00 − 120.50 = 879.50; 879.50 + 650.00 = 1529.50; and 1529.50 − 15.00 = 1514.50. In a QBO export, the two debits represent money out and the credit represents money in. Use this same debit-plus-credit-direction check on your own extracted rows before import."
+    },
+    {
+      "id": "pre-import-checks",
+      "title": "Four checks before importing into QuickBooks",
+      "body": "A QBO export is a working conversion, not an audited record. Complete these four checks while the original PDF and the editable row table are still in front of you.",
       "items": [
         {
-          "title": "Recount against the statement",
-          "body": "Compare the converter's transaction count with the entries on the statement period. Missing continuation lines are the most common gap."
+          "title": "1. Match the transaction count and dates",
+          "body": "Recount transactions for the full statement period, including continuation pages, and confirm no transaction was duplicated or omitted. Check that each posting date matches the statement and that your chosen date format is not swapping month and day."
         },
         {
-          "title": "Check money direction",
-          "body": "Debit means money leaving the account; credit means money entering it. QuickBooks posts what the file says, so a reversed direction becomes a wrong ledger entry."
+          "title": "2. Confirm debit and credit direction",
+          "body": "For a bank account, debit means money leaving and credit means money entering. Spot-check several withdrawals and deposits against the original, because a reversed direction becomes a wrong ledger entry even when the amount is correct."
         },
         {
-          "title": "Tie the running balance",
-          "body": "For a sampled row, check that the previous balance plus money in minus money out equals the new balance on the original statement before trusting the export."
+          "title": "3. Recompute balances and resolve flags",
+          "body": "Check opening balance plus credits minus debits against several running balances and the printed closing balance. Open flagged rows, compare them with their Source page and original snippet, and correct any amount or description issue rather than ignoring the warning."
+        },
+        {
+          "title": "4. Verify account identifiers and period",
+          "body": "Match bankId, accountId, currency and intuBid to the intended QuickBooks account. Confirm you are importing the intended date range into an account that has not already received the same statement period."
         }
       ]
+    },
+    {
+      "id": "troubleshooting",
+      "title": "Troubleshooting QuickBooks import problems",
+      "body": "Most failed or confusing imports come from repeating a period, reversing money direction, or using identifiers from a different account. Correct the cause in the source review or Export options rather than editing blindly after several imports.",
+      "items": [
+        {
+          "title": "Duplicate transactions after import",
+          "body": "Stop importing additional copies and check which date range is already in the QuickBooks register. QuickBooks can flag some duplicates but should not be treated as a guarantee for every bank-feed match. If the same statement was imported twice, undo or remove the erroneous import using your accounting workflow, then re-import only the missing period once. Overlapping statement dates and repeated downloads of the same file are common causes."
+        },
+        {
+          "title": "Deposits and withdrawals appear reversed",
+          "body": "Return to the extracted table and compare Debit and Credit with the statement's money-out and money-in columns. Do not compensate by changing bankId or accountId. Fix reversed values or direction before downloading again, and verify the correction in a test company. If only a few rows are wrong, edit those cells directly and re-check the following running balances."
+        },
+        {
+          "title": "QuickBooks rejects or misidentifies the file",
+          "body": "Reopen Export options and compare bankId, accountId, currency and intuitBid (the page label is intuBid) character for character with a known working export from the same institution and account. Check that currency matches the account's currency and that punctuation was not copied into a numeric identifier. If identifiers are correct but QuickBooks still refuses the file, test a short statement period and inspect the tool's export error message."
+        }
+      ]
+    },
+    {
+      "id": "compatibility-limits",
+      "title": "Compatibility and limits",
+      "body": "Use a text-based PDF: text you can select in a PDF viewer gives the local parser characters and positions to work with. English statements with a conventional transaction layout are the best-supported input, but selectable text alone cannot guarantee that an unusual multi-column layout will be reconstructed correctly. Each file is limited to 20 pages and 10 MB, and the everyday free allowance is about 5 pages per day; when a file exceeds the allowance, the tool explains the available options instead of silently returning partial results. Scanned statements, phone photos saved as PDF, and blank PDFs have no selectable text and are unsupported. The tool reports that no transaction rows were identified or that the PDF is scanned rather than inventing entries. A file that fails layout recognition is not proof that its data is wrong—only that this parser cannot safely extract it. Run the conversion in a current browser, remain on the page while the file is read, and download your exports before closing the tab, because unsaved local results are not a permanent document store."
     },
     {
       "id": "related-guides",
-      "title": "Related guides",
-      "body": "Continue with the [bank statement to Excel guide](/guides/convert-bank-statement-to-excel/), review the free and paid limits on the [pricing page](/pricing/), or head back to the [converter home page](/) for the full workflow."
+      "title": "Related links and format guides",
+      "body": "For the dedicated accounting route, use the [bank statement to qbo](/bank-statement-to-qbo/) page or return to the [converter home page](/). If your next step is a spreadsheet, read the [guide to converting a bank statement to Excel](/guides/convert-bank-statement-to-excel/) for Date, Description, Debit, Credit and Balance checks. You can also review [plan and page-limit options](/pricing/) or go straight back to the [CSV to QBO tool](#tool) to parse and check another statement."
     }
   ],
   "faq": [
