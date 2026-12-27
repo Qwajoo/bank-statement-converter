@@ -40,6 +40,93 @@
       ]
     },
     {
+      "id": "local-conversion-answer",
+      "title": "Local conversion without uploading",
+      "body": "A bank statement converter can read a text-based PDF statement directly in your browser without uploading the file or its transactions. This pdf bank statement converter parses the PDF locally on your device, lets you check extracted rows against their source lines, runs balance checks and exports CSV or XLSX. To [convert bank statement data in the home-page tool](/#tool), choose your PDF above and review the result before downloading.",
+      "items": [
+        {
+          "title": "Parsed on your device",
+          "body": "The browser-local parser reads the PDF you select on your own device. Your statement file and transaction rows are not uploaded for parsing."
+        },
+        {
+          "title": "Checked against the source",
+          "body": "Use each row's Source view to compare its amount, date and original text with the printed PDF line, and use the balance check to compare opening and closing figures. How the checks work is documented on the [methodology page](/methodology)."
+        }
+      ]
+    },
+    {
+      "id": "worked-balance-example",
+      "title": "Original worked example: opening balance and three transactions",
+      "body": "Here is an original, realistic illustrative example for a checking account in USD, not a result extracted from your PDF. The opening balance is 1,200.00. Each date, amount and debit or credit direction below can be edited in the converter's review table or in your downloaded copy; after any edit, repeat the balance calculation.",
+      "items": [
+        {
+          "title": "Transaction 1 — 2026-11-03 credit",
+          "body": "Client invoice payment: date 2026-11-03, credit (money in) 450.00, debit 0.00. Running balance: 1,200.00 + 450.00 = 1,650.00."
+        },
+        {
+          "title": "Transaction 2 — 2026-11-06 debit",
+          "body": "Office supplies purchase: date 2026-11-06, debit (money out) 86.40, credit 0.00. Running balance: 1,650.00 − 86.40 = 1,563.60."
+        },
+        {
+          "title": "Transaction 3 — 2026-11-12 debit",
+          "body": "Bank service fee: date 2026-11-12, debit (money out) 12.00, credit 0.00. Running balance: 1,563.60 − 12.00 = 1,551.60. These same amounts can be entered as editable rows when you [open the converter tool](/#tool)."
+        }
+      ]
+    },
+    {
+      "id": "recompute-closing-balance",
+      "title": "Recompute the closing balance and explain any difference",
+      "body": "Add money in separately from money out, then apply opening balance plus credits minus debits. For the example, total credits are 450.00 and total debits are 86.40 + 12.00 = 98.40, so 1,200.00 + 450.00 − 98.40 = 1,551.60.",
+      "items": [
+        {
+          "title": "When the difference is zero",
+          "body": "The recomputed closing balance of 1,551.60 equals the printed closing balance of 1,551.60. Define the difference as printed closing minus recomputed closing: 1,551.60 − 1,551.60 = 0.00. Each intermediate running balance also matches."
+        },
+        {
+          "title": "When the difference is not zero",
+          "body": "Suppose the printed closing balance were 1,563.60 instead: the difference would be 1,563.60 − 1,551.60 = +12.00, meaning the recomputed total is 12.00 lower. A duplicated 12.00 debit or a missing 12.00 credit would produce exactly that gap. Trace the suspect row against the source rather than changing a figure only to force agreement, and confirm the account, currency and statement period match."
+        }
+      ]
+    },
+    {
+      "id": "verify-amounts-dates-direction",
+      "title": "Check amounts, dates and debit or credit direction",
+      "body": "A balanced total alone does not prove every row is right: two offsetting errors can cancel out. Use line-by-line source checking in a pdf bank statement converter review table, following the row-level method described on [our methodology page](/methodology).",
+      "items": [
+        {
+          "title": "Amounts",
+          "body": "Compare every debit and credit with the printed figure and confirm decimals and thousands separators were read cleanly. Check that amount cells contain plain numbers before relying on spreadsheet totals."
+        },
+        {
+          "title": "Dates",
+          "body": "Confirm each date falls within the statement period and that day and month were not swapped. The 2026-11-03 entry above is 3 November 2026 in ISO year-month-day form; compare ambiguous numeric dates with the statement heading."
+        },
+        {
+          "title": "Debit and credit direction",
+          "body": "Debit means money leaving the account and credit means money entering it. Check direction against the change in running balance: after the 86.40 debit on 2026-11-06, the balance falls from 1,650.00 to 1,563.60. Review refunds, reversals and fees with extra care."
+        }
+      ]
+    },
+    {
+      "id": "check-before-csv-xlsx-export",
+      "title": "Final checks before exporting CSV or XLSX",
+      "body": "Before you export from a bank statement converter, run one last review on the extracted table. Once the rows check out, use Download CSV for a comma-separated text table or Download XLSX for a native Excel workbook, then open the saved file from your device.",
+      "items": [
+        {
+          "title": "Check row count and totals",
+          "body": "Confirm no statement entry is missing or duplicated, all three example-style totals still reconcile after any edits, and any balance difference is explained. Re-check rows you edited in the review table."
+        },
+        {
+          "title": "Check format and destination",
+          "body": "For CSV, confirm the delimiter and quoting suit the application that will import it, and check its required column names. For XLSX, verify numeric debit and credit cells total as expected and dates display in the format you selected."
+        },
+        {
+          "title": "Reopen the downloaded file",
+          "body": "Open the saved CSV or XLSX file itself to confirm columns, dates, amounts and the balance column survived export. When you are ready to try your own statement, [return to the home-page conversion tool](/#tool)."
+        }
+      ]
+    },
+    {
       "id": "outputs",
       "title": "Choose your output",
       "body": "Download CSV and Download XLSX export the same extracted transactions without requiring sign-in. Both include the source page and original text alongside the transaction fields, keeping the evidence available after you leave the converter. For step-by-step walkthroughs, see [convert a bank statement to Excel](/guides/convert-bank-statement-to-excel/) and [bank statement to Tally via CSV](/guides/bank-statement-to-tally-xml-converter/). Beyond CSV and XLSX, the same on-device workflow powers a [CSV to QBO converter](/csv-to-qbo-converter/), a page about [statements as QIF files](/bank-statement-to-qif/), and [free PDF statement to OFX conversion](/convert-pdf-bank-statement-to-ofx-free/). The free tier covers roughly 5 pages per day per visitor; heavier volume belongs on the paid plans.",
