@@ -566,7 +566,9 @@ function CsvContent() {
           <a href="/guides/pdf-bank-statement-to-excel/">
             pdf bank statement to excel
           </a>{" "}
-          guide for the full conversion workflow.
+          guide for the full conversion workflow. Moving into QuickBooks instead? Our{" "}
+          <a href="/bank-statement-to-qbo/">bank statement to qbo</a>{" "}
+          walkthrough explains the checked handoff from statement rows to a QBO file.
         </p>
       </section>
 
