@@ -5,6 +5,7 @@ import P0RoutePage from "@/components/P0RoutePage";
 import CsvToQboPage from "@/components/native/CsvToQboPage";
 import BankToQifPage from "@/components/native/BankToQifPage";
 import PdfToOfxPage from "@/components/native/PdfToOfxPage";
+import BankStatementToQboPage from "@/components/native/BankStatementToQboPage";
 import { paths, pageMeta } from "@/lib/frozen";
 import { p0PathToKey, p0Meta, p0Paths } from "@/lib/p0";
 import { loadPageContent } from "@/lib/content-loader";
@@ -12,6 +13,7 @@ import { findRoute, siteConfig, siteOrigin, type Route } from "@/lib/site-config
 import csvToQboContent from "@/content/guides/csv-to-qbo-converter.json";
 import bankToQifContent from "@/content/guides/bank-statement-to-qif.json";
 import pdfToOfxContent from "@/content/guides/convert-pdf-bank-statement-to-ofx-free.json";
+import bankToQboContent from "@/content/guides/bank-statement-to-qbo.json";
 
 const toolRoutes = {
   "/csv-to-qbo-converter/": {
@@ -34,6 +36,13 @@ const toolRoutes = {
     title: pdfToOfxContent.title,
     description: pdfToOfxContent.description,
     navLabel: "PDF to OFX",
+  },
+  "/bank-statement-to-qbo/": {
+    component: BankStatementToQboPage,
+    contentKey: "guides/bank-statement-to-qbo",
+    title: bankToQboContent.title,
+    description: bankToQboContent.description,
+    navLabel: "Bank Statement to QBO",
   },
 };
 
