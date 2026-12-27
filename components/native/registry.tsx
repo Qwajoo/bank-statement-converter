@@ -17,6 +17,7 @@ import TermsPage from "./TermsPage";
 import CsvToQboPage from "./CsvToQboPage";
 import BankToQifPage from "./BankToQifPage";
 import PdfToOfxPage from "./PdfToOfxPage";
+import BankStatementToQboPage from "./BankStatementToQboPage";
 
 // AUTO-COMPOSED by the per-route native authoring pass — entries are
 // merged per route from each accepted patch; hand edits are overwritten.
@@ -42,5 +43,6 @@ export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/csv-to-qbo-converter/": CsvToQboPage,
   "/bank-statement-to-qif/": BankToQifPage,
   "/convert-pdf-bank-statement-to-ofx-free/": PdfToOfxPage,
+  "/bank-statement-to-qbo/": BankStatementToQboPage,
 };
 

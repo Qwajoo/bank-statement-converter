@@ -1,0 +1,170 @@
+{
+  "title": "Bank Statement to QBO — PDF Statement to QuickBooks File",
+  "description": "Turn a text-based PDF bank statement into a checked CSV in your browser, then finish it as a QBO file for QuickBooks import — free up to 5 pages a day, without uploading the statement.",
+  "keyword": "bank statement to qbo",
+  "role": "tool_variant",
+  "hub": "/",
+  "siblings": ["/", "/csv-to-qbo-converter/", "/bank-statement-to-qif/"],
+  "h1": "Bank Statement to QBO",
+  "heroText": "Convert a text-based PDF bank statement into a transaction table you can check right here, download it as CSV, then finish the job as a QBO file you can import into QuickBooks — free, with your file never leaving your device.",
+  "ctas": [
+    {
+      "label": "Convert my statement",
+      "href": "#tool",
+      "primary": true
+    },
+    {
+      "label": "Open the CSV to QBO converter",
+      "href": "/csv-to-qbo-converter/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "handoff",
+      "title": "From bank statement to a QBO file: the handoff",
+      "body": "This page is the first half of the bank statement to QBO route: the converter above reads your PDF statement on your device and downloads a checked CSV. The second half lives on the [CSV to QBO converter](/csv-to-qbo-converter/) page, which runs the same browser-local parser and adds the QBO export. Nothing is uploaded at either step, and the free allowance of about 5 pages per day applies to both pages.",
+      "steps": [
+        {
+          "title": "Step 1 — convert the PDF to CSV here",
+          "body": "Choose an English, text-based PDF bank statement up to 20 pages and 10 MB, press Convert statement, compare the extracted rows with the original, then press Confirm rows and direction and Download CSV. Leave the running balance column on so the CSV carries the balance figures you will check against later."
+        },
+        {
+          "title": "Step 2 — open the CSV to QBO converter",
+          "body": "Go to the [CSV to QBO converter](/csv-to-qbo-converter/) and load the same PDF. Open Export options and fill in the bank identifier, account identifier and currency your QuickBooks file expects, then use Download QBO. An incorrect identifier is the most common import failure, so read it off your accounting file first."
+        },
+        {
+          "title": "Step 3 — import the file and reconcile",
+          "body": "Import the downloaded QBO file into QuickBooks (File → Utilities → Import → Web Connect in desktop editions), ideally in a copy or test company file first, then reconcile the imported period against the statement. If your QuickBooks edition accepts CSV bank transactions instead, map Date, Description, Debit and Credit with debit as money out and credit as money in."
+        }
+      ]
+    },
+    {
+      "id": "worked-example",
+      "title": "Worked example: statement rows to CSV to QBO lines",
+      "body": "Original illustrative example for a USD checking account — not output from your file. The statement opens at 1,200.00 and closes at 1,551.60 with three dated entries. The CSV columns are Date, Description, Debit, Credit and Balance, with source page and source text appended after them. Recompute the closing balance: credits total 450.00, debits total 86.40 + 12.00 = 98.40, so 1,200.00 + 450.00 − 98.40 = 1,551.60, which is a difference of 0.00 against the printed closing balance.",
+      "table": {
+        "caption": "Statement rows and their CSV export",
+        "columns": ["Date", "Description", "Debit", "Credit", "Balance"],
+        "rows": [
+          {"cells": ["2026-11-03", "Client invoice payment", "0.00", "450.00", "1,650.00"]},
+          {"cells": ["2026-11-06", "Office supplies purchase", "86.40", "0.00", "1,563.60"]},
+          {"cells": ["2026-11-12", "Bank service fee", "12.00", "0.00", "1,551.60"]}
+        ]
+      },
+      "items": [
+        {
+          "title": "CSV rows as exported",
+          "body": "In year-month-day order the three rows land in statement.csv as: 2026-11-03,Client invoice payment,0.00,450.00,1650.00 then 2026-11-06,Office supplies purchase,86.40,0.00,1563.60 then 2026-11-12,Bank service fee,12.00,0.00,1551.60. The balance column drops the thousands separator once exported, so 1,650.00 is written 1650.00."
+        },
+        {
+          "title": "Expected QBO transaction lines",
+          "body": "In the QBO file each row becomes one transaction: DTPOSTED 20261103, TRNTYPE CREDIT, TRNAMT 450.00 for the client invoice payment; DTPOSTED 20261106, TRNTYPE DEBIT, TRNAMT −86.40 for the office supplies purchase; DTPOSTED 20261112, TRNTYPE DEBIT, TRNAMT −12.00 for the bank service fee. The three amounts net to 450.00 − 86.40 − 12.00 = 351.60, which equals the closing balance 1,551.60 minus the opening balance 1,200.00."
+        },
+        {
+          "title": "Check the running balance row by row",
+          "body": "1,200.00 + 450.00 = 1,650.00; 1,650.00 − 86.40 = 1,563.60; 1,563.60 − 12.00 = 1,551.60. Every intermediate balance equals the balance printed with the example, so the CSV amounts and the QBO lines agree end to end."
+        }
+      ]
+    },
+    {
+      "id": "verify",
+      "title": "Check the QBO import against the statement",
+      "body": "A converted file is a working conversion, not an audited record. Four quick checks catch most QuickBooks import mistakes — the same checks described on the [CSV to QBO converter](/csv-to-qbo-converter/) page.",
+      "items": [
+        {
+          "title": "Recount the rows",
+          "body": "Compare the transaction count with the activity printed for the statement period. Continuation lines and descriptions split across lines are the most common gap."
+        },
+        {
+          "title": "Confirm money direction",
+          "body": "Debit means money leaving the account and credit means money entering it. QuickBooks posts what the file says, so a reversed direction becomes a wrong ledger entry."
+        },
+        {
+          "title": "Tie the net change",
+          "body": "Closing balance minus opening balance must equal credits minus debits. In the example above that is 1,551.60 − 1,200.00 = 351.60 on both sides."
+        },
+        {
+          "title": "Do not import the period twice",
+          "body": "Check the date range already present in the QuickBooks account before importing, and compare references and amounts as well as dates before removing apparent duplicates."
+        }
+      ]
+    },
+    {
+      "id": "related-guides",
+      "title": "Related guides and tools",
+      "body": "The [homepage converter](/) is the hub for PDF bank statement to CSV and XLSX conversion, with a [bank statement to Excel walkthrough](/guides/convert-bank-statement-to-excel/) for spreadsheet work. Sibling tools: the [CSV to QBO converter](/csv-to-qbo-converter/) finishes the QBO half of this workflow, [bank statement to QIF](/bank-statement-to-qif/) covers Quicken-style imports, and the [pricing page](/pricing/) explains the free 5-pages-per-day allowance and paid options."
+    }
+  ],
+  "faq": [
+    {
+      "question": "What does bank statement to QBO mean?",
+      "answer": "It means turning the transactions printed on a bank statement into a QBO file — the QuickBooks Web Connect transaction format — so the rows can be imported instead of retyped. Here the PDF statement is parsed in your browser to a checked CSV first, and the CSV to QBO converter page finishes the QBO export."
+    },
+    {
+      "question": "How do I convert a bank statement to QuickBooks QBO format?",
+      "answer": "Convert the PDF to a checked CSV on this page, open the CSV to QBO converter with the same statement, fill in the bank identifier, account identifier and currency under Export options, and press Download QBO. Import the file into QuickBooks, test it in a copy company file first, then reconcile the imported period against the statement."
+    },
+    {
+      "question": "Is the PDF bank statement to QBO conversion done in my browser?",
+      "answer": "Yes. The PDF is read on your device and the export is generated locally; your statement and its transactions are never uploaded, and anonymous job summaries never contain your file or rows. The free allowance is about 5 pages per day, with single files up to 20 pages and 10 MB."
+    },
+    {
+      "question": "Will a QBO file import into every QuickBooks version?",
+      "answer": "No. QBO (Web Connect) files target desktop QuickBooks editions through File → Utilities → Import → Web Connect, while QuickBooks Online imports bank transactions from its own CSV or OFX route with its own column mapping. Confirm what your edition accepts and try a test import before relying on the file."
+    },
+    {
+      "question": "Can a scanned statement be converted to QBO?",
+      "answer": "No. The parser needs readable English text in the PDF, so a photograph or image-only scan needs OCR first, and even selectable text may have a layout the parser cannot recognise. Download the original digital PDF from your bank instead."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "name": "Bank Statement to QBO",
+        "description": "Convert a text-based PDF bank statement to CSV in your browser and finish it as a QBO file for QuickBooks import.",
+        "url": "https://bankstatementconverteronline.com/bank-statement-to-qbo/"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Bank Statement Converter",
+            "item": "https://bankstatementconverteronline.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Bank Statement to QBO",
+            "item": "https://bankstatementconverteronline.com/bank-statement-to-qbo/"
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What does bank statement to QBO mean?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Turning the transactions printed on a bank statement into a QBO (QuickBooks Web Connect) transaction file so the rows can be imported instead of retyped."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is the PDF bank statement to QBO conversion done in my browser?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. The PDF is read on your device and the export is generated locally; your statement and its transactions are never uploaded."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
