@@ -22,6 +22,7 @@ type Account = {
   period?: { end: string };
 };
 const base = { lane: "free", input_source: "own_file" };
+const paywallErrors = ["unauthorized", "plan_required", "quota_exceeded", "file_limit"];
 async function api(path: string, body?: unknown) {
   const r = await fetch(
     path,
@@ -86,6 +87,7 @@ export function StatementTool(_: { s?: UiStrings }) {
     [rows, setRows] = useState<Transaction[]>([]),
     [lines, setLines] = useState<SourceLine[]>([]),
     [state, setState] = useState("empty"),
+    [paywallBlocked, setPaywallBlocked] = useState(false),
     [message, setMessage] = useState(""),
     [progress, setProgress] = useState({ page: 0, total: 0 }),
     [selected, setSelected] = useState(0),
@@ -208,6 +210,7 @@ export function StatementTool(_: { s?: UiStrings }) {
     setPassword("");
     documentPassword.current = "";
     setMessage("");
+    setPaywallBlocked(false);
     setConfirmed(false);
     setDownloaded("");
     setUsability(null);
@@ -231,6 +234,7 @@ export function StatementTool(_: { s?: UiStrings }) {
       track("cta_click", { moment: "batch", offer_id: "pack_200_once_v2" });
       if (!account?.configured) {
         quotaSource.current = "batch";
+        setPaywallBlocked(!accountError);
         setMessage(
           "Batch processing requires a verified paid plan. Continue with one file.",
         );
@@ -258,6 +262,7 @@ export function StatementTool(_: { s?: UiStrings }) {
     setConfirmed(false);
     setDownloaded("");
     setState("processing");
+    setPaywallBlocked(false);
     setRows([]);
     setMessage("");
     setProgress({ page: 0, total: 0 });
@@ -271,7 +276,7 @@ export function StatementTool(_: { s?: UiStrings }) {
       const expectedPages=await statementPages(files[0],password||undefined);
       const usage=JSON.parse(localStorage.getItem('bsc:free-usage')||'null');const day=new Date().toISOString().slice(0,10);
       if((usage?.day===day?usage.pages:0)+expectedPages>config.tiers[0].entitlements.daily_page_quota!){
-        try{conversionGrant=await permit('convert',expectedPages,1,userId);}catch{quotaSource.current = "quota";setState('quota');setMessage('Free: 5 pages/day. Buy 200-page pack ($10) or view options to process more pages.');end('cancelled');return;}
+        try{conversionGrant=await permit('convert',expectedPages,1,userId);}catch(e){setPaywallBlocked(paywallErrors.includes((e as Error).message));quotaSource.current = "quota";setState('quota');setMessage('Free: 5 pages/day. Buy 200-page pack ($10) or view options to process more pages.');end('cancelled');return;}
       }
       const result = await readStatement(
         files[0],
@@ -399,11 +404,12 @@ export function StatementTool(_: { s?: UiStrings }) {
       } else {
         throw Error("No readable files");
       }
-    } catch {
+    } catch (e) {
       if (reservation)
         await api("/api/entitlements/release", {
           reservationId: reservation.reservationId,
         }).catch(() => {});
+      setPaywallBlocked(paywallErrors.includes((e as Error).message));
       setState(results.some((r) => r.rows.length) ? "warning" : "quota");
       setMessage(
         "Batch verification or processing interrupted. Successful local files remain available; continue with one file.",
@@ -434,6 +440,19 @@ export function StatementTool(_: { s?: UiStrings }) {
       return { ...r, date };
     });
   }
+  function completeTask() {
+    if (rows.length && completedTask.current !== taskNumber.current) {
+      completedTask.current = taskNumber.current;
+      track("review_complete", {
+        has_unresolved_flags: rows.some((r) => r.flags.length > 0),
+        settings_applied: settingsApplied,
+      });
+      track("task_complete", {
+        has_unresolved_flags: rows.some((r) => r.flags.length > 0),
+        output_available: true,
+      });
+    }
+  }
   async function confirm() {
     try {
       const data = normalized();
@@ -444,17 +463,7 @@ export function StatementTool(_: { s?: UiStrings }) {
       setRows(data);
       setConfirmed(true);
       setState("complete");
-      if (completedTask.current !== taskNumber.current) {
-        completedTask.current = taskNumber.current;
-        track("review_complete", {
-          has_unresolved_flags: rows.some((r) => r.flags.length > 0),
-          settings_applied: settingsApplied,
-        });
-        track("task_complete", {
-          has_unresolved_flags: rows.some((r) => r.flags.length > 0),
-          output_available: true,
-        });
-      }
+      completeTask();
       end("completed");
     } catch {
       setMessage("Check amount fields, or retry export with CSV.");
@@ -476,6 +485,7 @@ export function StatementTool(_: { s?: UiStrings }) {
     let license: { reservationId: string } | undefined;
     try {
       const data = normalized();
+      if (!data.length) return;
 
       const day = new Date().toISOString().slice(0, 10),
         stored = JSON.parse(localStorage.getItem("bsc:free-usage") || "null"),
@@ -496,7 +506,8 @@ export function StatementTool(_: { s?: UiStrings }) {
             1,
             userId,
           );
-        } catch {
+        } catch (e) {
+          setPaywallBlocked(paywallErrors.includes((e as Error).message));
           setMessage(
             "Free daily allowance reached or paid format requires verification. Buy 200-page pack ($10) or view options.",
           );
@@ -543,6 +554,7 @@ export function StatementTool(_: { s?: UiStrings }) {
         setState(confirmed ? "complete" : "warning");
         setMessage("");
       }
+      completeTask();
       const exportKey = `${taskNumber.current}:${kind}`;
       if (!exportedKeys.current.has(exportKey)) {
         const firstExport = !exportedTasks.current.has(taskNumber.current);
@@ -554,6 +566,7 @@ export function StatementTool(_: { s?: UiStrings }) {
           export_kind: firstExport ? "first" : "additional",
         });
       }
+      end("completed");
     } catch {
       if (license)
         await api("/api/entitlements/release", {
@@ -814,7 +827,7 @@ export function StatementTool(_: { s?: UiStrings }) {
           </p>
           <div aria-live="polite">
             {accountState === "quota-exceeded" && (
-              <div className="status-panel status-panel--warn">
+              <div className="status-panel status-panel--warn" data-shipsite-paywall="" data-shipsite-moment="limit" data-shipsite-offer="pack_200_once_v2">
                 <strong>Paid page quota reached</strong>
                 <p>
                   Remaining: {account?.remaining}.{" "}
@@ -838,7 +851,10 @@ export function StatementTool(_: { s?: UiStrings }) {
               </div>
             )}
             {(message || accountError) && (
-              <div className="status-panel status-panel--warn">
+              <div className="status-panel status-panel--warn"
+                data-shipsite-paywall={state === "quota" && paywallBlocked ? "" : undefined}
+                data-shipsite-moment={state === "quota" && paywallBlocked ? "limit" : undefined}
+                data-shipsite-offer={state === "quota" && paywallBlocked ? "pack_200_once_v2" : undefined}>
                 <p>
                   {message ||
                     "Could not verify paid plan right now. Your local single-file results are still available to export."}
