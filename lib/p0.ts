@@ -1,6 +1,6 @@
 import config from "../config/approved.json";
 
-export type P0Key = "excel" | "csv" | "guide" | "bookkeepers" | "guide-excel" | "guide-tally";
+export type P0Key = "excel" | "csv" | "guide" | "bookkeepers" | "guide-excel" | "guide-tally" | "software";
 
 export type P0RouteInfo = {
   path: string;
@@ -51,6 +51,13 @@ export const p0RouteInfo: Record<P0Key, P0RouteInfo> = {
     description:
       "Get PDF bank statement transactions into Tally without uploading your file: convert to CSV locally, review, then import and verify in TallyPrime. XML export is not offered here.",
     h1: "Bank Statement to Tally — the CSV Route",
+  },
+  software: {
+    path: "/bank-statement-to-excel-software/",
+    title: "Bank Statement to Excel Software Compared | Local PDF to XLSX",
+    description:
+      "Compare bank statement to Excel software honestly: browser-local conversion versus cloud upload tools, desktop software, and manual entry. Check scan support, file privacy, XLSX/CSV exports, review checks, and free limits, and try the local converter on this page.",
+    h1: "Bank Statement to Excel Software: Compare Your Options",
   },
 };
 
