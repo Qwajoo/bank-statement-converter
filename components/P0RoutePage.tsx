@@ -16,6 +16,7 @@ const toolConfig: Record<
     ctaLabel: "Convert to CSV",
     bookkeepers: true,
   },
+  software: { format: "xlsx", ctaLabel: "Convert to Excel" },
 };
 
 const hero = {
@@ -48,6 +49,11 @@ const hero = {
     eyebrow: "CONVERSION GUIDE · CSV ROUTE",
     lede:
       "There is no Tally XML export on this site; the working route is a local PDF-to-CSV conversion followed by an import you verify in TallyPrime.",
+  },
+  software: {
+    eyebrow: "SOFTWARE COMPARISON · BROWSER-LOCAL",
+    lede:
+      "Choose a text-based English PDF below to convert locally to XLSX or CSV; comparison answers are below the tool.",
   },
 } as const;
 
@@ -1094,6 +1100,200 @@ function BookkeepersContent() {
   );
 }
 
+function SoftwareCompareContent() {
+  return (
+    <article className="p0-article">
+      <section className="p0-section" aria-labelledby="software-comparison-table">
+        <p className="p0-kicker">HONEST COMPARISON</p>
+        <h2 id="software-comparison-table">Bank statement to Excel software options compared</h2>
+        <p>
+          The right choice depends on what kind of file you have and whether it
+          may leave your device. This converter is a browser-local option for
+          digital, text-based English statements. It is not an OCR scanner, and
+          its limits are stated plainly below. You can also read about{" "}
+          <a href="/bank-statement-to-excel/">converting bank statements to Excel</a>{" "}
+          or{" "}
+          <a href="/bank-statement-to-csv/">exporting bank statements to CSV</a>.
+        </p>
+        <div className="p0-content-table-wrap">
+          <table className="p0-content-table">
+            <thead>
+              <tr>
+                <th scope="col">Option</th>
+                <th scope="col">Input types and scan support</th>
+                <th scope="col">Do files leave your device?</th>
+                <th scope="col">Export formats</th>
+                <th scope="col">Review and balance checks</th>
+                <th scope="col">Pricing / free limits</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>This browser-local converter</strong> (free tool above)</td>
+                <td>Selectable-text English PDFs only. Scanned PDFs, OCR, and phone photos are <strong>not</strong> supported.</td>
+                <td>No statement upload: PDF text extraction, password handling, review, and export run in browser memory.</td>
+                <td>Native XLSX and UTF-8 CSV (comma or semicolon). No QBO, QIF, or OFX export in this release.</td>
+                <td>Editable rows, source PDF page and line, date/direction warnings, and opening + credits − debits vs closing check.</td>
+                <td>Free allowance of 5 pages/day. Paid options beyond that are listed on <a href="/pricing/">pricing</a>.</td>
+              </tr>
+              <tr>
+                <td><strong>Cloud upload converters</strong></td>
+                <td>Many read digital PDFs and some advertise scan OCR; supported formats and languages vary by vendor — check the vendor’s own specification.</td>
+                <td>Yes: your PDF is uploaded to the provider’s servers. Retention, deletion, and training policies depend on that provider.</td>
+                <td>Often XLSX and CSV; some providers also offer accounting formats such as QBO/OFX. Confirm on the vendor’s page.</td>
+                <td>Varies widely. Look for row-level editing, confidence or warning flags, and reconciliation against opening/closing balances.</td>
+                <td>Varies: free trials, page caps, or subscriptions. Verify current limits and prices on the vendor’s own pricing page.</td>
+              </tr>
+              <tr>
+                <td><strong>Desktop converter software</strong></td>
+                <td>Check per product: some handle digital PDFs only, while others bundle OCR for scans. OCR accuracy still needs review.</td>
+                <td>Usually processed on your own computer when the software runs offline, but confirm that the specific product does not use cloud processing.</td>
+                <td>Depends on the license and edition; check for genuine XLSX rather than renamed text files, plus CSV and any accounting formats you need.</td>
+                <td>Check whether the app shows the original PDF beside extracted rows and flags uncertain values or balance gaps.</td>
+                <td>Typically a paid license, subscription, or page-based credit model; compare the vendor’s stated terms.</td>
+              </tr>
+              <tr>
+                <td><strong>Manual spreadsheet entry</strong></td>
+                <td>Anything a human can read: digital PDFs, scans, or photos. There is no software OCR limit, only your reading time.</td>
+                <td>No conversion service receives the file from you; the statement stays wherever you already open it.</td>
+                <td>Whatever your spreadsheet saves (XLSX, CSV, and others).</td>
+                <td>Fully manual. You control every value, but typing errors are common; reconcile opening + credits − debits against closing yourself.</td>
+                <td>No per-page converter fee; costs your time and whatever spreadsheet software you use.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          <strong>A verified competitor example — DocuClipper:</strong> DocuClipper
+          states that it reads digital PDFs, scans, and phone photos and offers
+          QBO, QIF, and OFX accounting exports. We are citing only those stated
+          capabilities; check DocuClipper’s own site for its current privacy
+          terms, pricing, and limits. If you need scanned-PDF or phone-photo
+          input, or native QBO/QIF/OFX accounting exports, this page’s converter
+          is not the right tool for that job.
+        </p>
+      </section>
+
+      <section className="p0-section" aria-labelledby="scans-and-privacy">
+        <p className="p0-kicker">SCANS &amp; FILE PRIVACY</p>
+        <h2 id="scans-and-privacy">Can it read scanned statements, and does the PDF get uploaded?</h2>
+        <ul>
+          <li>
+            <strong>Scanned PDFs and phone photos here: no.</strong> Our converter
+            reads selectable text coordinates in English-language PDFs. If you
+            cannot select a transaction word in a PDF viewer, our tool cannot
+            read that file — there is no OCR in this release. Download the
+            original digital PDF from your bank portal instead.
+          </li>
+          <li>
+            <strong>Files stay on your device with this tool.</strong> Your PDF is
+            read in browser memory and is not sent to a server for parsing.
+            Document passwords for locked PDFs are used only locally to open
+            the file, are never sent or stored, and never bypass encryption.
+          </li>
+          <li>
+            <strong>Cloud converters trade privacy for reach.</strong> Uploading
+            to a cloud service can buy OCR for scans or accounting-format
+            exports, but the statement leaves your device. Read that
+            provider’s data-retention and deletion policy before uploading
+            financial records.
+          </li>
+        </ul>
+      </section>
+
+      <section className="p0-section" aria-labelledby="exports-and-limits">
+        <p className="p0-kicker">OUTPUTS, CHECKS &amp; LIMITS</p>
+        <h2 id="exports-and-limits">Exports, balance review, and free limits</h2>
+        <p>
+          This converter exports a native OpenXML <strong>XLSX</strong> workbook
+          with numeric amount cells and real date cells, plus{" "}
+          <strong>UTF-8 CSV</strong> with proper quoting and comma or semicolon
+          delimiters — details on the{" "}
+          <a href="/bank-statement-to-excel/">Excel export page</a> and{" "}
+          <a href="/bank-statement-to-csv/">CSV export page</a>. It does not
+          export QBO, QIF, or OFX in this release. Each extracted row keeps its
+          PDF page and source line and stays editable. Ambiguous dates, unclear
+          debit/credit signs, and balance mismatches appear as warnings rather
+          than silent corrections; when opening or closing balances are
+          missing, the tool reports that the balance check is unavailable.
+        </p>
+        <p>
+          The free allowance is <strong>5 pages per day</strong>, tracked on
+          your device. Beyond that allowance, conversion requires a verified
+          paid entitlement; see <a href="/pricing/">current plans and pricing</a>{" "}
+          rather than assuming an unlisted quota. QBO/OFX export, batch
+          conversion, saved settings reuse, and standalone review reports are
+          listed in the product plan as paid workflow capabilities and are not
+          claimed as verified here. For how our checks work, read{" "}
+          <a href="/methodology/">our conversion methodology</a>.
+        </p>
+      </section>
+
+      <section className="p0-section" aria-labelledby="software-worked-example">
+        <p className="p0-kicker">WORKED EXAMPLE &amp; EDITABLE TABLE</p>
+        <h2 id="software-worked-example">Recompute a three-transaction balance check</h2>
+        <div className="p0-example">
+          <div className="p0-example-head">
+            <strong>Opening 1,250.00 + credits 3,400.00 − debits 558.40 = closing 4,091.60</strong>
+            <span className="p0-badge">Illustrative example</span>
+          </div>
+          <p className="p0-example-note">
+            Illustrative figures, not customer data or a real statement
+            download. The two debits (412.50 and 145.90) sum to 558.40, and
+            1,250.00 + 3,400.00 − 558.40 = 4,091.60 — an exact match with the
+            closing balance. The inputs below are editable so you can try the
+            rows yourself; to run a live balance check that updates from a real
+            PDF, use <a href="#tool">the converter at the top of this page</a>.
+          </p>
+          <div className="p0-content-table-wrap">
+            <table className="p0-content-table">
+              <thead>
+                <tr>
+                  <th scope="col">Date</th>
+                  <th scope="col">Description</th>
+                  <th scope="col" className="num">Debit</th>
+                  <th scope="col" className="num">Credit</th>
+                  <th scope="col" className="num">Balance</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><input className="p0-input" aria-label="Example date 1" defaultValue="2026-11-02" /></td>
+                  <td><input className="p0-input" aria-label="Example description 1" defaultValue="CLIENT RETAINER DEPOSIT" /></td>
+                  <td><input className="p0-input" aria-label="Example debit 1" inputMode="decimal" defaultValue="" /></td>
+                  <td><input className="p0-input" aria-label="Example credit 1" inputMode="decimal" defaultValue="3400.00" /></td>
+                  <td><input className="p0-input" aria-label="Example balance 1" inputMode="decimal" defaultValue="4650.00" /></td>
+                </tr>
+                <tr>
+                  <td><input className="p0-input" aria-label="Example date 2" defaultValue="2026-11-05" /></td>
+                  <td><input className="p0-input" aria-label="Example description 2" defaultValue="CLOUD HOSTING INVOICE #4421" /></td>
+                  <td><input className="p0-input" aria-label="Example debit 2" inputMode="decimal" defaultValue="412.50" /></td>
+                  <td><input className="p0-input" aria-label="Example credit 2" inputMode="decimal" defaultValue="" /></td>
+                  <td><input className="p0-input" aria-label="Example balance 2" inputMode="decimal" defaultValue="4237.50" /></td>
+                </tr>
+                <tr>
+                  <td><input className="p0-input" aria-label="Example date 3" defaultValue="2026-11-11" /></td>
+                  <td><input className="p0-input" aria-label="Example description 3" defaultValue="OFFICE SUPPLIES WAREHOUSE" /></td>
+                  <td><input className="p0-input" aria-label="Example debit 3" inputMode="decimal" defaultValue="145.90" /></td>
+                  <td><input className="p0-input" aria-label="Example credit 3" inputMode="decimal" defaultValue="" /></td>
+                  <td><input className="p0-input" aria-label="Example balance 3" inputMode="decimal" defaultValue="4091.60" /></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <p>
+          Want to test a real statement instead of demo figures?{" "}
+          <a href="#tool">Choose a selectable-text PDF in the local converter above</a>{" "}
+          or return to the <a href="/">bank statement converter home page</a>.
+        </p>
+      </section>
+
+      <RelatedLinks />
+    </article>
+  );
+}
+
 export default function P0RoutePage({ routeKey }: { routeKey: P0Key }) {
   const info = p0RouteInfo[routeKey];
   const copy = hero[routeKey];
@@ -1114,7 +1314,9 @@ export default function P0RoutePage({ routeKey }: { routeKey: P0Key }) {
                 {info.h1}
               </h1>
               <p className="p0-lede">{copy.lede}</p>
-              <p className="p0-boundary">{boundary}</p>
+              {routeKey !== "software" && (
+                <p className="p0-boundary">{boundary}</p>
+              )}
             </div>
             <P0Tool
               route={info.path as
@@ -1134,6 +1336,7 @@ export default function P0RoutePage({ routeKey }: { routeKey: P0Key }) {
             {routeKey === "csv" && <CsvContent />}
             {routeKey === "guide" && <GuideContent />}
             {routeKey === "bookkeepers" && <BookkeepersContent />}
+            {routeKey === "software" && <SoftwareCompareContent />}
           </div>
         </section>
       </main>
