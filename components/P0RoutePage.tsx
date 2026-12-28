@@ -612,6 +612,14 @@ function CsvContent() {
             </tbody>
           </table>
         </div>
+        <p>
+          Still comparing tools before you export? See how our converter
+          stacks up against other{" "}
+          <a href="/bank-statement-to-excel-software/">
+            bank statement to excel software
+          </a>{" "}
+          options.
+        </p>
       </section>
 
       <section className="p0-section" aria-labelledby="csv-review">
