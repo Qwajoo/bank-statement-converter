@@ -111,3 +111,32 @@
 .statement-demo-inner h2{margin:0 0 14px;color:#1e3a52;font-size:clamp(20px,2.2vw,28px);line-height:1.2;text-align:center}
 .statement-demo-frame{width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#0f172a;border:1px solid #cbd5e1}
 .statement-demo-frame video{display:block;width:100%;height:100%;border:0}
+
+/* Paid export buttons & friendly upgrade card */
+.paid-export-group{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.paid-export-buttons{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button.paid-format-btn{display:inline-flex;align-items:center;gap:7px;background:#fdf6f8;color:#8b2549;border:1.5px solid #8b2549;border-radius:6px;padding:8px 14px;min-height:44px;font-weight:600;font-size:14px}
+button.paid-format-btn:hover{background:#f6e4ea;color:#651936}
+.paid-lock-icon{flex:none}
+.paid-badge{display:inline-flex;align-items:center;padding:1px 7px;border-radius:999px;background:#8b2549;color:#fff;font-size:11px;font-weight:700;line-height:1.4;letter-spacing:.02em}
+.paid-export-note{color:#56616b;font-size:13px}
+.bsc-upgrade-backdrop{position:fixed;inset:0;z-index:120;background:rgba(15,23,42,.5);display:flex;align-items:center;justify-content:center;padding:20px}
+.bsc-upgrade-card{position:relative;box-sizing:border-box;width:100%;max-width:560px;max-height:90vh;overflow-y:auto;background:#fff;color:#202a32;border:1px solid #e2d5db;border-top:4px solid #8b2549;border-radius:16px;padding:26px 26px 22px;box-shadow:0 24px 64px rgba(15,23,42,.24);display:grid;gap:14px;text-align:left}
+.bsc-upgrade-kicker{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#8b2549}
+.bsc-upgrade-title{margin:0;font-size:23px;line-height:1.25;color:#1e3a52}
+.bsc-upgrade-lead{margin:0;font-size:14px;color:#486581}
+.bsc-upgrade-list{margin:0;padding-left:20px;display:grid;gap:6px;font-size:14px;line-height:1.5;color:#334155}
+.bsc-upgrade-offer{background:#fbeef3;border:1px solid #e5bccd;border-radius:10px;padding:16px;display:grid;gap:8px}
+.bsc-upgrade-offer p{margin:0;font-size:13px;color:#4b5563}
+.bsc-upgrade-offer-head{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:18px;color:#651936}
+.bsc-upgrade-offer-tag{font-size:11px;font-weight:700;background:#fff;color:#8b2549;border:1px solid #e5bccd;border-radius:999px;padding:2px 8px}
+a.bsc-upgrade-pack-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 20px;border-radius:8px;background:#8b2549;color:#fff;font-weight:700;font-size:15px;text-decoration:none;text-align:center}
+a.bsc-upgrade-pack-btn:hover{background:#651936;color:#fff}
+.bsc-upgrade-subs{display:grid;gap:4px;font-size:13px;color:#334155}
+.bsc-upgrade-subs p{margin:0;color:#56616b}
+.bsc-upgrade-sub-links{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:6px}
+a.bsc-upgrade-sub-link,a.bsc-upgrade-pricing-link{color:#8b2549;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+button.bsc-upgrade-later{background:transparent;color:#56616b;border:1px solid #cbd5e1;border-radius:8px;padding:10px 16px;min-height:44px;font-weight:600}
+button.bsc-upgrade-later:hover{background:#f4f7fa;color:#1e3a52}
+button.bsc-upgrade-close{position:absolute;top:10px;right:10px;background:transparent;color:#56616b;border:0;border-radius:6px;padding:0;width:36px;min-width:36px;height:36px;min-height:36px;font-size:24px;line-height:1}
+button.bsc-upgrade-close:hover{background:#f1f5f9;color:#202a32}

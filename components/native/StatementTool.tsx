@@ -15,6 +15,18 @@ import config from "@/config/approved.json";
 import { accountingBytes } from "@/lib/statement-accounting";
 import { event } from "@/lib/aggregate";
 import type { UiStrings } from "@/lib/ui-strings";
+import { UpgradeCard } from "../Paywall";
+
+const FREE_DAILY_EXPORT_PAGES = 1;
+
+function LockIcon() {
+  return (
+    <svg className="paid-lock-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="4" y="11" width="16" height="10" rx="2" />
+      <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+    </svg>
+  );
+}
 type Account = {
   plan: string;
   remaining: number | null;
@@ -120,7 +132,9 @@ export function StatementTool(_: { s?: UiStrings }) {
     >([]),
     [use, setUse] = useState("skipped"),
     [settingsApplied, setSettingsApplied] = useState(false),
-    [uploadMode, setUploadMode] = useState<"single" | "bulk">("single");
+    [uploadMode, setUploadMode] = useState<"single" | "bulk">("single"),
+    [upgradeOpen, setUpgradeOpen] = useState(false),
+    [upgradeReason, setUpgradeReason] = useState<"paid-format" | "limit" | "bulk">("paid-format");
   const documentPassword = useRef("");
   const paidResult = useRef(false);
   const freeJob = useRef(crypto.randomUUID());
@@ -142,6 +156,11 @@ export function StatementTool(_: { s?: UiStrings }) {
     exportedKeys = useRef(new Set<string>()),
     exportedTasks = useRef(new Set<number>()),
     quotaSource = useRef<"quota" | "batch">("quota");
+  const hasPaidPlan = Boolean(account?.configured || (account?.plan && account.plan !== "free"));
+  function openUpgrade(reason: "paid-format" | "limit" | "bulk") {
+    setUpgradeReason(reason);
+    setUpgradeOpen(true);
+  }
   const device = () => (innerWidth < 700 ? "mobile" : "desktop");
   const track = (name: string, p: Record<string, unknown> = {}) =>
     event(name, {
@@ -239,12 +258,9 @@ export function StatementTool(_: { s?: UiStrings }) {
       track("cta_click", { moment: "batch", offer_id: "pack_200_once_v2" });
       if (!account?.configured) {
         quotaSource.current = "batch";
-        setPaywallBlocked(!accountError);
-        setMessage(
-          "Batch processing requires a verified paid plan. Continue with one file.",
-        );
+        openUpgrade("bulk");
         setFiles([f[0]]);
-        setState("quota");
+        setState("ready");
         return;
       }
     }
@@ -277,11 +293,6 @@ export function StatementTool(_: { s?: UiStrings }) {
       if (files.length > 1) {
         await runBatch(id);
         return;
-      }
-      const expectedPages=await statementPages(files[0],password||undefined);
-      const usage=JSON.parse(localStorage.getItem('bsc:free-usage')||'null');const day=new Date().toISOString().slice(0,10);
-      if((usage?.day===day?usage.pages:0)+expectedPages>config.tiers[0].entitlements.daily_page_quota!){
-        try{conversionGrant=await permit('convert',expectedPages,1,userId);}catch(e){setPaywallBlocked(paywallErrors.includes((e as Error).message));quotaSource.current = "quota";setState('quota');setMessage('Free: 5 pages/day. Buy 200-page pack ($10) or view options to process more pages.');end('cancelled');return;}
       }
       const result = await readStatement(
         files[0],
@@ -414,11 +425,16 @@ export function StatementTool(_: { s?: UiStrings }) {
         await api("/api/entitlements/release", {
           reservationId: reservation.reservationId,
         }).catch(() => {});
-      setPaywallBlocked(paywallErrors.includes((e as Error).message));
-      setState(results.some((r) => r.rows.length) ? "warning" : "quota");
-      setMessage(
-        "Batch verification or processing interrupted. Successful local files remain available; continue with one file.",
-      );
+      if (paywallErrors.includes((e as Error).message) && !results.some((r) => r.rows.length)) {
+        openUpgrade("bulk");
+        setState("ready");
+        setMessage("");
+      } else {
+        setState(results.some((r) => r.rows.length) ? "warning" : "quota");
+        setMessage(
+          "Batch processing needs an active paid plan. Successful local files remain available to preview.",
+        );
+      }
     } finally {
       if (!successfulPages) end("failed");
     }
@@ -497,26 +513,23 @@ export function StatementTool(_: { s?: UiStrings }) {
         used = stored?.day === day ? stored.pages : 0;
       const stamp = freeJob.current;
       const already = stored?.day === day && stored.jobs?.includes(stamp);
-      if (
-        kind === "qbo" ||
-        kind === "ofx" ||
-        (!already && !paidResult.current &&
-          used + progress.total >
-            config.tiers[0].entitlements.daily_page_quota!)
-      ) {
+      const pages = Math.max(1, progress.total || 1);
+      const isPaidFormat = kind === "qbo" || kind === "ofx";
+      const overFreeExport = !already && !paidResult.current && used + pages > FREE_DAILY_EXPORT_PAGES;
+      if ((isPaidFormat || overFreeExport) && !hasPaidPlan) {
+        openUpgrade(isPaidFormat ? "paid-format" : "limit");
+        return;
+      }
+      if (isPaidFormat || overFreeExport) {
         try {
           license = await permit(
-            kind === "qbo" || kind === "ofx" ? kind : "convert",
-            Math.max(1, progress.total),
+            isPaidFormat ? kind : "convert",
+            pages,
             1,
             userId,
           );
-        } catch (e) {
-          setPaywallBlocked(paywallErrors.includes((e as Error).message));
-          setMessage(
-            "Free daily allowance reached or paid format requires verification. Buy 200-page pack ($10) or view options.",
-          );
-          setState("quota");
+        } catch {
+          openUpgrade(isPaidFormat ? "paid-format" : "limit");
           return;
         }
       }
@@ -544,7 +557,7 @@ export function StatementTool(_: { s?: UiStrings }) {
           "bsc:free-usage",
           JSON.stringify({
             day,
-            pages: used + progress.total,
+            pages: used + pages,
             jobs: [...(stored?.day === day ? stored.jobs || [] : []), stamp],
           }),
         );
@@ -585,6 +598,10 @@ export function StatementTool(_: { s?: UiStrings }) {
     }
   }
   async function paid(action: "settings" | "report" | "batch") {
+    if ((action === "report" || action === "batch") && !hasPaidPlan) {
+      openUpgrade(action === "batch" ? "bulk" : "paid-format");
+      return;
+    }
     track("cta_click", {
       moment: action === "settings" ? "reuse" : action,
       offer_id: "pack_200_once_v2",
@@ -630,12 +647,11 @@ export function StatementTool(_: { s?: UiStrings }) {
         await api("/api/entitlements/release", {
           reservationId: p.reservationId,
         }).catch(() => {});
-      setAccountError(true);
-      setMessage(
-        (e as Error).message === "quota_exceeded"
-          ? "Paid quota reached. Continue with one file."
-          : "Could not verify paid plan right now. Your free single-file results remain available.",
-      );
+      if (action === "report" || action === "batch" || paywallErrors.includes((e as Error).message)) {
+        openUpgrade(action === "batch" ? "bulk" : "paid-format");
+      } else {
+        setMessage("Could not save settings right now. Your reviewed results remain available.");
+      }
     }
   }
   function edit(i: number, k: keyof Transaction, v: string) {
@@ -667,7 +683,7 @@ export function StatementTool(_: { s?: UiStrings }) {
       <div className="container">
         <div className="tool-heading-row">
           <h1 className="tool-h1">Bank Statement Converter</h1>
-          {!signedIn && <span className="plan-status-pill">Free: 5 pages/day · Browser-local</span>}
+          {!signedIn && <span className="plan-status-pill">Free: 1 page/day · Browser-local</span>}
           {signedIn && (
             <span className="plan-status-pill">
               {config.tiers.find(t=>t.id===account?.plan)?.public_name || "Free"}
@@ -703,7 +719,10 @@ export function StatementTool(_: { s?: UiStrings }) {
                 type="button"
                 className={"upload-mode-btn" + (uploadMode === "bulk" ? " is-active" : "")}
                 aria-pressed={uploadMode === "bulk"}
-                onClick={() => setUploadMode("bulk")}
+                onClick={() => {
+                  setUploadMode("bulk");
+                  if (!hasPaidPlan) openUpgrade("bulk");
+                }}
               >
                 Bulk
               </button>
@@ -867,14 +886,14 @@ export function StatementTool(_: { s?: UiStrings }) {
           </div>
           <p className="tool-helper-line">
             {rows.length
-              ? "Review the extracted rows against the original PDF before exporting."
+              ? "Review the extracted rows against the original PDF before exporting. Free export: 1 page/day."
               : files.length
-                ? "Ready to convert. Runs locally in your browser (5 free pages/day)."
-                : "Runs locally in your browser (5 free pages/day); closing this tab clears unsaved data."}
+                ? "Ready to convert. Runs locally in your browser; free export is 1 page/day."
+                : "Runs locally in your browser (free export: 1 page/day); closing this tab clears unsaved data."}
           </p>
           <div aria-live="polite">
             {accountState === "quota-exceeded" && (
-              <div className="status-panel status-panel--warn" data-shipsite-paywall="" data-shipsite-moment="limit" data-shipsite-offer="pack_200_once_v2">
+              <div className="status-panel status-panel--warn">
                 <strong>Paid page quota reached</strong>
                 <p>
                   Remaining: {account?.remaining}.{" "}
@@ -883,45 +902,17 @@ export function StatementTool(_: { s?: UiStrings }) {
                       new Date(account.period.end).toLocaleDateString() +
                       "."
                     : ""}{" "}
-                  Free exports follow the 5 pages/day allowance.
+                  Free exports follow the 1 page/day allowance.
                 </p>
-                <button
-                  className="link-quiet"
-                  onClick={() => {
-                    setFiles((f) => f.slice(0, 1));
-                    setState(files.length ? "ready" : "empty");
-                  }}
-                >
-                  Continue with one file
-                </button>
                 <a href="/pricing/" data-pricing-source="quota">View options</a>
               </div>
             )}
-            {(message || accountError) && (
-              <div className="status-panel status-panel--warn"
-                data-shipsite-paywall={state === "quota" && paywallBlocked ? "" : undefined}
-                data-shipsite-moment={state === "quota" && paywallBlocked ? "limit" : undefined}
-                data-shipsite-offer={state === "quota" && paywallBlocked ? "pack_200_once_v2" : undefined}>
+            {(message || accountError) && state !== "quota" && (
+              <div className="status-panel status-panel--warn">
                 <p>
                   {message ||
-                    "Could not verify paid plan right now. Your local single-file results are still available to export."}
+                    "Account status could not be refreshed right now. Your local results remain available."}
                 </p>
-                {accountError && (
-                  <button onClick={() => void verify()}>
-                    Retry verification
-                  </button>
-                )}
-                {state === "quota" && <a href="/pricing/" className="link-quiet" data-pricing-source={quotaSource.current}>Buy 200-page pack ($10) / View options</a>}
-                {state === "quota" && (
-                  <button
-                    onClick={() => {
-                      setState("ready");
-                      setMessage("");
-                    }}
-                  >
-                    Continue with one file
-                  </button>
-                )}
               </div>
             )}
             {state === "processing" && (
@@ -1251,38 +1242,55 @@ export function StatementTool(_: { s?: UiStrings }) {
                 </div>
               </div>
               {rows.length > 0 && (
-                <div className="accounting-actions">
-                  <button
-                    className="link-quiet"
-                    onClick={() => void download("qbo")}
-                  >
-                    Download QBO
-                  </button>
-                  <button
-                    className="link-quiet"
-                    onClick={() => void download("ofx")}
-                  >
-                    Download OFX
-                  </button>
-                  <span>
-                    Accounting exports use the account details in Export
-                    options; verify them before import.
+                <div className="accounting-actions paid-export-group">
+                  <div className="paid-export-buttons">
+                    <button
+                      type="button"
+                      className="btn paid-format-btn"
+                      onClick={() => void download("qbo")}
+                    >
+                      <LockIcon />
+                      <span>Download QBO</span>
+                      <span className="paid-badge">Paid</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="btn paid-format-btn"
+                      onClick={() => void download("ofx")}
+                    >
+                      <LockIcon />
+                      <span>Download OFX</span>
+                      <span className="paid-badge">Paid</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="btn paid-format-btn"
+                      onClick={() => void paid("report")}
+                    >
+                      <LockIcon />
+                      <span>Download review report</span>
+                      <span className="paid-badge">Paid</span>
+                    </button>
+                  </div>
+                  <span className="paid-export-note">
+                    Paid formats unlock with the $10 / 200-page pack or a subscription. Accounting exports use the account details in Export options.
                   </span>
                 </div>
-              )}
-              {confirmed && (
-                <button
-                  className="link-quiet"
-                  onClick={() => void paid("report")}
-                >
-                  Download review report
-                </button>
               )}
             </div>
           )}
 
         </div>
       </div>
+      <UpgradeCard
+        open={upgradeOpen}
+        onClose={() => setUpgradeOpen(false)}
+        reason={upgradeReason}
+        packHref="/api/pay/checkout?plan=pack_200"
+        subscriptionOptions={config.tiers
+          .filter((tier) => tier.id !== "free" && tier.id !== "pack_200")
+          .map((tier) => ({ id: tier.id, name: tier.public_name || tier.id, href: `/api/pay/checkout?plan=${tier.id}` }))}
+      />
     </section>
     <section className="statement-demo-section" aria-labelledby="statement-demo-title">
       <div className="statement-demo-inner">
