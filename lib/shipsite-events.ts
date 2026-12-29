@@ -189,6 +189,10 @@ export function track(name: string, props: Props = {}, options: { kit?: boolean;
   const path = options.path || w.location.pathname || "/";
   if (name.startsWith("sample_share_") && (!mayLink() || !visitId())) return;
   const body: Props = { ...props };
+  // Source file names never belong in analytics, especially task errors.
+  for (const field of Object.keys(body)) {
+    if (/^file_?name$/i.test(field)) delete body[field];
+  }
   // Older callers can still supply their own ids. Strip these before
   // sending an anonymous count to either the site or an analytics vendor.
   if (!mayLink()) {
@@ -205,7 +209,7 @@ export function track(name: string, props: Props = {}, options: { kit?: boolean;
   else delete body.probe;
   delete body.test_run_id;
   delete body.testRunId;
-  const key = `${body.sample_code ?? ""}|${body.probe || 0}|${name}|${path}|${String(body.attempt_id ?? "")}|${body.offer_id ?? ""}|${body.variant ?? ""}|${body.moment ?? ""}`;
+  const key = `${body.sample_code ?? ""}|${body.probe || 0}|${name}|${path}|${String(body.attempt_id ?? "")}|${body.offer_id ?? ""}|${body.variant ?? ""}|${body.moment ?? ""}|${String(body.format ?? "")}|${String(body.export_kind ?? "")}`;
   const now = Date.now();
   if (!options.kit && mayReport()) sentBySite(name, path, now);
   if (now - (last.get(key) ?? 0) < REPEAT_MS) return;
