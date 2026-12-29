@@ -14,7 +14,7 @@ export default function CookieSettings() {
         const region = await geo.json();
         if (!geo.ok || typeof region.requiresConsent !== 'boolean' || !region.country) return;
         if (!choice && region.requiresConsent) setOpen(true);
-        // Analytics tags are loaded centrally by AnalyticsTags.tsx (which also honors explicit 'denied' withdrawal).
+        // Analytics tags are loaded centrally by AnalyticsTags.tsx only after explicit 'granted' opt-in.
         if (disposed) return;
       } catch { /* Storage, geography and session failures withhold the tag. */ }
     }
@@ -30,10 +30,16 @@ export default function CookieSettings() {
   function choose(value: string) {
     try { localStorage.setItem(key, value); } catch { if (value !== 'denied') return; }
     if (value === 'denied') {
+      window.bscClarityActive = false;
       window.clarity?.('consentv2', {analytics_Storage:'denied', ad_Storage:'denied'});
       for (const name of ['_clck', '_clsk']) for (const domain of ['', '; domain=' + location.hostname, '; domain=.' + location.hostname]) document.cookie = name + '=; Max-Age=0; path=/' + domain + '; SameSite=Lax';
+      location.reload();
+      return;
     }
-    location.reload();
+    if (value === 'granted') {
+      setOpen(false);
+      window.dispatchEvent(new Event('bsc-analytics-consent-changed'));
+    }
   }
   return open ? <div className="cookie-settings" role="dialog" aria-modal="true" aria-label="Cookie Settings">
     <p>Analytics tools (Google Analytics 4, Google Tag Manager, Microsoft Clarity with content masked, Cloudflare Web Analytics, and Plausible) help us understand site usage. Your statement files stay local in your browser. You can reject or withdraw analytics at any time.</p>
