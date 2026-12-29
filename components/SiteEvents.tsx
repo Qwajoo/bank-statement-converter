@@ -121,7 +121,7 @@ function watch(): void {
     const control = target?.closest?.("[data-shipsite-export], [data-tool-download], a[download]");
     if (!control) return;
     const format = control.getAttribute("data-shipsite-export") || control.getAttribute("data-tool-download") || "";
-    const formatProps = /^[a-z0-9][a-z0-9_.-]{0,19}$/i.test(format) ? { format } : {};
+    const formatProps: Record<string, string> = /^[a-z0-9][a-z0-9_.-]{0,19}$/i.test(format) ? { format } : {};
     if (control.closest(example)) {
       trackSeen("export", { ...formatProps, input_source: "sample" });
       return;
