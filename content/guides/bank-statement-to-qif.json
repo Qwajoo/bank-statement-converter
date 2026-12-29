@@ -6,7 +6,7 @@
   "hub": "/",
   "siblings": ["/guides/convert-bank-statement-to-excel", "/"],
   "h1": "Bank Statement to QIF",
-  "heroText": "Convert a text-based PDF bank statement into a transaction table you can check, right in this page, and prepare it for a QIF import into Quicken — free, with your file never leaving your device.",
+  "heroText": "Convert a text-based PDF bank statement into a transaction table you can check, right in this page, and prepare it for a QIF import into Quicken — preview free and export CSV/XLSX free up to 1 page/day, with your file never leaving your device.",
   "ctas": [
     {
       "label": "Convert my statement",
@@ -23,7 +23,7 @@
     {
       "id": "direct-answer",
       "title": "The short answer",
-      "body": "Choose a text-based PDF bank statement below and press Convert statement — the parser runs entirely in your browser, so the file and its transactions are never uploaded. Review the extracted rows against the original, then download CSV or Excel and follow your destination's QIF import route. The free allowance is about 5 pages per day; larger files can use the paid page pack from the pricing page. If you need a spreadsheet-focused walkthrough instead, the [bank statement to Excel guide](/guides/convert-bank-statement-to-excel/) covers that step by step, and our [PDF bank statement to Excel guide](/guides/pdf-bank-statement-to-excel/) explains the PDF-to-spreadsheet conversion in more detail."
+      "body": "Choose a text-based PDF bank statement below and press Convert statement — the parser runs entirely in your browser, so the file and its transactions are never uploaded. Review the extracted rows against the original, then download CSV or Excel and follow your destination's QIF import route. Free CSV and XLSX export is 1 page/day after free upload and full online preview; exports beyond 1 page/day, bulk work and paid formats use the paid page pack or subscriptions from the pricing page. If you need a spreadsheet-focused walkthrough instead, the [bank statement to Excel guide](/guides/convert-bank-statement-to-excel/) covers that step by step, and our [PDF bank statement to Excel guide](/guides/pdf-bank-statement-to-excel/) explains the PDF-to-spreadsheet conversion in more detail."
     },
     {
       "id": "how-it-works",
@@ -66,7 +66,7 @@
     {
       "id": "limits-and-privacy",
       "title": "Free allowance and privacy",
-      "body": "The free tier covers about 5 statement pages per day, with single files up to 20 pages and 10 MB; the [pricing page](/pricing/) lists the paid page pack when you need more. Conversion happens on your device — file contents and transactions are never uploaded, and anonymous job summaries never contain your file or rows. See [file security](/security/) and [privacy information](/privacy/) for details."
+      "body": "The free tier covers full PDF upload and online preview plus 1 page/day of CSV or XLSX export, with single files up to 20 pages and 10 MB; the [pricing page](/pricing/) lists the paid page pack and subscriptions for larger or bulk exports and paid formats. Conversion happens on your device — file contents and transactions are never uploaded, and anonymous job summaries never contain your file or rows. See [file security](/security/) and [privacy information](/privacy/) for details."
     },
     {
       "id": "return-to-tool",
@@ -77,7 +77,7 @@
   "faq": [
     {
       "question": "Is the bank statement to QIF conversion free?",
-      "answer": "Yes, within the free allowance of about 5 pages per day, including full CSV and native XLSX downloads without an account. Larger volumes can use the paid page pack on the pricing page."
+      "answer": "Yes: uploading and previewing all extracted rows online are free, and CSV and native XLSX downloads are free up to 1 page/day without an account. Exports above 1 page/day or bulk jobs can use the paid page pack or subscription options on the pricing page."
     },
     {
       "question": "Does the converter produce a QIF file directly?",

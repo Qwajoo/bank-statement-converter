@@ -1,12 +1,12 @@
 {
   "title": "CSV to QBO Converter — Free, In Your Browser",
-  "description": "Convert bank statement transactions to QBO for QuickBooks import. Review rows against the original PDF in your browser, free up to 5 pages a day without an account.",
+  "description": "Convert bank statement transactions to QBO for QuickBooks import. Parse and preview rows free in your browser; CSV/XLSX exports are free up to 1 page/day and QBO download is a paid format.",
   "keyword": "csv to qbo converter",
   "role": "guide",
   "hub": "/",
   "siblings": ["/", "/guides/convert-bank-statement-to-excel", "/pricing"],
   "h1": "CSV to QBO Converter",
-  "heroText": "Parse a text PDF locally, check its rows, then export QBO.",
+  "heroText": "Parse a text PDF locally and preview its rows free, then export QBO as a paid format (CSV/XLSX exports are free up to 1 page/day).",
   "ctas": [
     {
       "label": "Convert to QBO now",
@@ -23,7 +23,7 @@
     {
       "id": "direct-answer",
       "title": "Export QBO directly with the tool above",
-      "body": "The direct answer is to use the [csv to qbo converter](#tool) above: choose a text-based PDF bank statement, select Convert statement, check the transaction rows against the original, open Export options to enter your bank and account identifiers, and select Download QBO. This csv to qbo converter also works as a pdf to qbo converter because the source document is a PDF, not a CSV file. People searching for a bank statement to qbo converter can use the same local workflow. The PDF is parsed in your browser rather than uploaded to a conversion server, and the transaction rows and QBO file are handled on your device. If you need a spreadsheet before accounting import, the [bank statement to Excel guide](/guides/convert-bank-statement-to-excel/) explains that route."
+      "body": "The direct answer is to use the [csv to qbo converter](#tool) above: choose a text-based PDF bank statement, select Convert statement, check the transaction rows against the original, open Export options to enter your bank and account identifiers, and select Download QBO. QBO is a paid format: without paid access, Download QBO opens a friendly upgrade card with the $10 200-page pack and subscription options rather than an error banner, while CSV/XLSX exports are free up to 1 page/day. This csv to qbo converter also works as a pdf to qbo converter because the source document is a PDF, not a CSV file. People searching for a bank statement to qbo converter can use the same local workflow. The PDF is parsed in your browser rather than uploaded to a conversion server, and the transaction rows and QBO file are handled on your device. If you need a spreadsheet before accounting import, the [bank statement to Excel guide](/guides/convert-bank-statement-to-excel/) explains that route."
     },
     {
       "id": "steps",
@@ -44,7 +44,7 @@
         },
         {
           "title": "4. Enter identifiers and download QBO",
-          "body": "Open Export options, complete the accounting identifiers described below, and choose your date format. Select Download QBO to generate statement.qbo locally, then import it into a test QuickBooks company or a backup file before using a live register."
+          "body": "Open Export options, complete the accounting identifiers described below, and choose your date format. Download QBO is a paid export: unlock it with the 200-page pack or a subscription, then select Download QBO to generate statement.qbo locally and import it into a test QuickBooks company or a backup file before using a live register. Without paid access, clicking Download QBO opens the upgrade options card."
         },
         {
           "title": "If your starting point is already a CSV",
@@ -107,7 +107,7 @@
     {
       "id": "compatibility-limits",
       "title": "Compatibility and limits",
-      "body": "Use a text-based PDF: text you can select in a PDF viewer gives the local parser characters and positions to work with. English statements with a conventional transaction layout are the best-supported input, but selectable text alone cannot guarantee that an unusual multi-column layout will be reconstructed correctly. Each file is limited to 20 pages and 10 MB, and the everyday free allowance is about 5 pages per day; when a file exceeds the allowance, the tool explains the available options instead of silently returning partial results. Scanned statements, phone photos saved as PDF, and blank PDFs have no selectable text and are unsupported. The tool reports that no transaction rows were identified or that the PDF is scanned rather than inventing entries. A file that fails layout recognition is not proof that its data is wrong—only that this parser cannot safely extract it. Run the conversion in a current browser, remain on the page while the file is read, and download your exports before closing the tab, because unsaved local results are not a permanent document store."
+      "body": "Use a text-based PDF: text you can select in a PDF viewer gives the local parser characters and positions to work with. English statements with a conventional transaction layout are the best-supported input, but selectable text alone cannot guarantee that an unusual multi-column layout will be reconstructed correctly. Each file can be uploaded and previewed in full up to 20 pages and 10 MB, and the free CSV/XLSX export allowance is 1 page/day. Exporting beyond 1 page/day, Bulk batch work and paid formats such as QBO open the upgrade card explaining the 200-page pack and subscription options instead of silently returning partial results. Scanned statements, phone photos saved as PDF, and blank PDFs have no selectable text and are unsupported. The tool reports that no transaction rows were identified or that the PDF is scanned rather than inventing entries. A file that fails layout recognition is not proof that its data is wrong—only that this parser cannot safely extract it. Run the conversion in a current browser, remain on the page while the file is read, and download your exports before closing the tab, because unsaved local results are not a permanent document store."
     },
     {
       "id": "related-guides",
@@ -118,7 +118,7 @@
   "faq": [
     {
       "question": "Is the CSV to QBO conversion free?",
-      "answer": "Yes, within a free allowance of about 5 pages per day, with no account required. For larger files, the converter points you to paid page packs instead of cutting you off silently."
+      "answer": "Parsing and previewing your statement online are free, and CSV/XLSX exports are free up to 1 page/day with no account required. Downloading QBO is a paid format, and over-limit or bulk exports open an upgrade card with the $10 200-page pack and subscription options instead of cutting you off silently."
     },
     {
       "question": "Does my statement leave my device?",
@@ -148,7 +148,7 @@
             "name": "Is the CSV to QBO conversion free?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Yes, within a free allowance of about 5 pages per day, with no account required."
+              "text": "Parsing and online preview are free and CSV/XLSX exports cover 1 page/day; QBO download is a paid format available with a page pack or subscription."
             }
           },
           {

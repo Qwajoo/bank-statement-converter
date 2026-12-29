@@ -2,7 +2,7 @@
   "title": "Bank Statement Converter — Free PDF to Excel & CSV",
   "description": "Free bank statement converter for text-based PDFs. Review transactions against the original, then download Excel or CSV without an account.",
   "h1": "Bank Statement Converter",
-  "heroText": "Turn a text-based PDF into transactions you can check, rather than copying broken columns into a spreadsheet. Bank Statement Converter gives you free conversion, review against the original and basic downloads without an account.",
+  "heroText": "Turn a text-based PDF into transactions you can check, rather than copying broken columns into a spreadsheet. Uploading and online preview are free, CSV and XLSX exports are free up to 1 page/day, and QBO, OFX, review report and larger-volume exports use paid options.",
   "ctas": [
     {
       "label": "Convert my statement",
@@ -129,7 +129,7 @@
     {
       "id": "outputs",
       "title": "Choose your output",
-      "body": "Download CSV and Download XLSX export the same extracted transactions without requiring sign-in. Both include the source page and original text alongside the transaction fields, keeping the evidence available after you leave the converter. For step-by-step walkthroughs, see [convert a bank statement to Excel](/guides/convert-bank-statement-to-excel/) and [bank statement to Tally via CSV](/guides/bank-statement-to-tally-xml-converter/). Still choosing a converter? Compare [bank statement to excel software](/bank-statement-to-excel-software/) options for scan support, privacy, and exports. Beyond CSV and XLSX, the same on-device workflow powers a [CSV to QBO converter](/csv-to-qbo-converter/), a page about [statements as QIF files](/bank-statement-to-qif/), and [free PDF statement to OFX conversion](/convert-pdf-bank-statement-to-ofx-free/). If your next step is QuickBooks, follow the [bank statement to qbo](/bank-statement-to-qbo/) workflow after checking the same PDF rows. The free tier covers roughly 5 pages per day per visitor; heavier volume belongs on the paid plans.",
+      "body": "Download CSV and Download XLSX export the same extracted transactions without requiring sign-in. Both include the source page and original text alongside the transaction fields, keeping the evidence available after you leave the converter. For step-by-step walkthroughs, see [convert a bank statement to Excel](/guides/convert-bank-statement-to-excel/) and [bank statement to Tally via CSV](/guides/bank-statement-to-tally-xml-converter/). Still choosing a converter? Compare [bank statement to excel software](/bank-statement-to-excel-software/) options for scan support, privacy, and exports. Beyond CSV and XLSX, the same on-device workflow powers a [CSV to QBO converter](/csv-to-qbo-converter/), a page about [statements as QIF files](/bank-statement-to-qif/), and [free PDF statement to OFX conversion](/convert-pdf-bank-statement-to-ofx-free/). If your next step is QuickBooks, follow the [bank statement to qbo](/bank-statement-to-qbo/) workflow after checking the same PDF rows. The free tier covers 1 page/day of CSV or XLSX export per visitor, with full PDF upload and online preview free; QBO, OFX, review report downloads, bulk work and heavier volume use the paid options on the pricing page.",
       "items": [
         {
           "title": "Excel workbook",
@@ -232,7 +232,7 @@
     {
       "id": "professional-work",
       "title": "For recurring client work",
-      "body": "The current launch provides single-file conversion, not batch processing or reusable client profiles. The [pricing page](/pricing/) separates this available free workflow from paid capabilities that are not yet for sale. Do not plan a client deadline around a future feature.",
+      "body": "Free accounts and visitors can convert and preview single files online, with CSV and XLSX exports limited to 1 page/day. Bulk batch exports, paid formats such as QBO, OFX and the review report, and higher-volume work use the paid packs and plans on the [pricing page](/pricing/), which also links to checkout options.",
       "items": [
         {
           "title": "Keep client work distinct",
@@ -268,7 +268,7 @@
   "faq": [
     {
       "question": "Is Bank Statement Converter free?",
-      "answer": "The current single-file converter is free, including full CSV and native XLSX downloads without sign-in. A file can contain up to 20 pages and be up to 10 MB. Paid plans are not currently for sale; see [pricing](/pricing/) for their status."
+      "answer": "Uploading a full text-based PDF and previewing all extracted results online are free, and free CSV and native XLSX exports cover 1 page/day without sign-in (single files up to 20 pages and 10 MB). QBO, OFX and review report exports are paid, and exporting beyond 1 page/day or in bulk opens upgrade options such as the $10 200-page pack or a subscription on [pricing](/pricing/)."
     },
     {
       "question": "Can it convert scanned statements?",
