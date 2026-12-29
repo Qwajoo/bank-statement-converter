@@ -5,6 +5,7 @@ import { generateKeyPairSync } from "node:crypto";
 import { trustedCheckoutUrl, checkoutOrigin } from "../lib/payment-url.mjs";
 import { reconcilePending } from "../backend/reconcile.mjs";
 import { settleVerified } from "../backend/pancake.mjs";
+import { handleApi } from "../backend/api.mjs";
 import config from "../config/approved.json" with { type: "json" };
 assert(trustedCheckoutUrl("https://pancake.waffo.ai/checkout#test"));
 for (const url of [null, {}, "http://pancake.waffo.ai", "https://pancake.waffo.ai.evil.test", "https://evil.waffo.ai", "https://pancake.waffo.ai.", "https://user:pass@pancake.waffo.ai", "https://pancake.waffo.ai:8443", "https://pancake.waffo.ai\\@evil.test", " https://pancake.waffo.ai", "javascript:alert(1)"]) assert.equal(trustedCheckoutUrl(url), null);
@@ -36,6 +37,16 @@ try {
   assert.equal(db.prepare("SELECT COUNT(*) n FROM shipsite_events WHERE name='purchase'").get().n,1);
   await settleVerified(env,row,offer,{eventId:"webhook-repeat",eventType:"order.completed",data:{}},true,false);
   assert.equal(db.prepare("SELECT COUNT(*) n FROM shipsite_events WHERE name='purchase'").get().n,1);
+  await settleVerified(env,row,offer,{eventId:"webhook-distinct-replay",eventType:"order.completed",data:{}},true,false);
+  assert.equal(db.prepare("SELECT COUNT(*) n FROM shipsite_events WHERE name='purchase'").get().n,1);
+  const purchaseProps=JSON.parse(db.prepare("SELECT props FROM shipsite_events WHERE name='purchase'").get().props);
+  assert.equal(purchaseProps.plan_id,offer.tier);assert.equal(purchaseProps.order_id,row.id);assert.equal(purchaseProps.provider,"pancake");
+  assert.equal(db.prepare("SELECT COUNT(*) n FROM shipsite_events WHERE name='first_paid_use'").get().n,1);
+  for(const name of ["checkout_started","purchase","first_paid_use"]){
+    const res=await handleApi(new Request("https://bankstatementconverteronline.com/api/_site/events",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name,props:{plan_id:offer.tier,order_id:row.id,provider:"pancake"},path:"/"})}),env);
+    assert.equal(res.status,403);
+  }
+  assert.equal(db.prepare("SELECT COUNT(*) n FROM shipsite_events WHERE name='first_paid_use'").get().n,1);
   await settleVerified(env,row,offer,{eventId:"refund",eventType:"refund.succeeded",data:{}},false,true);
   await settleVerified(env,row,offer,{eventId:"late-paid",eventType:"subscription.renewed",data:{}},true,false);
   assert.equal(db.prepare("SELECT status FROM bsc_subscriptions").get().status,"revoked");
