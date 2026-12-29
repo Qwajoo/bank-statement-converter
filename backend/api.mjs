@@ -40,7 +40,7 @@ export async function handleApi(request, env) {
       return await usage(request, env, await currentSession(request, env));
     if (path === "/api/_site/events" && request.method === "POST") {
       const b = await request.json();
-      if (["checkout_started", "purchase"].includes(b.name))
+      if (["checkout_started", "purchase", "first_paid_use"].includes(b?.name))
         return json({ error: "server_event_only" }, 403);
       const props = cleanEvent(b.name, b.props);
       if (!props) return json({ error: "invalid_event" }, 400);
