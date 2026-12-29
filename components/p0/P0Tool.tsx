@@ -356,9 +356,8 @@ export default function P0Tool({
             ? "No transaction rows were identified in this PDF. The layout may not be readable yet. Choose another PDF to continue."
             : "No selectable text was found. The PDF may be blank or a scanned image. OCR is not supported in this release. Download the original digital statement from your bank portal and choose another PDF.",
         );
-        track("task_failed", {
-          stage: "rebuild",
-          reason_code: result.lines.length ? "no_rows" : "no_text",
+        track("task_error", {
+          reason: result.lines.length ? "no_rows" : "no_text",
         });
         endJob("failed");
         return;
@@ -396,7 +395,7 @@ export default function P0Tool({
       setMessage(
         "This PDF could not be read. It may be damaged or empty. Choose another PDF to continue; other files are unaffected.",
       );
-      track("task_failed", { stage: "read", reason_code: "unreadable" });
+      track("task_error", { reason: "unreadable" });
       endJob("failed");
     }
   }
@@ -478,16 +477,14 @@ export default function P0Tool({
         });
       }
       const exportKey = `${taskNumber.current}:${kind}`;
-      if (!exportedKeys.current.has(exportKey)) {
-        const firstExport = !exportedTasks.current.has(taskNumber.current);
-        exportedKeys.current.add(exportKey);
-        exportedTasks.current.add(taskNumber.current);
-        track("export", {
-          format: kind,
-          artifact_type: "transactions",
-          export_kind: firstExport ? "first" : "additional",
-        });
-      }
+      const firstExport = !exportedTasks.current.has(taskNumber.current);
+      exportedKeys.current.add(exportKey);
+      exportedTasks.current.add(taskNumber.current);
+      track("export", {
+        format: kind,
+        artifact_type: "transactions",
+        export_kind: firstExport ? "first" : "additional",
+      });
       if (!usabilitySubmitted.current.has(feedbackKey(kind))) {
         setUsability({ format: kind, stage: "prompt" });
       }
@@ -501,7 +498,7 @@ export default function P0Tool({
       setMessage(
         "Export interrupted. Your reviewed transactions are still intact. Retry the export, or try the other format.",
       );
-      track("task_failed", { stage: "export", reason_code: "export_failed" });
+      track("task_error", { reason: "export_failed" });
     }
   }
 

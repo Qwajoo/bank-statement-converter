@@ -166,7 +166,7 @@ function useMomentSlot(moment: PaywallMoment, experiment: PaywallExperiment | un
 // ---- Marks ----
 
 function cardMarks(moment: PaywallMoment, offer: PaywallOffer, marks: Marks): Record<string, string> {
-  const out: Record<string, string> = { "data-shipsite-paywall": "", "data-shipsite-moment": moment, "data-shipsite-offer": offer.id };
+  const out: Record<string, string> = { "data-shipsite-paywall": "", "data-shipsite-moment": moment, "data-shipsite-offer": offer.id, "data-product": offer.tierId };
   if (marks.variant && TAG.test(marks.variant)) out["data-shipsite-variant"] = marks.variant;
   if (marks.experiment) { out["data-experiment"] = marks.experiment.id; out["data-variant"] = marks.experiment.variant; }
   return out;
@@ -568,7 +568,9 @@ export function UpgradeCard({ open, onClose, reason = "general", packHref = "/ap
         : "Unlock every export format and more pages whenever you are ready.";
   return (
     <div className="bsc-upgrade-backdrop" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="bsc-upgrade-card" role="dialog" aria-modal="true" aria-labelledby="bsc-upgrade-title">
+      <div className="bsc-upgrade-card" role="dialog" aria-modal="true" aria-labelledby="bsc-upgrade-title"
+        data-shipsite-paywall="" data-shipsite-moment={reason === "limit" || reason === "bulk" ? "limit" : "export"}
+        data-shipsite-offer="pack_200_once_v2" data-product="pack_200">
         <button type="button" className="bsc-upgrade-close" aria-label="Close upgrade options" onClick={onClose}>×</button>
         <span className="bsc-upgrade-kicker">Paid export options</span>
         <h2 className="bsc-upgrade-title" id="bsc-upgrade-title">Unlock every format and export more pages</h2>
