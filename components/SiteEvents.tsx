@@ -120,7 +120,7 @@ function watch(): void {
     const target = event.target as Element | null;
     const control = target?.closest?.("[data-shipsite-export], [data-tool-download], a[download]");
     if (!control) return;
-    if (control.closest(example)) return;
+    if (control.closest(example) || control.closest("[data-shipsite-manual-tasks]")) return;
     const format = control.getAttribute("data-shipsite-export") || control.getAttribute("data-tool-download") || "";
     trackSeen("export", /^[a-z0-9][a-z0-9_.-]{0,19}$/i.test(format) ? { format } : {});
   }, true);

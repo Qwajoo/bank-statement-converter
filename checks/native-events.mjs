@@ -89,6 +89,7 @@ function tool() {
 for (const first of ['Download CSV', 'Download XLSX', 'Confirm rows and direction']) {
   const t = tool();
   await t.start();
+  assert.equal(t.count('task_start'), 1);
   assert.equal(t.count('task_complete'), 0);
   await t.click(first);
   assert.equal(t.count('task_complete'), 1, first);
@@ -100,17 +101,23 @@ for (const first of ['Download CSV', 'Download XLSX', 'Confirm rows and directio
   await t.click(first === 'Confirm rows and direction' ? 'Rows and direction confirmed' : 'Confirm rows and direction');
   assert.equal(t.count('task_complete'), 1);
   assert.equal(t.count('review_complete'), 1);
-  assert.deepEqual(t.events.filter(e => e.name === 'export').map(e => e.props.export_kind), ['first', 'additional']);
+  assert.deepEqual(t.events.filter(e => e.name === 'export').map(e => e.props.export_kind), ['first', 'additional', 'additional', 'additional']);
+  assert.equal(t.count('task_failed') + t.count('task_failure'), 0);
+  assert.ok(!JSON.stringify(t.events).includes('filename'));
   assert.equal(t.walls().length, 0);
   await t.start();
   await t.click('Download CSV');
+  assert.equal(t.count('task_start'), 2);
   assert.equal(t.count('task_complete'), 2);
 }
 const retry = tool();
 await retry.start(); retry.failExport = true;
 await retry.click('Download XLSX');
+assert.equal(retry.count('task_start'), 1);
 assert.equal(retry.count('task_complete'), 0);
-assert.equal(retry.count('task_failed'), 1);
+assert.equal(retry.count('task_error'), 1);
+assert.equal(retry.events.find(e => e.name === 'task_error').props.reason, 'export_failed');
+assert.equal(retry.count('task_failed') + retry.count('task_failure'), 0);
 assert.equal(retry.downloads, 0);
 retry.failExport = false;
 await retry.click('Download CSV');
@@ -119,13 +126,17 @@ const confirmRetry = tool();
 await confirmRetry.start(); confirmRetry.failExport = true;
 await confirmRetry.click('Confirm rows and direction');
 assert.equal(confirmRetry.count('task_complete'), 0);
+assert.equal(confirmRetry.count('task_error'), 1);
 confirmRetry.failExport = false;
 await confirmRetry.click('Confirm rows and direction');
 assert.equal(confirmRetry.count('task_complete'), 1);
 for (const mode of ['empty', 'error']) {
   const t = tool(); t.readMode = mode; await t.start();
+  assert.equal(t.count('task_start'), 1);
   assert.equal(t.count('task_complete'), 0);
-  assert.equal(t.count('task_failed'), 1);
+  assert.equal(t.count('task_error'), 1);
+  assert.equal(t.count('task_failed') + t.count('task_failure'), 0);
+  assert.ok(!JSON.stringify(t.events).includes('fixture.pdf'));
   assert.equal(t.walls().length, 0);
 }
 const quota = tool(); quota.pages = 6; await quota.start();
@@ -150,15 +161,17 @@ for (const name of ['task_failed', 'task_failure']) {
   timers.forEach(callback => callback());
   assert.equal(sent.length, 0);
 }
+assert.equal(eventAliases.task_failed, 'task_error');
 assert.equal(eventAliases.view_paywall, 'paywall_shown');
 assert.equal(eventAliases.begin_checkout, 'checkout_started');
 assert.equal(eventAliases.entitled, undefined);
-assert.deepEqual(cleanEvent('paywall_shown', { moment: 'limit', offer_id: 'pack_200_once_v2' }), { moment: 'limit', offer_id: 'pack_200_once_v2' });
+assert.equal(cleanEvent('task_error', { reason: 'unreadable', filename: 'private.pdf' }).filename, undefined);
+assert.deepEqual(cleanEvent('paywall_shown', { moment: 'limit', offer_id: 'pack_200_once_v2', plan_id: 'pack_200' }), { moment: 'limit', offer_id: 'pack_200_once_v2', plan_id: 'pack_200' });
 
 // Actual funnel delegate: hidden and offscreen walls do not count; revisiting one wall does not count twice.
 let visible = false;
 const reported = [], wall = {
-  closest: () => null, getAttribute: key => ({ 'data-shipsite-moment': 'limit', 'data-shipsite-offer': 'pack_200_once_v2' })[key],
+  closest: () => null, getAttribute: key => ({ 'data-shipsite-moment': 'limit', 'data-shipsite-offer': 'pack_200_once_v2', 'data-product': 'pack_200' })[key],
   getClientRects: () => [{}],
   getBoundingClientRect: () => ({ width: 200, height: 100, top: visible ? 0 : 1000, bottom: visible ? 100 : 1100, left: 0, right: 200 }),
 };
@@ -174,4 +187,6 @@ assert.equal(reported.length, 0);
 visible = true; funnel.refresh(); funnel.refresh(); visible = false; funnel.refresh(); visible = true; funnel.refresh();
 assert.equal(reported.length, 1);
 assert.equal(reported[0].name, 'paywall_shown');
+assert.equal(reported[0].props.offer_id, 'pack_200_once_v2');
+assert.equal(reported[0].props.plan_id, 'pack_200');
 console.log('Native completion/export/retry, empty/error isolation, real paywalls, alias dedupe and visibility passed');
