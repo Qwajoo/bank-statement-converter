@@ -6,6 +6,29 @@ const reply = (data, status = 200) =>
     status,
     headers: { "Cache-Control": "private, no-store" },
   });
+const FREE_PAGES_PER_DAY = 1;
+const FREE_EXPORT_ACTIONS = new Set(["convert"]);
+const upgradeReply = (status, cause, extra = {}) =>
+  reply(
+    {
+      error: "upgrade_required",
+      code: "upgrade_required",
+      reason: "upgrade_required",
+      upgrade_required: true,
+      upgradeRequired: true,
+      cause,
+      ...extra,
+    },
+    status,
+  );
+const dailyWindow = (now = new Date()) => {
+  const start = now.toISOString().slice(0, 10) + "T00:00:00.000Z";
+  return {
+    key: now.toISOString().slice(0, 10),
+    start,
+    end: new Date(Date.parse(start) + 86400000).toISOString(),
+  };
+};
 const permitSigningKey = (env) => env.ENTITLEMENT_SIGNING_KEY || env.PERMIT_PRIVATE_JWK;
 const enc = new TextEncoder();
 const b64 = (bytes) =>
@@ -23,8 +46,23 @@ export async function entitlement(env, user) {
   )
     .bind(user.user_id, new Date().toISOString())
     .first();
-  if (!sub)
-    return { plan: "free", remaining: null, period: null, configured: false };
+  if (!sub) {
+    const now = new Date(),
+      day = dailyWindow(now);
+    const used = await env.DB.prepare(
+      "SELECT COALESCE(SUM(pages),0) n FROM bsc_reservations WHERE user_id=? AND period_start=? AND (status='committed' OR (status='reserved' AND expires_at>?))",
+    )
+      .bind(user.user_id, day.key, now.toISOString())
+      .first();
+    return {
+      plan: "free",
+      remaining: Math.max(0, FREE_PAGES_PER_DAY - (used?.n || 0)),
+      limit: FREE_PAGES_PER_DAY,
+      pages_per_day: FREE_PAGES_PER_DAY,
+      period: { start: day.start, end: day.end },
+      configured: false,
+    };
+  }
   // Subscription allowance windows remain monthly on annual billing.
   const anchor = new Date(sub.period_start),
     now = new Date();
@@ -144,13 +182,37 @@ export async function usage(request, env, user) {
       b.idempotency_key.length > 160
     )
       return reply({ error: "invalid_request" }, 400);
-    if (current.plan === "free") return reply({ error: "plan_required" }, 403);
-    if (!current.configured)
+    const isFree = current.plan === "free",
+      day = isFree ? dailyWindow() : null;
+    if (isFree) {
+      if (["qbo", "ofx", "report"].includes(b.action))
+        return upgradeReply(403, "paid_format", {
+          format: b.action,
+          entitlement_required: "paid",
+          paid_actions: ["qbo", "ofx", "report", "batch"],
+        });
+      if (b.action === "batch" || b.files > 1 || !FREE_EXPORT_ACTIONS.has(b.action))
+        return upgradeReply(403, "bulk_export", {
+          entitlement_required: "paid",
+          limit: FREE_PAGES_PER_DAY,
+        });
+      if (b.pages > FREE_PAGES_PER_DAY)
+        return upgradeReply(429, "daily_page_limit", {
+          limit: FREE_PAGES_PER_DAY,
+          pages_per_day: FREE_PAGES_PER_DAY,
+          requested_pages: b.pages,
+        });
+      if (!permitSigningKey(env))
+        return reply({ error: "configuration_unavailable" }, 503);
+    } else if (!current.configured)
       return reply({ error: "configuration_unavailable" }, 503);
     if (b.action === "batch" && !Number.isInteger(current.files))
       return reply({ error: "batch_limit_unconfigured" }, 503);
-    if (Number.isInteger(current.files) && b.files > current.files)
+    if (!isFree && Number.isInteger(current.files) && b.files > current.files)
       return reply({ error: "file_limit" }, 429);
+    const periodStart = isFree ? day.key : current.period.start,
+      periodEnd = isFree ? day.end : current.period.end,
+      pageLimit = isFree ? FREE_PAGES_PER_DAY : current.limit;
     let row = await env.DB.prepare(
       "SELECT * FROM bsc_reservations WHERE user_id=? AND idempotency_key=?",
     )
@@ -171,9 +233,9 @@ export async function usage(request, env, user) {
         action: b.action,
         idempotency_key: b.idempotency_key,
         pages: b.pages,
-        period_start: current.period.start,
+        period_start: periodStart,
         expires_at: new Date(
-          Math.min(Date.now() + 300000, Date.parse(current.period.end)),
+          Math.min(Date.now() + 300000, Date.parse(periodEnd)),
         ).toISOString(),
       };
       const result = current.plan==='pack_200' && current.packs ? {meta:{changes:await reservePacks(env,user,row)?1:0}} : await env.DB.prepare(
@@ -191,12 +253,20 @@ export async function usage(request, env, user) {
           row.period_start,
           new Date().toISOString(),
           b.pages,
-          current.limit,
+          pageLimit,
         )
         .run();
       if (!result.meta.changes) {
         const retry=await env.DB.prepare("SELECT * FROM bsc_reservations WHERE user_id=? AND idempotency_key=?").bind(user.user_id,b.idempotency_key).first();
-        if(!retry || retry.status!=='reserved' || retry.pages!==b.pages || retry.action!==b.action || Date.parse(retry.expires_at)<=Date.now()) return reply({error:"quota_exceeded"},429);
+        if(!retry || retry.status!=='reserved' || retry.pages!==b.pages || retry.action!==b.action || Date.parse(retry.expires_at)<=Date.now()) {
+          if (isFree)
+            return upgradeReply(429, "daily_quota_exhausted", {
+              limit: FREE_PAGES_PER_DAY,
+              pages_per_day: FREE_PAGES_PER_DAY,
+              remaining: 0,
+            });
+          return reply({error:"quota_exceeded"},429);
+        }
         row=retry;
       }
     }
@@ -224,11 +294,15 @@ export async function usage(request, env, user) {
       b.processedPages > row.pages)
   )
     return reply({ error: "invalid_request" }, 400);
-  if (
-    status === "committed" &&
-    (!current.configured || current.plan === "free")
-  )
-    return reply({ error: "plan_required" }, 403);
+  if (status === "committed") {
+    if (current.plan === "free") {
+      if (!FREE_EXPORT_ACTIONS.has(row.action) || row.pages > FREE_PAGES_PER_DAY)
+        return upgradeReply(403, "paid_format", {
+          entitlement_required: "paid",
+        });
+    } else if (!current.configured)
+      return reply({ error: "plan_required" }, 403);
+  }
   if(allocated) {
     const ok=await finishPacks(env,user,row,status,status==='committed'?(b.processedPages??row.pages):row.pages);
     return ok?reply({data:{status}}):reply({error:'reservation_conflict'},409);
