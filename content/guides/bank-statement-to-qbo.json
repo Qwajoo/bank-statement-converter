@@ -1,12 +1,12 @@
 {
   "title": "Bank Statement to QBO — PDF Statement to QuickBooks File",
-  "description": "Turn a text-based PDF bank statement into a checked CSV in your browser, then finish it as a QBO file for QuickBooks import — free up to 5 pages a day, without uploading the statement.",
+  "description": "Turn a text-based PDF bank statement into a checked CSV in your browser, then finish it as a QBO file for QuickBooks import — free CSV export up to 1 page/day, with QBO as a paid format.",
   "keyword": "bank statement to qbo",
   "role": "tool_variant",
   "hub": "/",
   "siblings": ["/", "/csv-to-qbo-converter/", "/bank-statement-to-qif/"],
   "h1": "Bank Statement to QBO",
-  "heroText": "Convert a text-based PDF bank statement into a transaction table you can check right here, download it as CSV, then finish the job as a QBO file you can import into QuickBooks — free, with your file never leaving your device.",
+  "heroText": "Convert a text-based PDF bank statement into a transaction table you can check right here and download as CSV free up to 1 page/day, then finish the job as a paid QBO file for QuickBooks — with your file never leaving your device.",
   "ctas": [
     {
       "label": "Convert my statement",
@@ -23,7 +23,7 @@
     {
       "id": "handoff",
       "title": "From bank statement to a QBO file: the handoff",
-      "body": "This page is the first half of the bank statement to QBO route: the converter above reads your PDF statement on your device and downloads a checked CSV. The second half lives on the [CSV to QBO converter](/csv-to-qbo-converter/) page, which runs the same browser-local parser and adds the QBO export. Nothing is uploaded at either step, and the free allowance of about 5 pages per day applies to both pages.",
+      "body": "This page is the first half of the bank statement to QBO route: the converter above reads your PDF statement on your device and downloads a checked CSV. The second half lives on the [CSV to QBO converter](/csv-to-qbo-converter/) page, which runs the same browser-local parser and adds the QBO export. Nothing is uploaded at either step. Free CSV/XLSX export on both pages is limited to 1 page/day after free upload and full online preview, while direct QBO download is a paid format unlocked through the upgrade options.",
       "steps": [
         {
           "title": "Step 1 — convert the PDF to CSV here",
@@ -31,7 +31,7 @@
         },
         {
           "title": "Step 2 — open the CSV to QBO converter",
-          "body": "Go to the [CSV to QBO converter](/csv-to-qbo-converter/) and load the same PDF. Open Export options and fill in the bank identifier, account identifier and currency your QuickBooks file expects, then use Download QBO. An incorrect identifier is the most common import failure, so read it off your accounting file first."
+          "body": "Go to the [CSV to QBO converter](/csv-to-qbo-converter/) and load the same PDF. Open Export options and fill in the bank identifier, account identifier and currency your QuickBooks file expects, then use Download QBO (a paid format — without paid access, clicking it opens an upgrade card with the $10 200-page pack and subscription options). An incorrect identifier is the most common import failure, so read it off your accounting file first."
         },
         {
           "title": "Step 3 — import the file and reconcile",
@@ -93,7 +93,7 @@
     {
       "id": "related-guides",
       "title": "Related guides and tools",
-      "body": "The [homepage converter](/) is the hub for PDF bank statement to CSV and XLSX conversion, with a [bank statement to Excel walkthrough](/guides/convert-bank-statement-to-excel/) for spreadsheet work and a dedicated [PDF bank statement to Excel guide](/guides/pdf-bank-statement-to-excel/) for converting PDF statements into spreadsheets. Sibling tools: the [CSV to QBO converter](/csv-to-qbo-converter/) finishes the QBO half of this workflow, [bank statement to QIF](/bank-statement-to-qif/) covers Quicken-style imports, and the [pricing page](/pricing/) explains the free 5-pages-per-day allowance and paid options."
+      "body": "The [homepage converter](/) is the hub for PDF bank statement to CSV and XLSX conversion, with a [bank statement to Excel walkthrough](/guides/convert-bank-statement-to-excel/) for spreadsheet work and a dedicated [PDF bank statement to Excel guide](/guides/pdf-bank-statement-to-excel/) for converting PDF statements into spreadsheets. Sibling tools: the [CSV to QBO converter](/csv-to-qbo-converter/) finishes the QBO half of this workflow, [bank statement to QIF](/bank-statement-to-qif/) covers Quicken-style imports, and the [pricing page](/pricing/) explains the 1 page/day free CSV/XLSX export allowance and paid format options."
     }
   ],
   "faq": [
@@ -107,7 +107,7 @@
     },
     {
       "question": "Is the PDF bank statement to QBO conversion done in my browser?",
-      "answer": "Yes. The PDF is read on your device and the export is generated locally; your statement and its transactions are never uploaded, and anonymous job summaries never contain your file or rows. The free allowance is about 5 pages per day, with single files up to 20 pages and 10 MB."
+      "answer": "Yes. The PDF is read on your device and the export is generated locally; your statement and its transactions are never uploaded, and anonymous job summaries never contain your file or rows. Upload and online preview are free for single files up to 20 pages and 10 MB, free CSV/XLSX export covers 1 page/day, and direct QBO download is paid."
     },
     {
       "question": "Will a QBO file import into every QuickBooks version?",
