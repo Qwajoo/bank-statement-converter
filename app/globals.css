@@ -72,3 +72,42 @@
 .txn-check-sample,.txn-check-equation-line{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;line-height:1.5;background:var(--paper);border:1px solid var(--line,#aab3ba);border-radius:6px;padding:10px 12px;margin:12px 0 0;overflow-wrap:anywhere;white-space:pre-wrap}
 .txn-check-equation-line{display:inline-block}
 @media(max-width:767px){.txn-check-grid{grid-template-columns:1fr;gap:16px}}
+
+/* Homepage hero uploader: compact first screen, deep slate blue and trust green. */
+#tool.tool-stage{min-height:calc(100vh - 48px);min-height:calc(100svh - 48px);padding:10px 0 16px!important;background:var(--paper)}
+#tool .tool-heading-row{margin:0 0 4px;gap:8px;flex-wrap:wrap}
+#tool .tool-h1{font-size:clamp(22px,2.4vw,32px)!important;line-height:1.15!important;margin:0!important;color:#1e3a52}
+#tool .plan-status-pill{font-size:11px;line-height:1.3;padding:2px 8px;min-height:0}
+#tool .tool-subtitle{font-size:13px;line-height:1.35;margin:0 0 10px!important;color:#486581}
+#tool .tool-shell{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+.upload-dropzone-wrap{position:relative;width:100%;max-width:840px;margin:0 auto}
+.upload-mode-switch{position:absolute;top:10px;right:10px;z-index:2;display:inline-flex;align-items:center;background:#f4f7fa;border:1px solid #cbd5e1;border-radius:10px;padding:2px;min-height:44px}
+#tool .upload-mode-btn{min-height:44px;padding:6px 13px;background:transparent;color:#334e68;font-size:13px;font-weight:600;line-height:1;border-radius:7px;border:0}
+#tool .upload-mode-btn:hover{background:#e2e8f0;color:#1e3a52}
+#tool .upload-mode-btn.is-active,#tool .upload-mode-btn.is-active:hover{background:#1e3a52;color:#fff}
+.upload-mode-divider{color:#829ab1;font-size:12px;padding:0 1px}
+#tool .upload-area{display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;gap:8px;width:100%;min-height:218px;padding:56px 16px 14px;background:#fff!important;border:2px dashed #486581!important;border-radius:14px;box-shadow:0 2px 8px rgba(30,58,82,.05);cursor:pointer;text-align:center}
+#tool .upload-area:hover,#tool .upload-area:focus-visible{border-color:#15803d!important;background:#fbfefd!important}
+#tool .upload-area:focus-visible{outline:3px solid #15803d;outline-offset:3px}
+.upload-center{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center}
+.upload-icon{color:#1e3a52;flex:none}
+.upload-guide-text{margin:0;color:#1e3a52;font-size:15px;font-weight:600;line-height:1.35}
+#tool .upload-primary-btn{min-height:48px;height:48px;padding:0 28px;margin-top:5px;background:#1e3a52!important;color:#fff!important;border:0;border-radius:8px;font-size:15px;font-weight:700;line-height:1;opacity:1!important;box-shadow:0 2px 4px rgba(30,58,82,.16)}
+#tool .upload-primary-btn:hover{background:#152b40!important;color:#fff!important}
+#tool .upload-primary-btn:focus-visible{outline:3px solid #15803d;outline-offset:3px}
+.upload-specs{display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:6px;margin-top:8px;color:#334e68;font-size:12px;line-height:1.3;white-space:nowrap}
+.pdf-spec-icon{flex:none}
+.upload-spec-sep{color:#829ab1}
+#tool .upload-trust-line{display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:6px;margin:8px 0 0;color:#15803d;font-size:clamp(10px,2.85vw,13px);font-weight:500;line-height:1.35;white-space:nowrap;max-width:none}
+#tool .upload-trust-line svg{flex:none}
+#tool .tool-action-row{margin-top:6px;min-height:0;justify-content:center}
+#tool .workbench-empty{padding:10px 12px!important;margin-top:8px}
+#tool .workbench-empty p{margin:4px 0 0;font-size:13px;line-height:1.35}
+@media(max-width:600px){#tool .upload-area{min-height:210px;padding:58px 10px 12px}#tool .upload-mode-switch{top:8px;right:8px}#tool .upload-mode-btn{padding:6px 10px}.upload-guide-text{font-size:14px}.upload-specs{gap:5px;font-size:11.5px}}
+
+/* 30.5s product demo sits below the fold in a responsive 16:9 frame. */
+.statement-demo-section{margin-top:24px;padding:0 16px 56px}
+.statement-demo-inner{max-width:960px;margin:0 auto}
+.statement-demo-inner h2{margin:0 0 14px;color:#1e3a52;font-size:clamp(20px,2.2vw,28px);line-height:1.2;text-align:center}
+.statement-demo-frame{width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#0f172a;border:1px solid #cbd5e1}
+.statement-demo-frame video{display:block;width:100%;height:100%;border:0}

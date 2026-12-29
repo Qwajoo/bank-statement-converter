@@ -23,6 +23,7 @@ type Account = {
 };
 const base = { lane: "free", input_source: "own_file" };
 const paywallErrors = ["unauthorized", "plan_required", "quota_exceeded", "file_limit"];
+const MAX_FILE_BYTES = 10 * 1024 * 1024;
 async function api(path: string, body?: unknown) {
   const r = await fetch(
     path,
@@ -119,7 +120,7 @@ export function StatementTool(_: { s?: UiStrings }) {
     >([]),
     [use, setUse] = useState("skipped"),
     [settingsApplied, setSettingsApplied] = useState(false),
-    [hasStarted, setHasStarted] = useState(false);
+    [uploadMode, setUploadMode] = useState<"single" | "bulk">("single");
   const documentPassword = useRef("");
   const paidResult = useRef(false);
   const freeJob = useRef(crypto.randomUUID());
@@ -131,7 +132,6 @@ export function StatementTool(_: { s?: UiStrings }) {
   });
   const [batchIndex, setBatchIndex] = useState(0);
   const input = useRef<HTMLInputElement>(null),
-    demoVideo = useRef<HTMLVideoElement>(null),
     epoch = useRef(0),
     jobEnded = useRef(true),
     started = useRef(0),
@@ -227,6 +227,11 @@ export function StatementTool(_: { s?: UiStrings }) {
     clear();
     if (f.some((x) => !x.name.toLowerCase().endsWith(".pdf"))) {
       setMessage("Choose a readable PDF statement.");
+      setState("error");
+      return;
+    }
+    if (f.some((x) => x.size > MAX_FILE_BYTES)) {
+      setMessage("Choose a PDF up to 10MB.");
       setState("error");
       return;
     }
@@ -650,6 +655,7 @@ export function StatementTool(_: { s?: UiStrings }) {
           ? "logged-in-free"
           : "anonymous";
   return (
+    <>
     <section
       id="tool"
       data-clarity-mask="true"
@@ -671,57 +677,98 @@ export function StatementTool(_: { s?: UiStrings }) {
             </span>
           )}
         </div>
-        <p className="tool-helper-line" style={{ margin: "0 0 12px" }}>Convert PDF bank statements to CSV or XLSX locally in your browser.</p>
+        <p className="tool-helper-line tool-subtitle">Convert PDF bank statements to CSV or XLSX locally in your browser.</p>
         <div className="tool-shell">
           <input
             ref={input}
             type="file"
             accept="application/pdf,.pdf"
             multiple
+            data-max-bytes={MAX_FILE_BYTES}
             hidden
             onChange={(e) => choose(e.target.files)}
           />
-          <div
-            className="upload-area"
-            role="button"
-            tabIndex={0}
-            aria-label="Choose PDF"
-            onClick={() => input.current?.click()}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                input.current?.click();
-              }
-            }}
-            onDragOver={(e) => e.preventDefault()}
-            onDrop={(e) => {
-              e.preventDefault();
-              choose(e.dataTransfer.files);
-            }}
-          >
-            <div className="upload-copy">
-              <span className="upload-label">
-                {files.length
-                  ? files.map((f) => f.name).join(", ")
-                  : "Choose PDF"}
-              </span>
-              <span className="upload-sub">
-                Drop a text-based PDF bank statement here, or click to select
-                from your device.
-              </span>
+          <div className="upload-dropzone-wrap">
+            <div className="upload-mode-switch" role="group" aria-label="Single | Bulk">
+              <button
+                type="button"
+                className={"upload-mode-btn" + (uploadMode === "single" ? " is-active" : "")}
+                aria-pressed={uploadMode === "single"}
+                onClick={() => setUploadMode("single")}
+              >
+                Single
+              </button>
+              <span className="upload-mode-divider" aria-hidden="true">|</span>
+              <button
+                type="button"
+                className={"upload-mode-btn" + (uploadMode === "bulk" ? " is-active" : "")}
+                aria-pressed={uploadMode === "bulk"}
+                onClick={() => setUploadMode("bulk")}
+              >
+                Bulk
+              </button>
             </div>
-            <span className="upload-trigger-chip">Choose PDF</span>
-          </div>
-          <div className="tool-action-row">
-            <button
-              className="btn btn-primary"
-              aria-disabled={!files.length || state === "processing"}
-              onClick={() => {
-                if (state !== "processing") void run();
+            <div
+              className="upload-area"
+              role="button"
+              tabIndex={0}
+              aria-label="Upload PDF statement"
+              onClick={(e) => {
+                if ((e.target as HTMLElement).closest("button")) return;
+                input.current?.click();
+              }}
+              onKeyDown={(e) => {
+                if (e.target !== e.currentTarget) return;
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  input.current?.click();
+                }
+              }}
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={(e) => {
+                e.preventDefault();
+                choose(e.dataTransfer.files);
               }}
             >
-              Convert statement
-            </button>
+              <div className="upload-center">
+                <svg className="upload-icon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M12 16V4" />
+                  <path d="m7 9 5-5 5 5" />
+                  <path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" />
+                </svg>
+                <p className="upload-guide-text">Click to upload or drag and drop</p>
+                <button
+                  type="button"
+                  className="btn btn-primary upload-primary-btn"
+                  aria-disabled={state === "processing"}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (state !== "processing") void run();
+                  }}
+                >
+                  Convert statement
+                </button>
+              </div>
+              <div className="upload-specs">
+                <svg className="pdf-spec-icon" width="18" height="20" viewBox="0 0 18 20" fill="none" aria-hidden="true">
+                  <path d="M2 1h9l5 5v13H2V1Z" fill="#ffffff" stroke="#334e68" strokeWidth="1.4" />
+                  <path d="M11 1v5h5" stroke="#334e68" strokeWidth="1.4" />
+                  <text x="3.2" y="15.5" fontSize="5.2" fontWeight="700" fill="#b42318">PDF</text>
+                </svg>
+                <span>Supported format: Text-based PDF</span>
+                <span className="upload-spec-sep" aria-hidden="true">·</span>
+                <span>Up to 10MB</span>
+              </div>
+            </div>
+          </div>
+          <p className="upload-trust-line">
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <circle cx="10" cy="10" r="9" fill="#15803d" />
+              <path d="m6 10.2 2.5 2.5L14 7.5" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            <span>Processed locally in your browser — files never leave your device</span>
+          </p>
+          <div className="tool-action-row">
             {files.length > 0 && (
               <button className="link-quiet" onClick={clear}>
                 Clear file
@@ -1235,42 +1282,23 @@ export function StatementTool(_: { s?: UiStrings }) {
           )}
 
         </div>
-        <figure className="statement-demo" aria-labelledby="statement-demo-caption">
-          <div className="statement-demo-media">
-            <video
-              ref={demoVideo}
-              controls={hasStarted}
-              muted
-              loop
-              playsInline
-              preload="none"
-              poster="/demo/bank-statement-converter-demo-poster.webp"
-              aria-describedby="statement-demo-caption"
-            >
-              <source src="/demo/bank-statement-converter-demo.mp4" type="video/mp4" />
-              Your browser does not support embedded video.
-            </video>
-            {!hasStarted && (
-              <button
-                type="button"
-                className="statement-demo-play"
-                aria-label="Play demo video"
-                onClick={() => {
-                  const video = demoVideo.current;
-                  if (!video) return;
-                  setHasStarted(true);
-                  void video.play();
-                }}
-              >
-                <span aria-hidden="true">▶</span>
-              </button>
-            )}
-          </div>
-          <figcaption id="statement-demo-caption">
-            See the browser-local conversion flow in a short demo.
-          </figcaption>
-        </figure>
       </div>
     </section>
+    <section className="statement-demo-section" aria-labelledby="statement-demo-title">
+      <div className="statement-demo-inner">
+        <h2 id="statement-demo-title">See how it works in 30 seconds</h2>
+        <div className="statement-demo-frame">
+          <video
+            controls
+            playsInline
+            preload="metadata"
+            src="/media/bank-demo-v2.mp4"
+            poster="/demo/bank-statement-converter-demo-poster.webp"
+            aria-label="30 second bank statement converter demonstration"
+          />
+        </div>
+      </div>
+    </section>
+    </>
   );
 }
