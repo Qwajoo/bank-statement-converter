@@ -29,10 +29,12 @@ const tags: AnalyticsConfig = {
   },
 };
 
-function isOptionalAnalyticsExcluded(pathname: string, search: string, hash: string) {
+function isOptionalAnalyticsExcluded(pathname: string, search: string, hash: string, allowHome = false) {
   if (search || hash) return true;
   const path = pathname.toLowerCase();
-  if (path === "/" || /^(?:\/[a-z]{2}(?:-[a-z]{2})?)?\/contact(?:\/|$)/.test(path)) return true;
+  if (path === "/api" || path.startsWith("/api/")) return true;
+  if (path === "/") return !allowHome;
+  if (/^(?:\/[a-z]{2}(?:-[a-z]{2})?)?\/contact(?:\/|$)/.test(path)) return true;
   if (/(?:^|\/)(?:login|sign-in|signin|auth|account|accounts|dashboard|admin|checkout|billing|payment|pay|upload)(?:\/|$)/.test(path)) return true;
   return /(?:^|\/)[^/]*(?:converter|convert|pdf-to-excel|pdf-to-csv|statement-tool)[^/]*(?:\/|$)/.test(path);
 }
@@ -52,7 +54,7 @@ export default function AnalyticsTags() {
     const consentEvent = "bsc-analytics-consent-changed";
 
     function append(name: string, src: string, attributes: Record<string, string> = {}) {
-      if (document.head.querySelector(`script[data-site-analytics="${name}"]`)) return;
+      if (document.querySelector(`script[data-site-analytics="${name}"]`)) return;
       const script = document.createElement("script");
       script.src = src;
       script.async = true;
@@ -80,7 +82,15 @@ export default function AnalyticsTags() {
         analyticsWindow.bscClarityActive = false;
         return;
       }
-      if (isOptionalAnalyticsExcluded(window.location.pathname, window.location.search, window.location.hash)) return;
+      // Explicit opt-in in this tab also covers the home conversion page; a
+      // passively restored localStorage choice alone keeps home recording off.
+      let allowHome = false;
+      try {
+        allowHome = sessionStorage.getItem("bsc-analytics-session-granted") === "1";
+      } catch {
+        allowHome = false;
+      }
+      if (isOptionalAnalyticsExcluded(window.location.pathname, window.location.search, window.location.hash, allowHome)) return;
 
       try {
         const [geoResponse, sessionResponse] = await Promise.all([
@@ -100,13 +110,13 @@ export default function AnalyticsTags() {
           session?.user
         ) return;
         if (localStorage.getItem("bsc-analytics-consent-v1") !== "granted") return;
-        if (isOptionalAnalyticsExcluded(window.location.pathname, window.location.search, window.location.hash)) return;
+        if (isOptionalAnalyticsExcluded(window.location.pathname, window.location.search, window.location.hash, allowHome)) return;
       } catch {
         // Geography/session/network failures fail closed.
         return;
       }
 
-      if (tags.ga4 && !document.head.querySelector('script[data-site-analytics="ga4"]')) {
+      if (tags.ga4 && !document.querySelector('script[data-site-analytics="ga4"]')) {
         analyticsWindow.dataLayer = analyticsWindow.dataLayer || [];
         analyticsWindow.gtag = function () { analyticsWindow.dataLayer!.push(arguments); };
         analyticsWindow.gtag("js", new Date());
@@ -124,7 +134,7 @@ export default function AnalyticsTags() {
         analyticsWindow.bscClarityActive = true;
         append("clarity", `https://www.clarity.ms/tag/${tags.clarity}`);
       }
-      if (tags.gtm && !document.head.querySelector('script[data-site-analytics="gtm"]')) {
+      if (tags.gtm && !document.querySelector('script[data-site-analytics="gtm"]')) {
         analyticsWindow.dataLayer = analyticsWindow.dataLayer || [];
         analyticsWindow.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
         append("gtm", `https://www.googletagmanager.com/gtm.js?id=${tags.gtm}`);
