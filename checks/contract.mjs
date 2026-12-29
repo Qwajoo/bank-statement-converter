@@ -11,7 +11,20 @@ const result={signatureValid:true,signatureInvalidRejected:true,staleRejected:tr
 const pair=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']);env.PERMIT_PRIVATE_JWK=JSON.stringify(await crypto.subtle.exportKey('jwk',pair.privateKey));
 const action=(path,b,user={user_id:'user-test'})=>usage(new Request('http://localhost/api/entitlements/'+path,{method:'POST',headers:{Origin:'http://localhost','Content-Type':'application/json'},body:JSON.stringify(b)}),env,user);
 const payload={action:'qbo',pages:1,files:1,idempotency_key:'quota-test-1'};let response=await action('reserve',payload);assert.equal(response.status,200);const permit=(await response.json()).data;response=await action('reserve',payload);assert.equal((await response.json()).data.reservationId,permit.reservationId);assert.equal((await action('commit',{reservationId:permit.reservationId},{user_id:'other-user'})).status,404);assert.equal((await action('commit',{reservationId:permit.reservationId})).status,200);assert.equal((await action('commit',{reservationId:permit.reservationId})).status,200);assert.equal((await action('reserve',{...payload,pages:200,idempotency_key:'too-many-pages'})).status,429);assert.equal((await action('reserve',{...payload,action:'batch',files:21,idempotency_key:'over-batch-limit'})).status,429);
-result.quotaReservation=true;result.crossAccountBlocked=true;result.commitReplaySafe=true;result.batchLimitBlocked=true;fs.writeFileSync('implementation-evidence/v3/payment-results.json',JSON.stringify(result,null,2));
+result.quotaReservation=true;result.crossAccountBlocked=true;result.commitReplaySafe=true;result.batchLimitBlocked=true;
+const freeUser={user_id:'free-export-user'};
+const freeReserve=async body=>{const r=await action('reserve',{action:'convert',pages:1,files:1,...body},freeUser);return {status:r.status,body:await r.json()}};
+const freeEntitlements=await (await usage(new Request('http://localhost/api/entitlements'),env,freeUser)).json();
+assert.equal(freeEntitlements.data.plan,'free');assert.equal(freeEntitlements.data.limit,1);assert.equal(freeEntitlements.data.remaining,1);
+for(const paidAction of ['qbo','ofx','report']){const denied=await freeReserve({action:paidAction,idempotency_key:'free-paid-'+paidAction});assert.equal(denied.status,403);assert.equal(denied.body.reason,'upgrade_required');assert.equal(denied.body.upgrade_required,true);}
+const overPage=await freeReserve({pages:2,idempotency_key:'free-two-pages'});assert.equal(overPage.status,429);assert.equal(overPage.body.reason,'upgrade_required');
+const bulk=await freeReserve({action:'batch',files:2,pages:2,idempotency_key:'free-bulk-denied'});assert.equal(bulk.status,403);assert.equal(bulk.body.reason,'upgrade_required');
+const freeOk=await freeReserve({idempotency_key:'free-one-page-export'});assert.equal(freeOk.status,200);
+assert.equal((await action('commit',{reservationId:freeOk.body.data.reservationId},freeUser)).status,200);
+const secondPage=await freeReserve({idempotency_key:'free-second-export'});assert.equal(secondPage.status,429);assert.equal(secondPage.body.reason,'upgrade_required');
+const freeAfter=await (await usage(new Request('http://localhost/api/entitlements'),env,freeUser)).json();assert.equal(freeAfter.data.remaining,0);
+result.freeDailyExportLimit=1;result.freePaidFormatsRequireUpgrade=true;result.freeBulkRequiresUpgrade=true;
+fs.writeFileSync('implementation-evidence/v3/payment-results.json',JSON.stringify(result,null,2));
 
 // Local SDK transport fixture: no request leaves this process.
 const approved=JSON.parse(fs.readFileSync('config/approved.json','utf8'));

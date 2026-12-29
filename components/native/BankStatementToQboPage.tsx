@@ -10,8 +10,8 @@ import {renderCopy} from '@/components/site/Copy';
 // screen on desktop and mobile, so the CSV download is the first half of the
 // workflow and the single link to /csv-to-qbo-converter/ finishes it as a QBO
 // file. Answers, the worked example and the FAQ sit below the tool and come
-// from content/guides/bank-statement-to-qbo.json. The free allowance
-// (~5 pages/day) and the paused paid-format state are carried by StatementTool
+// from content/guides/bank-statement-to-qbo.json. The 1 page/day free CSV/XLSX
+// export allowance and the paid-format upgrade flow are carried by StatementTool
 // and the pricing page; this page changes neither.
 
 const EXAMPLE_ROWS = [
@@ -72,7 +72,7 @@ export default function BankStatementToQboPage({content,config}:NativeRouteProps
     <SiteHeader config={config}/>
     <main id="main">
       <HeroTool title={content.h1}>
-        <p className="tool-helper-line">Pick a text-based PDF statement, convert it locally, download CSV, then finish as QBO on the next page.</p>
+        <p className="tool-helper-line">Convert and preview free; download CSV within the 1 page/day free allowance, then finish as QBO with paid options on the next page.</p>
         <StatementTool s={t}/>
       </HeroTool>
       {content.sections.map(s=>

@@ -1,11 +1,74 @@
 {
-  "title": "Pricing \u2014 Bank Statement Converter",
-  "description": "Start free locally at 5 pages/day, buy a $10 200-page pack valid 12 months, or choose Plus ($15/mo, $150/yr) and Studio ($29/mo, $290/yr).",
+  "title": "Pricing — Bank Statement Converter",
+  "description": "Start free locally at 1 page/day, buy a $10 200-page pack valid 12 months, or choose Plus ($15/mo, $150/yr) and Studio ($29/mo, $290/yr).",
   "h1": "Simple pricing for every reconciliation",
-  "heroText": "Free 5 pages/day, a 200-page pack, Plus, or Studio.",
+  "heroText": "Free CSV and XLSX export for 1 page/day, plus a $10 200-page pack, Plus, or Studio for paid formats and larger workloads.",
   "ctas": [],
-  "sections": [],
-  "faq": [],
+  "sections": [
+    {
+      "id": "free-allowance",
+      "title": "What stays free and what is paid",
+      "body": "You can upload a full text-based PDF and preview all extracted results online for free. Free CSV and XLSX exports are limited to 1 page/day. Download QBO, Download OFX and Download review report are paid formats; clicking them without paid access opens an upgrade card explaining what you unlock, with the $10 200-page pack and subscription options. Exports beyond 1 page/day and Bulk batch work are also paid and follow the same upgrade path."
+    },
+    {
+      "id": "plans-and-packs",
+      "title": "Plans and page packs",
+      "body": "Choose a one-time page pack or a monthly or yearly subscription. Prices and plan tiers are shown below before you go to checkout.",
+      "items": [
+        {
+          "title": "Free",
+          "body": "Full PDF upload and online preview at no cost, with CSV and XLSX exports up to 1 page/day."
+        },
+        {
+          "title": "200-page pack",
+          "body": "$10 for 200 pages, valid for 12 months. A one-time option for paid export formats and additional export volume without a subscription."
+        },
+        {
+          "title": "Plus",
+          "body": "$15/mo monthly or $150/yr billed yearly. A subscription option for regular statement work and paid export formats."
+        },
+        {
+          "title": "Studio",
+          "body": "$29/mo monthly or $290/yr billed yearly. A higher-tier subscription option for heavier statement workloads and paid export formats."
+        }
+      ]
+    },
+    {
+      "id": "faq",
+      "title": "Pricing FAQ",
+      "body": "Answers about the 1 page/day free export allowance, paid formats and billing."
+    }
+  ],
+  "faq": [
+    {
+      "question": "What is included in the free tier?",
+      "answer": "Uploading a full text-based PDF and previewing all extracted results online are free. Free CSV and XLSX downloads are limited to 1 page/day."
+    },
+    {
+      "question": "Which exports are paid?",
+      "answer": "QBO, OFX and the review report are paid formats. Bulk batch exports and free CSV/XLSX exports above 1 page/day are also paid. When you are not on a paid plan, selecting one of these opens a friendly upgrade card with pack and subscription options instead of an error banner."
+    },
+    {
+      "question": "What does the $10 200-page pack include?",
+      "answer": "The $10 pack adds 200 pages valid for 12 months and is a one-time purchase alternative to a subscription for paid exports and larger workloads."
+    },
+    {
+      "question": "How much are Plus and Studio?",
+      "answer": "Plus is $15/mo or $150/yr, and Studio is $29/mo or $290/yr. Yearly billing charges the full yearly total at checkout."
+    },
+    {
+      "question": "How is yearly billing charged?",
+      "answer": "The full yearly total is charged at checkout, rather than collected in monthly instalments."
+    },
+    {
+      "question": "How do I cancel?",
+      "answer": "Request cancellation through support, identifying the subscription. Cancellation stops future renewal; it does not itself request a refund."
+    },
+    {
+      "question": "How do I request a refund?",
+      "answer": "Follow the refunds and cancellation policy and describe the billing or service issue. Mandatory consumer rights are unaffected."
+    }
+  ],
   "schema": {
     "@context": "https://schema.org",
     "@graph": [
@@ -17,6 +80,22 @@
       {
         "@type": "FAQPage",
         "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What is included in the free tier?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Full PDF upload and online preview are free, and CSV and XLSX exports are free up to 1 page/day."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which exports are paid?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "QBO, OFX and review report downloads are paid formats, as are bulk exports and CSV/XLSX exports beyond 1 page/day."
+            }
+          },
           {
             "@type": "Question",
             "name": "How is yearly billing charged?",
