@@ -50,8 +50,34 @@ export function decimal(n: bigint) {
 // transactions, so they are skipped before amount parsing and never appended
 // to a previous row's description.
 function isBalanceLine(text: string) {
-  return /\bopening\b|\bclosing\b|\bbalance\b|\bprevious\s+balance\b|\bnew\s+balance\b|\bbrought\s+forward\b|\bcarried\s+forward\b|\bb\/f(?:wd)?\b|\bc\/d\b|\bc\/f(?:wd)?\b/i.test(
+  return /\bopening\b|\bclosing\b|\bbalance\b|\bprevious\s+balance\b|\bnew\s+balance\b|\bbrought\s+forward\b|\bcarried\s+forward\b|\bb\/(?:f)(?:wd)?\b|\bc\/d\b|\bc\/f(?:wd)?\b/i.test(
     text,
+  );
+}
+const dateSource =
+  "(?:\\d{4}-\\d{2}-\\d{2}|\\d{1,2}[\\/-]\\d{1,2}(?:[\\/-]\\d{2,4})?|\\d{1,2}\\s+[A-Za-z]{3}(?:\\s+\\d{4})?)";
+const rowStartPattern = new RegExp(`^(${dateSource})\\s+(.+)`);
+const trailingPostDatePattern = new RegExp(`^${dateSource}\\s+`);
+function isCreditCardPaymentToken(raw: string) {
+  const token = raw.trim().toUpperCase();
+  return (
+    token.startsWith("(") ||
+    token.startsWith("-") ||
+    token.endsWith("-") ||
+    /CR$/.test(token)
+  );
+}
+function isPageHeaderLine(text: string) {
+  return (
+    /^\s*(?:page\s*\d+(?:\s*(?:of|\/)\s*\d+)?|\d+\s*(?:of|\/)\s*\d+|\d{1,3})\s*$/i.test(
+      text,
+    ) ||
+    /\bbank\b|\bcredit\s+card\b|\baccount\b|\bacct\b|\ba\/c\b|\bcard\s+(?:number|no|ending)\b|\bstatement\s+period\b/i.test(
+      text,
+    ) ||
+    (/\b(?:description|details|particulars)\b/i.test(text) &&
+      /\b(?:amount|date|debit|credit|post)\b/i.test(text)) ||
+    /\b(?:post|posting|transaction|trans)\s+date\b/i.test(text)
   );
 }
 export function parseStatement(lines: SourceLine[]): Transaction[] {
@@ -65,38 +91,58 @@ export function parseStatement(lines: SourceLine[]): Transaction[] {
   const year = header.match(/\b20\d{2}\b/)?.[0];
   const hasBalanceHeading = /\bbalance\b/i.test(header);
   const hasDebitCreditHeading = /\bdebit\b[\s\S]*\bcredit\b/i.test(header);
+  const isCreditCard =
+    /credit\s+card|card\s+statement|minimum\s+payment|payment\s+due|credit\s+limit/i.test(
+      header,
+    );
+  const firstTxnOnPage = new Map<number, number>();
+  lines.forEach((l, i) => {
+    if (
+      !firstTxnOnPage.has(l.page) &&
+      rowStartPattern.test(l.text.trim()) &&
+      !isBalanceLine(l.text)
+    )
+      firstTxnOnPage.set(l.page, i);
+  });
   const beginText = lines.find((l) =>
-    /beginning balance|opening balance|balance brought forward/i.test(l.text),
+    /beginning\s+balance|opening\s+balance|previous\s+balance|balance\s+brought\s+forward/i.test(
+      l.text,
+    ),
   )?.text;
   const begin = beginText ? amountMatches(beginText).at(-1)?.[1] : undefined;
   let previous = begin ? cents(begin) : null;
-  for (const line of lines) {
-    const m = line.text
-      .trim()
-      .match(
-        /^(\d{4}-\d{2}-\d{2}|\d{1,2}[\/-]\d{1,2}(?:[\/-]\d{2,4})?|\d{1,2}\s+[A-Za-z]{3}(?:\s+\d{4})?)\s+(.+)$/,
-      );
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const m = line.text.trim().match(rowStartPattern);
     if (!m) {
+      const last = rows.at(-1);
+      if (!last || !line.text.trim() || isBalanceLine(line.text)) continue;
+      const firstTxn = firstTxnOnPage.get(line.page);
       if (
-        rows.length &&
-        line.text.trim() &&
-        !isBalanceLine(line.text) &&
+        line.page !== last.page &&
+        ((firstTxn !== undefined && i < firstTxn) ||
+          isPageHeaderLine(line.text))
+      )
+        continue;
+      if (
         !/balance|statement|account|page|date|debit|credit|total/i.test(
           line.text,
         ) &&
         !/[\d,.]+\.\d{2}/.test(line.text)
       ) {
-        rows[rows.length - 1].description += " " + line.text.trim();
-        rows[rows.length - 1].snippet += "\n" + line.text;
+        last.description += " " + line.text.trim();
+        last.snippet += "\n" + line.text;
       }
       continue;
     }
     if (isBalanceLine(line.text)) continue;
-    const nums = amountMatches(m[2]);
+    // Strip a leading Post Date when the row carries Transaction Date + Post Date.
+    const body = m[2].replace(trailingPostDatePattern, "");
+    const nums = amountMatches(body);
     if (!nums.length) {
       rows.push({
         date: m[1],
-        description: m[2],
+        description: body,
         debit: "0.00",
         credit: "0.00",
         balance: null,
@@ -106,9 +152,9 @@ export function parseStatement(lines: SourceLine[]): Transaction[] {
       });
       continue;
     }
-    const columns = nums.length >= 3 ? nums.slice(-3) : nums,
-      flags: string[] = [];
-    const description = m[2].slice(0, columns[0].index).trim();
+    const columns = nums.length >= 3 ? nums.slice(-3) : nums;
+    const flags: string[] = [];
+    const description = body.slice(0, columns[0].index).trim();
     if (isBalanceLine(description)) continue;
     const parsed = columns.map((n) => amountInfo(n[1]));
     let debit = "0.00",
@@ -138,6 +184,10 @@ export function parseStatement(lines: SourceLine[]): Transaction[] {
           direction = change < 0n ? "debit" : "credit";
         }
       }
+      if (balanceValue === null && isCreditCard)
+        direction = isCreditCardPaymentToken(columns[0][1])
+          ? "credit"
+          : "debit";
       if (direction === null)
         direction = /deposit|salary|refund|credit|interest/i.test(description)
           ? "credit"
@@ -180,15 +230,22 @@ export function balanceCheck(lines: SourceLine[], rows: Transaction[]) {
     return l ? amountMatches(l.text).at(-1)?.[1] : undefined;
   };
   const opening = find(
-      /beginning balance|opening balance|balance brought forward/i,
+      /beginning\s+balance|opening\s+balance|previous\s+balance|balance\s+brought\s+forward/i,
     ),
-    closing = find(/closing balance|ending balance|balance carried forward/i);
+    closing = find(
+      /closing\s+balance|ending\s+balance|new\s+balance|balance\s+carried\s+forward/i,
+    );
   if (!opening || !closing) return "Balance check unavailable";
   try {
+    const text = lines.map((l) => l.text).join("\n");
+    const liability =
+      /credit\s+card|minimum\s+payment|payment\s+due|credit\s+limit/i.test(text);
+    const net = rows.reduce(
+      (s, r) => s + cents(r.credit) - cents(r.debit),
+      0n,
+    );
     const difference =
-      cents(opening) +
-      rows.reduce((s, r) => s + cents(r.credit) - cents(r.debit), 0n) -
-      cents(closing);
+      cents(opening) + (liability ? -net : net) - cents(closing);
     return difference === 0n
       ? "Balance check: Matched"
       : "Balance difference: " + decimal(difference);
