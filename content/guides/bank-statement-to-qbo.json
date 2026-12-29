@@ -93,7 +93,7 @@
     {
       "id": "related-guides",
       "title": "Related guides and tools",
-      "body": "The [homepage converter](/) is the hub for PDF bank statement to CSV and XLSX conversion, with a [bank statement to Excel walkthrough](/guides/convert-bank-statement-to-excel/) for spreadsheet work. Sibling tools: the [CSV to QBO converter](/csv-to-qbo-converter/) finishes the QBO half of this workflow, [bank statement to QIF](/bank-statement-to-qif/) covers Quicken-style imports, and the [pricing page](/pricing/) explains the free 5-pages-per-day allowance and paid options."
+      "body": "The [homepage converter](/) is the hub for PDF bank statement to CSV and XLSX conversion, with a [bank statement to Excel walkthrough](/guides/convert-bank-statement-to-excel/) for spreadsheet work and a dedicated [PDF bank statement to Excel guide](/guides/pdf-bank-statement-to-excel/) for converting PDF statements into spreadsheets. Sibling tools: the [CSV to QBO converter](/csv-to-qbo-converter/) finishes the QBO half of this workflow, [bank statement to QIF](/bank-statement-to-qif/) covers Quicken-style imports, and the [pricing page](/pricing/) explains the free 5-pages-per-day allowance and paid options."
     }
   ],
   "faq": [
