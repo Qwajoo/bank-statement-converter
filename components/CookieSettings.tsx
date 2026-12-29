@@ -37,6 +37,7 @@ export default function CookieSettings() {
       return;
     }
     if (value === 'granted') {
+      try { sessionStorage.setItem('bsc-analytics-session-granted', '1'); } catch { /* Session flag only records explicit opt-in for this tab. */ }
       setOpen(false);
       window.dispatchEvent(new Event('bsc-analytics-consent-changed'));
     }
