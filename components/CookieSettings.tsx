@@ -14,7 +14,7 @@ export default function CookieSettings() {
         const region = await geo.json();
         if (!geo.ok || typeof region.requiresConsent !== 'boolean' || !region.country) return;
         if (!choice && region.requiresConsent) setOpen(true);
-        // Analytics tags are loaded centrally by AnalyticsTags.tsx (which also honors explicit 'denied' withdrawal).
+        // Analytics tags are loaded centrally by AnalyticsTags.tsx only after an explicit 'granted' choice.
         if (disposed) return;
       } catch { /* Storage, geography and session failures withhold the tag. */ }
     }
