@@ -16,10 +16,11 @@ export async function handleApi(request, env) {
   if (!path.startsWith("/api/")) return null;
   if (path === "/api/geo") return request.method === "GET" ? geoResponse(request) : json({error:"method_not_allowed"},405);
   try {
+    const requestOrigin = request.headers.get("Origin");
     if (
       request.method === "POST" &&
       path !== "/api/pancake/webhook" &&
-      request.headers.get("Origin") !== url.origin
+      (requestOrigin ? requestOrigin !== url.origin : path !== "/api/_site/events")
     )
       return json({ error: "forbidden" }, 403);
     if (path.startsWith("/api/pancake/"))
@@ -39,18 +40,33 @@ export async function handleApi(request, env) {
     )
       return await usage(request, env, await currentSession(request, env));
     if (path === "/api/_site/events" && request.method === "POST") {
-      const b = await request.json();
+      const b = await request.json().catch(() => null);
+      if (!b || typeof b !== "object" || typeof b.name !== "string")
+        return json({ error: "invalid_event" }, 400);
       if (["checkout_started", "purchase"].includes(b.name))
         return json({ error: "server_event_only" }, 403);
-      const props = cleanEvent(b.name, b.props);
+      const props = cleanEvent(
+        b.name,
+        b.props && typeof b.props === "object" ? b.props : {},
+      );
       if (!props) return json({ error: "invalid_event" }, 400);
       const eventPath = cleanEventPath(b.path);
+      if (
+        request.headers.get("x-shipsite-probe") === "1" ||
+        request.headers.has("x-shipsite-qa-visit")
+      )
+        props.probe = 1;
       if (!env.DB) return json({ error: "configuration_unavailable" }, 503);
+      const id =
+        "evt_" +
+        Array.from(crypto.getRandomValues(new Uint8Array(8)), (n) =>
+          n.toString(16).padStart(2, "0"),
+        ).join("");
       await env.DB.prepare(
         "INSERT INTO shipsite_events(id,name,path,props,sid,created_at) VALUES(?,?,?,?,NULL,?)",
       )
         .bind(
-          crypto.randomUUID(),
+          id,
           b.name,
           eventPath,
           JSON.stringify(props),
