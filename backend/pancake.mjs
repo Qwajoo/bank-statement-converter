@@ -94,11 +94,14 @@ export async function settleVerified(env, order, o, event, paid, revoked) {
     if (paid)
       statements.push(
         env.DB.prepare(
-          "INSERT INTO shipsite_events(id,name,path,props,sid,created_at) SELECT ?,'purchase','/',?,NULL,? WHERE NOT EXISTS(SELECT 1 FROM pancake_orders WHERE id=? AND status='refunded') AND NOT EXISTS(SELECT 1 FROM pancake_events WHERE id=?) AND (?='subscription.renewed' OR NOT EXISTS(SELECT 1 FROM pancake_events WHERE order_id=?))",
+          "INSERT OR IGNORE INTO shipsite_events(id,name,path,props,sid,created_at) SELECT ?,'purchase','/',?,NULL,? WHERE NOT EXISTS(SELECT 1 FROM pancake_orders WHERE id=? AND status='refunded')",
         ).bind(
-          crypto.randomUUID(),
+          "purchase:" + id,
           JSON.stringify({
             offer_id: o.offer_id,
+            plan_id: o.tier,
+            order_id: id,
+            provider: "pancake",
             currency: "USD",
             amount:
               event.eventType === "subscription.renewed"
@@ -107,8 +110,21 @@ export async function settleVerified(env, order, o, event, paid, revoked) {
           }),
           now,
           id,
-          event.eventId,
-          event.eventType,
+        ),
+      );
+    if (paid)
+      statements.push(
+        env.DB.prepare(
+          "INSERT OR IGNORE INTO shipsite_events(id,name,path,props,sid,created_at) SELECT ?,'first_paid_use','/',?,NULL,? WHERE NOT EXISTS(SELECT 1 FROM pancake_orders WHERE id=? AND status='refunded')",
+        ).bind(
+          "first_paid_use:" + id,
+          JSON.stringify({
+            plan_id: o.tier,
+            order_id: id,
+            provider: "pancake",
+            offer_id: o.offer_id,
+          }),
+          now,
           id,
         ),
       );
@@ -140,6 +156,7 @@ export async function pancake(request, env, user) {
           environment: paymentEnvironment(env),
         },
       );
+      if (!event || typeof event !== "object") throw new Error("invalid_webhook");
     } catch {
       return json({ error: "invalid_signature" }, 401);
     }
@@ -243,12 +260,15 @@ export async function pancake(request, env, user) {
     .bind(session.sessionId || session.id || id, id)
     .run();
   await env.DB.prepare(
-    "INSERT INTO shipsite_events(id,name,path,props,sid,created_at) VALUES(?,'checkout_started','/pricing/',?,NULL,?)",
+    "INSERT OR IGNORE INTO shipsite_events(id,name,path,props,sid,created_at) VALUES(?,'checkout_started','/pricing/',?,NULL,?)",
   )
     .bind(
-      crypto.randomUUID(),
+      "checkout_started:" + id,
       JSON.stringify({
         offer_id: o.offer_id,
+        plan_id: o.tier,
+        order_id: id,
+        provider: "pancake",
         moment: "pricing",
         currency: "USD",
         source,

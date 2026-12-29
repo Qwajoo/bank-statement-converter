@@ -89,6 +89,7 @@ function tool() {
 for (const first of ['Download CSV', 'Download XLSX', 'Confirm rows and direction']) {
   const t = tool();
   await t.start();
+  assert.equal(t.count('task_start'), 1);
   assert.equal(t.count('task_complete'), 0);
   await t.click(first);
   assert.equal(t.count('task_complete'), 1, first);
@@ -100,17 +101,24 @@ for (const first of ['Download CSV', 'Download XLSX', 'Confirm rows and directio
   await t.click(first === 'Confirm rows and direction' ? 'Rows and direction confirmed' : 'Confirm rows and direction');
   assert.equal(t.count('task_complete'), 1);
   assert.equal(t.count('review_complete'), 1);
-  assert.deepEqual(t.events.filter(e => e.name === 'export').map(e => e.props.export_kind), ['first', 'additional']);
+  assert.deepEqual(t.events.filter(e => e.name === 'export').map(e => e.props.export_kind), ['first', 'additional', 'additional']);
+  assert.equal(t.count('task_start'), 1);
   assert.equal(t.walls().length, 0);
   await t.start();
   await t.click('Download CSV');
+  assert.equal(t.count('task_start'), 2);
   assert.equal(t.count('task_complete'), 2);
+  assert.equal(t.events.filter(e => e.name === 'export').map(e => e.props.export_kind).at(-1), 'first');
+  assert.ok(t.events.every(e => !('filename' in (e.props || {})) && !('file_name' in (e.props || {}))));
+  assert.equal(t.events.filter(e => e.name === 'task_failed' || e.name === 'task_failure').length, 0);
 }
 const retry = tool();
 await retry.start(); retry.failExport = true;
 await retry.click('Download XLSX');
+assert.equal(retry.count('task_start'), 1);
 assert.equal(retry.count('task_complete'), 0);
-assert.equal(retry.count('task_failed'), 1);
+assert.equal(retry.count('task_error'), 1);
+assert.equal(retry.count('task_failed'), 0);
 assert.equal(retry.downloads, 0);
 retry.failExport = false;
 await retry.click('Download CSV');
@@ -124,8 +132,12 @@ await confirmRetry.click('Confirm rows and direction');
 assert.equal(confirmRetry.count('task_complete'), 1);
 for (const mode of ['empty', 'error']) {
   const t = tool(); t.readMode = mode; await t.start();
+  assert.equal(t.count('task_start'), 1);
   assert.equal(t.count('task_complete'), 0);
-  assert.equal(t.count('task_failed'), 1);
+  assert.equal(t.count('task_error'), 1);
+  assert.equal(t.count('task_failed'), 0);
+  assert.equal(t.count('task_failure'), 0);
+  assert.ok(t.events.every(e => !('filename' in (e.props || {}))));
   assert.equal(t.walls().length, 0);
 }
 const quota = tool(); quota.pages = 6; await quota.start();
@@ -139,6 +151,7 @@ await unavailable.start(); assert.equal(unavailable.walls().length, 0);
 for (const name of ['task_failed', 'task_failure']) {
   assert.equal(eventAliases[name], 'task_error');
   assert.equal(cleanEvent(name, { stage: 'read', reason_code: 'unreadable', filename: 'private.pdf' }).reason_code, 'unreadable');
+  assert.deepEqual(cleanEvent('task_error', { reason: 'unreadable', filename: 'private.pdf' }), { reason: 'unreadable' });
   const timers = [], sent = [], module = { exports: {} };
   const window = { location: { href: 'http://localhost/', pathname: '/' }, navigator: {}, setTimeout: callback => timers.push(callback), addEventListener() {}, fetch: async (...args) => { sent.push(args); return { body: { cancel() {} } }; } };
   vm.runInNewContext(compile(fs.readFileSync('lib/shipsite-events.ts', 'utf8')), {
@@ -174,4 +187,6 @@ assert.equal(reported.length, 0);
 visible = true; funnel.refresh(); funnel.refresh(); visible = false; funnel.refresh(); visible = true; funnel.refresh();
 assert.equal(reported.length, 1);
 assert.equal(reported[0].name, 'paywall_shown');
+assert.equal(reported[0].props.offer_id, 'pack_200_once_v2');
+assert.ok(reported[0].props.plan_id);
 console.log('Native completion/export/retry, empty/error isolation, real paywalls, alias dedupe and visibility passed');
