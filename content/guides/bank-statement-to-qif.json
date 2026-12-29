@@ -23,7 +23,7 @@
     {
       "id": "direct-answer",
       "title": "The short answer",
-      "body": "Choose a text-based PDF bank statement below and press Convert statement — the parser runs entirely in your browser, so the file and its transactions are never uploaded. Review the extracted rows against the original, then download CSV or Excel and follow your destination's QIF import route. The free allowance is about 5 pages per day; larger files can use the paid page pack from the pricing page. If you need a spreadsheet-focused walkthrough instead, the [bank statement to Excel guide](/guides/convert-bank-statement-to-excel/) covers that step by step."
+      "body": "Choose a text-based PDF bank statement below and press Convert statement — the parser runs entirely in your browser, so the file and its transactions are never uploaded. Review the extracted rows against the original, then download CSV or Excel and follow your destination's QIF import route. The free allowance is about 5 pages per day; larger files can use the paid page pack from the pricing page. If you need a spreadsheet-focused walkthrough instead, the [bank statement to Excel guide](/guides/convert-bank-statement-to-excel/) covers that step by step, and our [PDF bank statement to Excel guide](/guides/pdf-bank-statement-to-excel/) explains the PDF-to-spreadsheet conversion in more detail."
     },
     {
       "id": "how-it-works",
