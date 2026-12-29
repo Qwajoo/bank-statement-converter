@@ -43,7 +43,7 @@ export async function handleApi(request, env) {
       const b = await request.json().catch(() => null);
       if (!b || typeof b !== "object" || typeof b.name !== "string")
         return json({ error: "invalid_event" }, 400);
-      if (["checkout_started", "purchase"].includes(b.name))
+      if (["checkout_started", "checkout_start", "begin_checkout", "purchase", "first_paid_use"].includes(b.name))
         return json({ error: "server_event_only" }, 403);
       const props = cleanEvent(
         b.name,
