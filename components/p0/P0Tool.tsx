@@ -4,7 +4,6 @@ import { useRef, useState } from "react";
 import PdfSource from "../PdfSource";
 import {
   readStatement,
-  statementPages,
   balanceCheck,
   csvBytes,
   cents,
@@ -12,8 +11,8 @@ import {
   type SourceLine,
 } from "@/lib/statement-engine";
 import { xlsxBytes } from "@/lib/statement-xlsx";
-import config from "@/config/approved.json";
 import { event } from "@/lib/aggregate";
+import { UpgradeCard } from "../Paywall";
 
 export type P0Format = "xlsx" | "csv";
 
@@ -51,7 +50,7 @@ type Usability = {
 const EDITABLE = ["date", "description", "debit", "credit", "balance"] as const;
 type EditableKey = (typeof EDITABLE)[number];
 
-const dailyQuota = config.tiers[0].entitlements.daily_page_quota!;
+const FREE_DAILY_EXPORT_PAGES = 1;
 
 function api(path: string, body?: unknown) {
   return fetch(
@@ -166,6 +165,7 @@ export default function P0Tool({
   const [dateFormat, setDateFormat] = useState("iso");
   const [exported, setExported] = useState<Exported | null>(null);
   const [usability, setUsability] = useState<Usability | null>(null);
+  const [upgradeOpen, setUpgradeOpen] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const documentPassword = useRef("");
   const freeJob = useRef(crypto.randomUUID());
@@ -322,28 +322,6 @@ export default function P0Tool({
     track("task_start", { route });
     let conversionGrant: { reservationId: string } | undefined;
     try {
-      const expectedPages = await statementPages(file, pwd || undefined);
-      if (epoch.current !== id) return;
-      const usage = readUsage();
-      const day = new Date().toISOString().slice(0, 10);
-      const used = usage?.day === day && Number.isFinite(usage.pages) ? usage.pages! : 0;
-      if (used + expectedPages > dailyQuota) {
-        try {
-          conversionGrant = await permit(
-            "convert",
-            expectedPages,
-            1,
-            await currentUserId(),
-          );
-        } catch {
-          setState("quota");
-          setMessage(
-            "Free daily allowance reached (5 pages/day). Choose another smaller statement, or view paid options to process more pages.",
-          );
-          endJob("failed");
-          return;
-        }
-      }
       const result = await readStatement(
         file,
         (page, total) => {
@@ -435,14 +413,11 @@ export default function P0Tool({
       const stamp = freeJob.current;
       const already = stored?.day === day && Array.isArray(stored.jobs) && stored.jobs.includes(stamp);
       const pages = Math.max(1, progress.total || 1);
-      if (!already && !paidResult.current && used + pages > dailyQuota) {
+      if (!already && !paidResult.current && used + pages > FREE_DAILY_EXPORT_PAGES) {
         try {
           license = await permit("convert", pages, 1, await currentUserId());
         } catch {
-          setState("quota");
-          setMessage(
-            "Free daily allowance reached or paid export requires verification. View paid options; your reviewed rows stay on this device.",
-          );
+          setUpgradeOpen(true);
           return;
         }
       }
@@ -596,9 +571,9 @@ export default function P0Tool({
     : "Drop a text-based PDF bank statement here, or click to select from your device.";
   const helper =
     state === "empty"
-      ? "Select a text-based PDF statement. Runs locally in your browser (5 free pages/day); closing this tab clears unsaved data."
+      ? "Select a text-based PDF statement. Runs locally in your browser (free export: 1 page/day); closing this tab clears unsaved data."
       : state === "ready"
-        ? `File selected in browser memory. Activate ${ctaLabel} to read the PDF and rebuild rows.`
+        ? `File selected in browser memory. Activate ${ctaLabel} to read the PDF and rebuild rows. Free export: 1 page/day.`
         : state === "processing"
           ? "Reading text coordinates locally. You can cancel at any time."
           : state === "password"
@@ -606,7 +581,7 @@ export default function P0Tool({
             : state === "error"
               ? "Choose another PDF to continue; this failure does not block valid files."
               : state === "quota"
-                ? "Free daily limit: 5 pages/day. Your reviewed rows stay on this device."
+                ? "Free export limit: 1 page/day. Your reviewed rows stay on this device."
                 : state === "export-oom"
                   ? "Export paused; your reviewed rows remain in memory."
                   : "Review rows, source pages, and warnings. Warnings do not block export and stay visible after download.";
@@ -977,7 +952,7 @@ export default function P0Tool({
 
         {state === "quota" && rows.length === 0 && (
           <div className="p0-status p0-status--warn">
-            <p className="p0-status-title">Free daily allowance reached</p>
+            <p className="p0-status-title">Free daily export limit reached</p>
             <p className="p0-status-desc">{message}</p>
             <div className="p0-panel-actions">
               <a href="/pricing/">View options</a>
@@ -1221,6 +1196,12 @@ export default function P0Tool({
           )}
         </>
       )}
+      <UpgradeCard
+        open={upgradeOpen}
+        onClose={() => setUpgradeOpen(false)}
+        reason="limit"
+        packHref="/api/pay/checkout?plan=pack_200"
+      />
     </div>
   );
 }

@@ -535,3 +535,69 @@ export function BottomSheet({ moment, open, onClose, notNowLabel, keepClear, pho
     </div>
   );
 }
+
+// ---- UpgradeCard (friendly paid-format, limit and bulk upgrade prompt) ----
+
+export type UpgradeOption = { id: string; name: string; href: string };
+
+export type UpgradeCardProps = {
+  open: boolean;
+  onClose: () => void;
+  reason?: "paid-format" | "limit" | "bulk" | "general";
+  /** Checkout link for the one-time 200-page pack. */
+  packHref?: string;
+  /** Subscription checkout options (Plus, Studio); a /pricing/ link is always shown. */
+  subscriptionOptions?: readonly UpgradeOption[];
+};
+
+export function UpgradeCard({ open, onClose, reason = "general", packHref = "/api/pay/checkout?plan=pack_200", subscriptionOptions = [] }: UpgradeCardProps) {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") onClose(); };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
+
+  if (!open) return null;
+  const reasonLine = reason === "bulk"
+    ? "Bulk batch processing and multi-file exports are included with paid plans."
+    : reason === "paid-format"
+      ? "QBO, OFX and the downloadable review report are paid export formats."
+      : reason === "limit"
+        ? "Free export covers 1 page/day. Upgrade whenever you need to export longer statements."
+        : "Unlock every export format and more pages whenever you are ready.";
+  return (
+    <div className="bsc-upgrade-backdrop" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="bsc-upgrade-card" role="dialog" aria-modal="true" aria-labelledby="bsc-upgrade-title">
+        <button type="button" className="bsc-upgrade-close" aria-label="Close upgrade options" onClick={onClose}>×</button>
+        <span className="bsc-upgrade-kicker">Paid export options</span>
+        <h2 className="bsc-upgrade-title" id="bsc-upgrade-title">Unlock every format and export more pages</h2>
+        <p className="bsc-upgrade-lead">{reasonLine}</p>
+        <ul className="bsc-upgrade-list">
+          <li><strong>All paid formats unlocked:</strong> Download QBO, Download OFX and the review report, alongside CSV and Excel.</li>
+          <li><strong>Beyond 1 page/day:</strong> export statements over the free 1 page/day allowance and run Bulk batch jobs.</li>
+          <li><strong>Free preview stays free:</strong> upload a full PDF and review every extracted transaction online at no charge.</li>
+        </ul>
+        <div className="bsc-upgrade-offer">
+          <div className="bsc-upgrade-offer-head">
+            <strong>$10 / 200-page pack</strong>
+            <span className="bsc-upgrade-offer-tag">One-time</span>
+          </div>
+          <p>200 pages to spend on exports and paid formats. No recurring subscription required.</p>
+          <a className="bsc-upgrade-pack-btn" href={packHref} rel="nofollow" data-shipsite-checkout="" data-product="pack_200" data-shipsite-cta="" data-shipsite-moment="export">Get 200-page pack — $10</a>
+        </div>
+        <div className="bsc-upgrade-subs">
+          <strong>Or choose a subscription</strong>
+          <p>Plus and Studio subscriptions include monthly page allowances and paid export formats.</p>
+          <div className="bsc-upgrade-sub-links">
+            {subscriptionOptions.map((option) => (
+              <a key={option.id} className="bsc-upgrade-sub-link" href={option.href} rel="nofollow" data-shipsite-checkout="" data-product={option.id}>{option.name} checkout</a>
+            ))}
+            <a className="bsc-upgrade-pricing-link" href="/pricing/" data-pricing-source="upgrade-card">Compare Plus, Studio and pack on Pricing</a>
+          </div>
+        </div>
+        <button type="button" className="bsc-upgrade-later" onClick={onClose}>Not now — keep reviewing free</button>
+      </div>
+    </div>
+  );
+}
