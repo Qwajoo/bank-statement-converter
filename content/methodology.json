@@ -43,7 +43,7 @@
     {
       "id": "limits",
       "title": "Known limits and verification benchmark",
-      "body": "This version reads text-based English PDFs only. Scanned image PDFs, camera photos, and handwritten statements are not supported. Before production release, every parser release is tested against a permissioned benchmark of 30 anonymized real-structure statements across at least 5 bank layouts (including 10 mobile runs), targeting at least 90% severe-error-free completion and at most 1% unflagged omission or sign error. Sample verification sources, expected tables, actual outputs, and the parser version are published here once the permissioned public sample set is finalized.",
+      "body": "This version reads text-based English PDFs only. Scanned image PDFs, camera photos, and handwritten statements are not supported. Before production release, every parser release is tested against a permissioned benchmark of 30 anonymized real-structure statements across at least 5 bank layouts (including 10 mobile runs), targeting at least 90% severe-error-free completion and at most 1% unflagged omission or sign error. (Status: public benchmark report pending — not yet published as a verified result). Status: Pending — public sample sources, expected tables, actual outputs, parser version, and verification date will be published here once our permissioned public sample set is finalized.",
       "items": [
         {
           "title": "Text-based English PDFs only",
@@ -51,7 +51,11 @@
         },
         {
           "title": "Benchmark transparency",
-          "body": "Release targets are published in advance so you can judge the tool against a stated standard rather than a marketing claim."
+          "body": "Release targets are published in advance so you can judge the tool against a stated standard rather than a marketing claim, targeting at least 90% severe-error-free completion and at most 1% unflagged omission or sign error. (Status: public benchmark report pending — not yet published as a verified result)."
+        },
+        {
+          "title": "Sample verification log",
+          "body": "Status: Pending — public sample sources, expected tables, actual outputs, parser version, and verification date will be published here once our permissioned public sample set is finalized."
         }
       ]
     },
