@@ -50,69 +50,13 @@ export function decimal(n: bigint) {
 // transactions, so they are skipped before amount parsing and never appended
 // to a previous row's description.
 function isBalanceLine(text: string) {
-  return /\bopening\b|\bclosing\b|\bbalance\b|\bprevious\s+balance\b|\bnew\s+balance\b|\bbrought\s+forward\b|\bcarried\s+forward\b|\bb\/f(?:wd)?\b|\bc\/d\b|\bc\/f(?:wd)?\b/i.test(
+  return /\bopening\b|\bclosing\b|\bbalance\b|\bprevious\s+balance\b|\bnew\s+balance\b|\bbrought\s+forward\b|\bcarried\s+forward\b|\bb\/(?:f)(?:wd)?\b|\bc\/d\b|\bc\/f(?:wd)?\b/i.test(
     text,
   );
 }
 const dateSource =
   "(?:\\d{4}-\\d{2}-\\d{2}|\\d{1,2}[\\/-]\\d{1,2}(?:[\\/-]\\d{2,4})?|\\d{1,2}\\s+[A-Za-z]{3}(?:\\s+\\d{4})?)";
-const rowStartPattern = new RegExp(`^(${dateSource})\\s+(.+)export type Transaction = {
-  date: string;
-  description: string;
-  debit: string;
-  credit: string;
-  balance: string | null;
-  page: number;
-  snippet: string;
-  flags: string[];
-};
-export type SourceLine = { text: string; page: number; y?: number };
-const amountPattern =
-  /(?:^|\s)(\(?[-+]?(?:[$\u00a3\u20ac])?(?:\d{1,3}(?:,\d{3})+|\d+)\.\d{2}-?\)?(?:\s+(?:CR|DR))?)(?=\s|$)/gi;
-function amountMatches(text: string) {
-  return [...text.matchAll(amountPattern)];
-}
-type AmountInfo = { value: bigint; direction: "debit" | "credit" | null };
-function amountInfo(raw: string): AmountInfo {
-  const token = raw.trim().toUpperCase();
-  return {
-    value: cents(token),
-    direction: /\bCR$/.test(token) || token.startsWith("+")
-      ? "credit"
-      : /\bDR$/.test(token) || token.startsWith("-") || token.startsWith("(") || /-$/.test(token)
-        ? "debit"
-        : null,
-  };
-}
-function absoluteDecimal(value: bigint) {
-  return decimal(value < 0n ? -value : value);
-}
-export function cents(value: string): bigint {
-  const s = value.trim().replace(/[$\u00a3\u20ac\s,]/g, "").replace(/(?:CR|DR)$/i, "");
-  if (!/^\(?[-+]?\d+(?:\.\d{1,2})?-?\)?$/.test(s))
-    throw Error("invalid_amount");
-  const negative = s.startsWith("-") || s.startsWith("(") || s.endsWith("-");
-  const [a, b = ""] = s.replace(/[()+-]/g, "").split(".");
-  return (BigInt(a) * 100n + BigInt(b.padEnd(2, "0"))) * (negative ? -1n : 1n);
-}
-export function decimal(n: bigint) {
-  return (
-    (n < 0n ? "-" : "") +
-    (n < 0n ? -n : n) / 100n +
-    "." +
-    String((n < 0n ? -n : n) % 100n).padStart(2, "0")
-  );
-}
-// Balance/summary lines (opening/closing balance, previous/new balance,
-// brought/carried forward, b/f, b/fwd, c/d, c/fwd) are account states, not
-// transactions, so they are skipped before amount parsing and never appended
-// to a previous row's description.
-function isBalanceLine(text: string) {
-  return /\bopening\b|\bclosing\b|\bbalance\b|\bprevious\s+balance\b|\bnew\s+balance\b|\bbrought\s+forward\b|\bcarried\s+forward\b|\bb\/f(?:wd)?\b|\bc\/d\b|\bc\/f(?:wd)?\b/i.test(
-    text,
-  );
-}
-);
+const rowStartPattern = new RegExp(`^(${dateSource})\\s+(.+)`);
 const trailingPostDatePattern = new RegExp(`^${dateSource}\\s+`);
 function isCreditCardPaymentToken(raw: string) {
   const token = raw.trim().toUpperCase();
@@ -208,8 +152,8 @@ export function parseStatement(lines: SourceLine[]): Transaction[] {
       });
       continue;
     }
-    const columns = nums.length >= 3 ? nums.slice(-3) : nums,
-      flags: string[] = [];
+    const columns = nums.length >= 3 ? nums.slice(-3) : nums;
+    const flags: string[] = [];
     const description = body.slice(0, columns[0].index).trim();
     if (isBalanceLine(description)) continue;
     const parsed = columns.map((n) => amountInfo(n[1]));
