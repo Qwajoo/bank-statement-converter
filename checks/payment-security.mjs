@@ -4,7 +4,9 @@ import { DatabaseSync } from "node:sqlite";
 import { generateKeyPairSync } from "node:crypto";
 import { trustedCheckoutUrl, checkoutOrigin } from "../lib/payment-url.mjs";
 import { reconcilePending } from "../backend/reconcile.mjs";
-import { settleVerified } from "../backend/pancake.mjs";
+import { pancake, settleVerified } from "../backend/pancake.mjs";
+import { handleApi } from "../backend/api.mjs";
+import { cleanEvent } from "../lib/event-contract.mjs";
 import config from "../config/approved.json" with { type: "json" };
 assert(trustedCheckoutUrl("https://pancake.waffo.ai/checkout#test"));
 for (const url of [null, {}, "http://pancake.waffo.ai", "https://pancake.waffo.ai.evil.test", "https://evil.waffo.ai", "https://pancake.waffo.ai.", "https://user:pass@pancake.waffo.ai", "https://pancake.waffo.ai:8443", "https://pancake.waffo.ai\\@evil.test", " https://pancake.waffo.ai", "javascript:alert(1)"]) assert.equal(trustedCheckoutUrl(url), null);
@@ -34,8 +36,29 @@ try {
   assert.equal(query.variables.filter.merchantProvidedBuyerIdentity.eq,"owner");
   const sub=db.prepare("SELECT * FROM bsc_subscriptions").get();assert.equal(sub.tier,"pack_200");assert.equal(sub.period_start,"2026-12-18T01:00:00.000Z");assert.equal(sub.period_end,"2027-12-18T01:00:00.000Z");
   assert.equal(db.prepare("SELECT COUNT(*) n FROM shipsite_events WHERE name='purchase'").get().n,1);
+  const purchaseProps=JSON.parse(db.prepare("SELECT props FROM shipsite_events WHERE name='purchase'").get().props);
+  assert.deepEqual({plan_id:purchaseProps.plan_id,order_id:purchaseProps.order_id,provider:purchaseProps.provider},{plan_id:offer.tier,order_id:row.id,provider:"pancake"});
+  assert.deepEqual(cleanEvent("purchase",purchaseProps),purchaseProps);
+  for (const name of ["checkout_started","purchase","first_paid_use"]) {
+    const response=await handleApi(new Request("https://bankstatementconverteronline.com/api/_site/events",{method:"POST",headers:{Origin:"https://bankstatementconverteronline.com","Content-Type":"application/json"},body:JSON.stringify({name,props:{plan_id:offer.tier,order_id:row.id,provider:"pancake"},path:"/"})}),{...env,SHIPSITE_ENVIRONMENT:"production"});
+    assert.equal(response.status,403,name);
+  }
+  assert.equal(db.prepare("SELECT COUNT(*) n FROM shipsite_events WHERE name IN ('checkout_started','first_paid_use')").get().n,1);
+  const useProps=JSON.parse(db.prepare("SELECT props FROM shipsite_events WHERE name='first_paid_use'").get().props);
+  assert.deepEqual(useProps,{plan_id:offer.tier,offer_id:offer.offer_id,order_id:row.id,provider:"pancake"});
+  assert.deepEqual(cleanEvent("first_paid_use",useProps),useProps);
   await settleVerified(env,row,offer,{eventId:"webhook-repeat",eventType:"order.completed",data:{}},true,false);
+  await settleVerified(env,row,offer,{eventId:"webhook-repeat-2",eventType:"checkout.session.completed",data:{}},true,false);
   assert.equal(db.prepare("SELECT COUNT(*) n FROM shipsite_events WHERE name='purchase'").get().n,1);
+  assert.equal(db.prepare("SELECT COUNT(*) n FROM shipsite_events WHERE name='first_paid_use'").get().n,1);
+  const keys=generateKeyPairSync("rsa",{modulusLength:2048});
+  const webhookEnv={...env,PANCAKE_WEBHOOK_PUBLIC_KEY:keys.publicKey.export({type:"spki",format:"pem"})};
+  for (const signature of [null,"invalid-signature"]) {
+    const headers={"Content-Type":"application/json"};
+    if (signature) headers["X-Waffo-Signature"]=signature;
+    const response=await pancake(new Request("https://bankstatementconverteronline.com/api/pancake/webhook",{method:"POST",headers,body:JSON.stringify({id:"forged",type:"order.completed"})}),webhookEnv,null);
+    assert.equal(response.status,401);
+  }
   await settleVerified(env,row,offer,{eventId:"refund",eventType:"refund.succeeded",data:{}},false,true);
   await settleVerified(env,row,offer,{eventId:"late-paid",eventType:"subscription.renewed",data:{}},true,false);
   assert.equal(db.prepare("SELECT status FROM bsc_subscriptions").get().status,"revoked");

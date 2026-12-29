@@ -94,11 +94,14 @@ export async function settleVerified(env, order, o, event, paid, revoked) {
     if (paid)
       statements.push(
         env.DB.prepare(
-          "INSERT INTO shipsite_events(id,name,path,props,sid,created_at) SELECT ?,'purchase','/',?,NULL,? WHERE NOT EXISTS(SELECT 1 FROM pancake_orders WHERE id=? AND status='refunded') AND NOT EXISTS(SELECT 1 FROM pancake_events WHERE id=?) AND (?='subscription.renewed' OR NOT EXISTS(SELECT 1 FROM pancake_events WHERE order_id=?))",
+          "INSERT INTO shipsite_events(id,name,path,props,sid,created_at) SELECT ?,'purchase','/',?,NULL,? WHERE NOT EXISTS(SELECT 1 FROM pancake_orders WHERE id=? AND status='refunded') AND NOT EXISTS(SELECT 1 FROM pancake_events WHERE id=?) AND (?='subscription.renewed' OR (NOT EXISTS(SELECT 1 FROM pancake_events WHERE order_id=?) AND NOT EXISTS(SELECT 1 FROM shipsite_events WHERE name='purchase' AND json_extract(props,'$.order_id')=?)))",
         ).bind(
           crypto.randomUUID(),
           JSON.stringify({
             offer_id: o.offer_id,
+            plan_id: o.tier || o.offer_id,
+            order_id: id,
+            provider: "pancake",
             currency: "USD",
             amount:
               event.eventType === "subscription.renewed"
@@ -109,6 +112,24 @@ export async function settleVerified(env, order, o, event, paid, revoked) {
           id,
           event.eventId,
           event.eventType,
+          id,
+          id,
+        ),
+      );
+    if (paid)
+      statements.push(
+        env.DB.prepare(
+          "INSERT INTO shipsite_events(id,name,path,props,sid,created_at) SELECT ?,'first_paid_use','/',?,NULL,? WHERE NOT EXISTS(SELECT 1 FROM pancake_orders WHERE id=? AND status='refunded') AND NOT EXISTS(SELECT 1 FROM shipsite_events WHERE name='first_paid_use' AND json_extract(props,'$.order_id')=?)",
+        ).bind(
+          crypto.randomUUID(),
+          JSON.stringify({
+            plan_id: o.tier || o.offer_id,
+            offer_id: o.offer_id,
+            order_id: id,
+            provider: "pancake",
+          }),
+          now,
+          id,
           id,
         ),
       );
@@ -128,13 +149,16 @@ export async function pancake(request, env, user) {
       return json({ error: "configuration_unavailable" }, 503);
     const raw = await request.text();
     if (raw.length > 64000) return json({ error: "payload_too_large" }, 413);
+    const signature =
+      request.headers.get("X-Waffo-Signature") ||
+      request.headers.get("X-Signature") ||
+      "";
+    if (!signature) return json({ error: "invalid_signature" }, 401);
     let event;
     try {
       event = verifyWebhook(
         raw,
-        request.headers.get("X-Waffo-Signature") ||
-          request.headers.get("X-Signature") ||
-          "",
+        signature,
         {
           publicKey: env.PANCAKE_WEBHOOK_PUBLIC_KEY.replace(/\\n/g, "\n"),
           environment: paymentEnvironment(env),
@@ -143,6 +167,8 @@ export async function pancake(request, env, user) {
     } catch {
       return json({ error: "invalid_signature" }, 401);
     }
+    if (!event || typeof event !== "object")
+      return json({ error: "invalid_signature" }, 401);
     if (event.mode !== paymentEnvironment(env) || event.storeId !== env.PANCAKE_STORE_ID)
       return json({ error: "webhook_scope_mismatch" }, 400);
     const paid = [
@@ -249,6 +275,9 @@ export async function pancake(request, env, user) {
       crypto.randomUUID(),
       JSON.stringify({
         offer_id: o.offer_id,
+        plan_id: o.tier || o.offer_id,
+        order_id: id,
+        provider: "pancake",
         moment: "pricing",
         currency: "USD",
         source,
