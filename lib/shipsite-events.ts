@@ -189,6 +189,8 @@ export function track(name: string, props: Props = {}, options: { kit?: boolean;
   const path = options.path || w.location.pathname || "/";
   if (name.startsWith("sample_share_") && (!mayLink() || !visitId())) return;
   const body: Props = { ...props };
+  for (const key of ["filename", "file_name", "fileName"]) delete body[key];
+  if (name === "task_error" && body.reason === undefined && typeof body.reason_code === "string") body.reason = body.reason_code;
   // Older callers can still supply their own ids. Strip these before
   // sending an anonymous count to either the site or an analytics vendor.
   if (!mayLink()) {

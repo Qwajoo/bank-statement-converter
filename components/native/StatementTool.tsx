@@ -252,8 +252,9 @@ export function StatementTool(_: { s?: UiStrings }) {
       return;
     }
     const id = ++epoch.current;
+    const passwordRetry = state === "password" && !jobEnded.current;
     jobEnded.current = false;
-    taskNumber.current++;
+    if (!passwordRetry) taskNumber.current++;
     setUsability(null);
     completedTask.current = -1;
     exportedKeys.current.clear();
@@ -266,7 +267,7 @@ export function StatementTool(_: { s?: UiStrings }) {
     setRows([]);
     setMessage("");
     setProgress({ page: 0, total: 0 });
-    track("task_start", { route: "/" });
+    if (!passwordRetry) track("task_start", { route: "/" });
     let conversionGrant:{reservationId:string}|undefined;
     try {
       if (files.length > 1) {
@@ -311,9 +312,8 @@ export function StatementTool(_: { s?: UiStrings }) {
             ? "No transaction rows identified. This layout is not yet readable."
             : "Scanned or blank PDF: no selectable text. Download the original digital PDF from your bank.",
         );
-        track("task_failed", {
-          stage: "rebuild",
-          reason_code: result.lines.length ? "no_rows" : "no_text",
+        track("task_error", {
+          reason: result.lines.length ? "no_rows" : "no_text",
         });
         end("failed");
         return;
@@ -331,7 +331,7 @@ export function StatementTool(_: { s?: UiStrings }) {
       }
       setState("error");
       setMessage("This PDF could not be read. Choose another PDF.");
-      track("task_failed", { stage: "read", reason_code: "unreadable" });
+      track("task_error", { reason: "unreadable" });
       end("failed");
     }
   }
@@ -385,7 +385,7 @@ export function StatementTool(_: { s?: UiStrings }) {
           setLines(r.lines);
         } catch (e) {
           if (epoch.current === id)
-            track("task_failed", { stage: "read", reason_code: "unreadable" });
+            track("task_error", { reason: "unreadable" });
           results.push({
             name: files[i].name,
             rows: [],
@@ -441,7 +441,7 @@ export function StatementTool(_: { s?: UiStrings }) {
     });
   }
   function completeTask() {
-    if (rows.length && completedTask.current !== taskNumber.current) {
+    if (base.input_source !== "sample" && rows.length && completedTask.current !== taskNumber.current) {
       completedTask.current = taskNumber.current;
       track("review_complete", {
         has_unresolved_flags: rows.some((r) => r.flags.length > 0),
@@ -468,7 +468,7 @@ export function StatementTool(_: { s?: UiStrings }) {
     } catch {
       setMessage("Check amount fields, or retry export with CSV.");
       setState("export-oom");
-      track("task_failed", { stage: "export", reason_code: "export_failed" });
+      track("task_error", { reason: "export_failed" });
       end("failed");
     }
   }
@@ -555,17 +555,14 @@ export function StatementTool(_: { s?: UiStrings }) {
         setMessage("");
       }
       completeTask();
-      const exportKey = `${taskNumber.current}:${kind}`;
-      if (!exportedKeys.current.has(exportKey)) {
-        const firstExport = !exportedTasks.current.has(taskNumber.current);
-        exportedKeys.current.add(exportKey);
-        exportedTasks.current.add(taskNumber.current);
-        track("export", {
-          format: kind,
-          artifact_type: "transactions",
-          export_kind: firstExport ? "first" : "additional",
-        });
-      }
+      const firstExport = !exportedTasks.current.has(taskNumber.current);
+      exportedTasks.current.add(taskNumber.current);
+      track("export", {
+        format: kind,
+        artifact_type: "transactions",
+        input_source: base.input_source,
+        export_kind: firstExport ? "first" : "additional",
+      });
       end("completed");
     } catch {
       if (license)
@@ -576,7 +573,7 @@ export function StatementTool(_: { s?: UiStrings }) {
       setMessage(
         "Export interrupted. Your transactions are still intact. Retry export, or download CSV.",
       );
-      track("task_failed", { stage: "export", reason_code: "export_failed" });
+      track("task_error", { reason: "export_failed" });
     }
   }
   async function paid(action: "settings" | "report" | "batch") {
@@ -827,7 +824,7 @@ export function StatementTool(_: { s?: UiStrings }) {
           </p>
           <div aria-live="polite">
             {accountState === "quota-exceeded" && (
-              <div className="status-panel status-panel--warn" data-shipsite-paywall="" data-shipsite-moment="limit" data-shipsite-offer="pack_200_once_v2">
+              <div className="status-panel status-panel--warn" data-shipsite-paywall="" data-shipsite-moment="limit" data-shipsite-offer="pack_200_once_v2" data-product="pack_200_once_v2">
                 <strong>Paid page quota reached</strong>
                 <p>
                   Remaining: {account?.remaining}.{" "}
@@ -854,7 +851,8 @@ export function StatementTool(_: { s?: UiStrings }) {
               <div className="status-panel status-panel--warn"
                 data-shipsite-paywall={state === "quota" && paywallBlocked ? "" : undefined}
                 data-shipsite-moment={state === "quota" && paywallBlocked ? "limit" : undefined}
-                data-shipsite-offer={state === "quota" && paywallBlocked ? "pack_200_once_v2" : undefined}>
+                data-shipsite-offer={state === "quota" && paywallBlocked ? "pack_200_once_v2" : undefined}
+                data-product={state === "quota" && paywallBlocked ? "pack_200_once_v2" : undefined}>
                 <p>
                   {message ||
                     "Could not verify paid plan right now. Your local single-file results are still available to export."}
