@@ -1,6 +1,6 @@
 {
   "title": "Convert a Bank Statement to Excel — Step-by-Step",
-  "description": "Step-by-step guide to convert a text-based PDF bank statement to an Excel workbook for free, then verify dates, amounts and balances against the original.",
+  "description": "Step-by-step guide to convert a text-based PDF bank statement to an Excel workbook for free, with field, date and debit/credit checks plus import error fixes.",
   "keyword": "convert bank statement to excel",
   "role": "guide",
   "hub": "/bank-statement-to-excel",
@@ -23,11 +23,11 @@
     {
       "id": "direct-answer",
       "title": "Five Steps to Convert a Bank Statement to Excel",
-      "body": "To convert bank statement to excel spreadsheets, open the converter, pick a text-selectable English PDF statement, press Convert statement, verify the extracted rows in the preview against the original PDF, and click Download XLSX to save the Excel workbook to your device. If you searched for how to convert bank statement to excel files or compared a pdf bank statement to excel walkthrough with a general bank statement to excel overview, the short answer is the same: the work happens locally in your browser tab, no account is needed to start, and you stay in control of every row before it reaches a worksheet. The five steps are: one, download the digital PDF from your bank portal; two, confirm its text is selectable; three, choose the file in the PDF-to-Excel tool and convert it on your device; four, check the preview rows, Source page numbers, debit and credit direction, and warning flags, editing any cell that needs correction; five, confirm the rows and download the XLSX workbook, then reopen it in Excel to confirm the saved row count and totals. The rest of this guide explains each check in order so the numbers you keep match the statement you started from.",
+      "body": "To convert bank statement to excel spreadsheets, open the converter, pick a text-selectable English PDF bank statement, press Convert statement, verify the extracted rows in the preview against the original PDF, and click Download XLSX to save the Excel workbook to your device. Whether you searched for how to convert bank statement to excel files or compared a pdf bank statement to excel walkthrough with a general bank statement to excel overview, the short answer is the same: parsing happens locally in your browser tab, no account is required, and you inspect every row before it reaches a worksheet. The five steps are: first, download the original digital PDF from your bank portal for the exact period you need; second, confirm that its text is selectable with your cursor; third, choose the file in the PDF-to-Excel tool and run conversion on your device; fourth, check preview row counts, Source page numbers, debit and credit direction, running balance continuity, and warning flags, editing any cell that needs correction; fifth, confirm the rows, download the XLSX workbook, and reopen it in Excel to confirm saved row counts, date types, and column totals. The rest of this guide walks through validation, import error troubleshooting, and realistic worked data in that same order so the numbers you keep match the document you started from.",
       "steps": [
         {
           "title": "Choose a readable statement",
-          "body": "Pick an English, text-based PDF you are authorised to process, up to 20 pages and 10 MB. Try selecting a transaction description in a PDF viewer: selectable text is a good sign, although an unusual layout can still fail to convert."
+          "body": "Pick an English, text-based PDF you are authorised to process, up to 20 pages and 10 MB. Try selecting a transaction description in a PDF viewer: selectable text is a good sign, although an unusual layout can still fail to convert cleanly."
         },
         {
           "title": "Convert on your device",
@@ -50,7 +50,7 @@
     {
       "id": "pre-conversion-check",
       "title": "Before You Convert: Only Text-Selectable English PDFs Are Supported",
-      "body": "Before you convert bank statement to excel output, check the input file itself: this workflow supports only English PDF bank statements whose text is selectable, and it does not support scanned image PDFs, phone photos, screenshots, or OCR input. A digital statement downloaded directly from your bank portal normally contains an underlying text layer with coordinates for each character. A scan saved as a PDF contains only pixels, so the local parser finds no readable text and reports that the PDF is scanned or blank rather than inventing rows. You can test a file in ten seconds without special software: open it in your usual PDF viewer, click and drag across a payee name or transaction line, and see whether a clean text highlight appears and can be copied. If nothing highlights, or the highlight covers a whole page as one blurry block, return to the bank portal and download the original digital PDF for that statement period instead of photographing a paper copy. Password-protected digital PDFs can be opened with their document password in the local browser prompt; that password unlocks the document on your device and is never a reason to type your online-banking login. Keep the original PDF open beside the preview so every later check refers back to the authoritative page. For a companion walkthrough focused on PDF document layouts, see our [PDF bank statement to Excel guide](/guides/pdf-bank-statement-to-excel/).",
+      "body": "Before you convert bank statement to excel output, check the input file itself: this workflow supports only English PDF bank statements whose text is selectable, and it does not support scanned image PDFs, phone photos, screenshots, or OCR input. A digital statement downloaded directly from your bank portal normally contains an underlying text layer with coordinates for each character. A scan saved as a PDF contains only pixels, so the local parser finds no readable text and reports that the PDF is scanned or blank rather than inventing rows. You can test a file in ten seconds without special software: open it in your usual PDF viewer, click and drag across a payee name or transaction line, and see whether a clean text highlight appears and can be pasted into a blank note. If nothing highlights, or the highlight covers a whole page as one blurry block, return to the bank portal and download the original digital PDF for that period instead of photographing a paper copy. Password-protected digital PDFs can be opened with their document password in the local browser prompt; that password unlocks the document on your device and is never your online-banking login. Keep the original PDF open beside the preview so every later check refers back to the authoritative page. For a companion walkthrough focused on PDF document layouts, see our [PDF bank statement to Excel guide](/guides/pdf-bank-statement-to-excel/) or browse the broader [bank statement to Excel hub](/bank-statement-to-excel/).",
       "items": [
         {
           "title": "Selectable text check",
@@ -69,7 +69,7 @@
     {
       "id": "convert-and-verify",
       "title": "Convert in the Embedded Tool and Check Source Pages and Warnings",
-      "body": "In the embedded PDF-to-Excel tool above, click or drop a file onto Choose PDF, press Convert statement, watch the page progress, and then verify the extracted rows in the preview before you download the Excel workbook. The preview header tells you how many transactions were found, and every row is editable directly in its Date, Description, Debit, Credit, and Balance cells. Click a row to bring up its Original PDF page panel: the page header and the highlighted source snippet give you the Source page number and the exact printed line behind that row. On smaller screens where the side-by-side page pane is tucked away, expand the Original PDF details on a mobile row card to read its page number and snippet. Next, check debit and credit direction: money leaving the account belongs in Debit and money arriving belongs in Credit. Rows the parser is unsure about are marked with warning flags and highlighted in the table rather than silently corrected. The status panel also runs a balance check against the statement lines and reports whether balances matched, the size of a balance difference, or that the balance check is unavailable when opening or closing balances could not be read. Warning flags do not block export, so you can fix cells in the preview, press Confirm rows and direction, and then press Download XLSX.",
+      "body": "In the embedded PDF-to-Excel tool above, click or drop a file onto Choose PDF, press Convert statement, watch the page progress, and then verify the extracted rows in the preview before you download the Excel workbook. The preview header tells you how many transactions were found, and every row is editable directly in its Date, Description, Debit, Credit, and Balance cells. Click a row to bring up its Original PDF page panel: the page header and highlighted source snippet give you the Source page number and exact printed line behind that row. On smaller screens where the side-by-side page pane is tucked away, expand the Original PDF details on a mobile row card to read its page number and snippet. Next, check debit and credit direction: money leaving the account belongs in Debit and money arriving belongs in Credit. Rows the parser is unsure about are marked with warning flags and highlighted in the table rather than silently rewritten. The status panel also runs a balance check against the statement lines and reports whether balances matched, the size of a balance difference, or that the balance check is unavailable when opening or closing balances could not be read. Warning flags do not block export, so fix cells in the preview, press Confirm rows and direction, and then press Download XLSX. You can always reopen the [main converter](/) later to process another file from scratch.",
       "items": [
         {
           "title": "Recount against the statement",
@@ -101,13 +101,44 @@
         {
           "title": "Balance",
           "body": "The running balance lets you step from opening to closing balance row by row. Turn it off in Export options only if your bookkeeping template expects four columns."
+        },
+        {
+          "title": "Matching a bookkeeping template",
+          "body": "If your accounting template wants signed amounts in one column instead of split Debit and Credit columns, add a helper column such as =IF(C2=\"\",D2,-C2) in Excel rather than overwriting raw values."
+        }
+      ]
+    },
+    {
+      "id": "validation-checks",
+      "title": "Field, Date, and Debit/Credit Validation Checks Before You Rely on the Workbook",
+      "body": "Passing a visual glance is not the same as validating a ledger. Before you hand a converted bank statement workbook to a bookkeeper or import it into accounting software, run five structured checks in the preview and then again in Excel. These checks catch silent transcription errors that a simple row-count comparison misses, such as a payment posted to the credit side or a date rolled into the wrong month. Work from top to bottom: validate required fields first, then date logic, then amount direction, then running-balance arithmetic, and finally duplicates. Each check takes only a minute on a typical monthly statement and gives you a defensible audit trail back to the PDF.",
+      "items": [
+        {
+          "title": "1. Field completeness check",
+          "body": "Filter or scan the Date and Description columns for blanks. A row with an amount but an empty Date usually means a date column was split across two lines on the PDF; fill it from the Source page rather than guessing from neighbouring rows."
+        },
+        {
+          "title": "2. Date range and sequence check",
+          "body": "Sort by Date ascending and confirm every value falls inside the printed opening and closing dates of the statement. In Excel, use =MIN(A2:A100) and =MAX(A2:A100) to catch stray dates from an annual summary box that do not belong to this statement period."
+        },
+        {
+          "title": "3. Debit and credit exclusivity check",
+          "body": "A normal transaction should have an amount in either Debit or Credit, never both and never neither. In a spare column, test =IF(OR(AND(C2=\"\",D2=\"\"),AND(C2<>\"\",D2<>\"\")),\"CHECK\",\"OK\") to highlight double-sided or empty rows for review."
+        },
+        {
+          "title": "4. Balance continuity check",
+          "body": "Verify row-by-row arithmetic in Excel with a helper formula: for row 3 onward, compare E3 with E2+C3-D3 (or the previous balance plus Credit minus Debit). Any variance larger than a one-cent rounding difference points to a misread amount or an omitted transaction."
+        },
+        {
+          "title": "5. Duplicate check on repeated payments",
+          "body": "Standing orders and card settlements can legitimately repeat the same amount on the same day, so do not delete duplicates blindly. Use Excel's Remove Duplicates dialog in a copy of the sheet, review every flagged pair against its Source page, and keep genuinely separate transactions."
         }
       ]
     },
     {
       "id": "worked-example",
       "title": "Worked Example: Three Transactions to Closing Balance (Sample Data)",
-      "body": "The figures in this section are sample data for explanation only — they are not customer records and not rows copied from a downloaded bank statement. You can type these same three lines into a small PDF or edit them directly in the preview cells to follow the input-to-checked-output flow yourself. Start with an input PDF page showing an opening balance of 1250.00 and three printed lines: on 2026-11-02 a CLIENT RETAINER DEPOSIT of 3400.00, on 2026-11-05 CLOUD HOSTING INVOICE #4421 for 412.50 paid out, and on 2026-11-11 OFFICE SUPPLIES WAREHOUSE for 145.90 paid out, ending at a printed closing balance of 4091.60. In the checked output, those three rows land in rows 2, 3, and 4 of the Transactions sheet under Date, Description, Debit, Credit, Balance. Here is the arithmetic step by step so you can recompute every cell: first row, 1250.00 opening plus 3400.00 credit minus 0 debit gives 1250.00 + 3400.00 = 4650.00; second row, 4650.00 minus 412.50 debit gives 4650.00 - 412.50 = 4237.50; third row, 4237.50 minus 145.90 debit gives 4237.50 - 145.90 = 4091.60. Across all three transactions, total debits are 412.50 + 145.90 = 558.40 and total credits are 3400.00, so the statement-level check is opening 1250.00 plus credits 3400.00 minus debits 558.40 = 4091.60 closing, which matches the printed closing balance exactly. In Excel, because headers occupy row 1 and the two debits sit in cells C3 and C4, =SUM(C3:C4) returns 558.40 and =COUNT(A2:A4) returns 3. When the preview shows Balance check: Matched and three unflagged rows with these values, you have verified the conversion from input to checked output before pressing Download XLSX.",
+      "body": "The figures in this section are sample data for explanation only — they are not customer records and not rows copied from a real customer's downloaded bank statement. You can type these same three lines into a small PDF or edit them directly in the preview cells to follow the input-to-checked-output flow yourself. Start with an input PDF page showing an opening balance of 1250.00 and three printed lines: on 2026-11-02 a CLIENT RETAINER DEPOSIT of 3400.00, on 2026-11-05 CLOUD HOSTING INVOICE #4421 for 412.50 paid out, and on 2026-11-11 OFFICE SUPPLIES WAREHOUSE for 145.90 paid out, ending at a printed closing balance of 4091.60. In the checked output, those three rows land in rows 2, 3, and 4 of the Transactions sheet under Date, Description, Debit, Credit, Balance. Here is the arithmetic step by step so you can recompute every cell: first row, 1250.00 opening plus 3400.00 credit minus 0 debit gives 1250.00 + 3400.00 = 4650.00; second row, 4650.00 minus 412.50 debit gives 4650.00 - 412.50 = 4237.50; third row, 4237.50 minus 145.90 debit gives 4237.50 - 145.90 = 4091.60. Across all three transactions, total debits are 412.50 + 145.90 = 558.40 and total credits are 3400.00, so the statement-level check is opening 1250.00 plus credits 3400.00 minus debits 558.40 = 4091.60 closing, which matches the printed closing balance exactly. In Excel, because headers occupy row 1 and the two debits sit in cells C3 and C4, =SUM(C3:C4) returns 558.40 and =COUNT(A2:A4) returns 3. Suppose instead a parser misread the hosting invoice as a Credit: the second balance would rise to 5050.00 instead of dropping to 4237.50, immediately breaking continuity and flagging the row for correction. When the preview shows Balance check: Matched and three unflagged rows with these values, you have verified the conversion from input to checked output before pressing Download XLSX.",
       "table": {
         "caption": "Sample data — three illustrative transactions from opening balance 1250.00 to closing balance 4091.60",
         "columns": ["Date", "Description", "Debit", "Credit", "Balance"],
@@ -125,55 +156,40 @@
       }
     },
     {
-      "id": "troubleshooting-faq",
-      "title": "FAQ: Reversed Amounts, Date Format Mismatches, and Row Count Mismatches",
-      "body": "Most problems people hit after they convert bank statement to excel workbooks come from three places: amounts landing on the wrong side, dates interpreted in the wrong month-day order, or a row count that does not match the statement. None of them means you have to retype the whole statement. Treat the preview as an editable staging table: open the row's Source page panel, compare the printed line with the cell values, correct only the cells you can verify against the PDF, and press Confirm rows and direction again before downloading a fresh workbook. If you have already downloaded the XLSX, fixing a small number of cells in Excel is fine too, but keep a copy of the unedited download so you can trace what changed. The three checks below cover the questions readers ask most often when a pdf bank statement to excel conversion looks almost right but not quite.",
+      "id": "import-troubleshooting",
+      "title": "Troubleshooting Common Excel and Accounting Import Errors",
+      "body": "Most problems people hit after they convert bank statement to excel workbooks fall into two groups: errors that appear when you open or calculate the file in Excel, and errors that appear when you upload those rows into accounting or bookkeeping software. Treat the preview as an editable staging table before export, and keep an untouched copy of any downloaded file so you can trace what changed. The troubleshooting items below map specific symptoms — zero totals, #VALUE! errors, alphabetical date sorting, delimiter failures, and duplicate postings — to their underlying cause and the fastest reliable fix.",
       "items": [
         {
-          "title": "Why are my amounts reversed between Debit and Credit?",
-          "body": "Some bank layouts print money out on the right and money in on the left, or use a trailing minus sign instead of separate columns. Check the running Balance movement on the Source page: a balance that drops after a transaction confirms money left the account. Swap the value into the correct Debit or Credit cell in the preview and confirm again."
+          "title": "SUM returns 0 or amounts show a green 'number stored as text' triangle",
+          "body": "Currency symbols, thousands separators, or invisible spaces copied from a non-standard PDF layout can turn numeric text into strings. First try correcting cells in the converter preview and re-exporting XLSX, where amounts are written as native numbers. For an existing sheet, use VALUE() in a helper column or Excel's Convert to Number prompt."
         },
         {
-          "title": "Why do dates import in the wrong order?",
-          "body": "Dates such as 03/04/2026 are ambiguous between March 4 and April 3. Compare the date with the statement period and neighbouring rows, pick YYYY-MM-DD in Export options before exporting, and verify that ISO dates appear as yyyy-mm-dd date cells in Excel."
+          "title": "Dates sort alphabetically or return #VALUE! in date formulas",
+          "body": "Left-aligned dates such as 11/05/2026 are stored as text in month-day-year order when the locale expects day-month-year, or vice versa. Edit ambiguous rows in the preview against their Source page, choose YYYY-MM-DD under Export options, and re-download so Excel stores genuine date serial numbers."
         },
         {
-          "title": "Why is the row count lower than the statement?",
-          "body": "Rows can merge when a description wraps across lines or when a subtotal line is filtered out. Count the transactions per page on the PDF, compare with the preview count, and inspect flagged rows on their Source page to spot missing entries before export."
-        }
-      ]
-    },
-    {
-      "id": "format-pitfalls",
-      "title": "Format Pitfalls That Distort Excel Conversion Results",
-      "body": "Even when a statement converts cleanly enough to produce an XLSX file, certain PDF formats and banking print conventions can quietly distort cells in Excel. The safest habit is to treat every exported workbook as a draft until its format quirks have been checked against the original PDF. The pitfalls below account for most surprises people meet after they convert bank statement to excel spreadsheets: numbers stored as text, currency symbols pasted into amount columns, negative signs that invert money in and money out, dates split across regional conventions, and page furniture such as headers and subtotals bleeding into transaction descriptions. None of these require retyping the statement, but each one needs a deliberate check either in the preview table before export or with a quick formula after you open the workbook in Excel.",
-      "items": [
-        {
-          "title": "Thousands separators and currency symbols",
-          "body": "Amounts such as 1,234.56 or $1,234.56 can confuse a naive parser if a symbol or separator is left attached to the digits. Confirm that Debit, Credit, and Balance cells contain plain numbers: if =SUM(C2:C100) returns 0 in Excel, some amount cells may be text and should be corrected in the preview or converted to numbers."
+          "title": "Imported debits and credits appear reversed in bookkeeping software",
+          "body": "Some accounting importers treat a single Amount column as positive = expense and others as positive = income. Confirm direction against the running balance movement on the PDF: a dropping balance means money left. Keep Debit and Credit in separate mapped fields during import rather than guessing a single sign convention."
         },
         {
-          "title": "Trailing minus signs and bracketed debits",
-          "body": "Layouts that print 412.50- or (412.50) rather than separate Debit and Credit columns can land a payment on the wrong side. Trace the running balance movement on the Source page: if the balance fell, the value belongs in Debit."
+          "title": "CSV import splits descriptions into extra columns or merges rows",
+          "body": "If you switch from XLSX to CSV for an external importer, a mismatch between comma and semicolon delimiters, or unescaped quote marks inside a payee name, shifts columns. Re-export with the delimiter your importer specifies and open the file with its Import Wizard rather than double-clicking it. See [bank statement to CSV](/bank-statement-to-csv/) for delimiter details."
         },
         {
-          "title": "Wrapped descriptions and multi-line transactions",
-          "body": "A payee name that wraps onto a second printed line, or a foreign-exchange reference printed below the main entry, can split one transaction into two rows or merge two transactions into one. Compare the preview row count page by page and join or split rows against the printed source before exporting."
+          "title": "Row count mismatch after import (missing or extra transactions)",
+          "body": "Extra rows usually come from 'balance brought forward' headers, while missing rows come from wrapped multi-line descriptions. Count entries per PDF page, compare with the preview count, and remove summary lines or join continuation lines before you confirm and export."
         },
         {
-          "title": "Page headers, footers, and subtotal lines",
-          "body": "Statements that repeat a summary box or 'balance brought forward' line at the top of each page sometimes produce extra rows that look like real transactions. Search the Description column in Excel for words like balance, subtotal, or brought forward and verify each match against the Source page."
-        },
-        {
-          "title": "Day-first versus month-first date formats",
-          "body": "A sequence such as 02/03, 03/03, 04/03 may be 2 March through 4 March or February 3 through April 3. Check the statement period before choosing a date format, then prefer YYYY-MM-DD under Export options so Excel stores real date values rather than ambiguous text strings."
+          "title": "Duplicate transactions after uploading the same period twice",
+          "body": "Accounting tools do not always deduplicate identical date-amount pairs on a second upload. Check which statement periods were already imported, filter the worksheet to only the unposted dates, and import just that slice rather than the whole workbook again."
         }
       ]
     },
     {
       "id": "faq-variants",
-      "title": "FAQ Variants: Common Follow-Up Questions About Excel Bank Statement Conversion",
-      "body": "Beyond the core troubleshooting questions above, readers regularly ask about slight variations of the same workflow: exporting to CSV instead of XLSX, handling password-protected statements, converting several months at once, and moving checked rows into accounting software. These short answers address the most common variants so you do not have to guess whether a different file format or statement period changes the rules.",
+      "title": "FAQ Variants: Reversed Amounts, Multi-Month Files, and Format Choices",
+      "body": "Beyond the import errors above, readers regularly ask about slight variations of the same workflow: choosing between XLSX and CSV, handling password-protected PDFs, combining several months, and resolving dates or amounts that look almost right but not quite. These short answers address the most common variants so you do not have to guess whether a different format or period changes the rules.",
       "items": [
         {
           "title": "Should I download XLSX or CSV?",
@@ -184,19 +200,42 @@
           "body": "Convert one statement period at a time within the 20-page and 10 MB limits, save each reviewed XLSX file, and then combine the rows in Excel. Sort the combined table by Date and re-check that the closing balance of each month agrees with the opening balance of the next before relying on a merged running balance."
         },
         {
-          "title": "Does a password-protected PDF work?",
-          "body": "Yes, provided it is a text-based English PDF rather than a scan. Enter the document password from your bank in the local browser prompt; that document password is not your online-banking password, and neither the file nor its password is uploaded."
+          "title": "Why are my amounts reversed between Debit and Credit?",
+          "body": "Some bank layouts print money out on the right and money in on the left, or use a trailing minus sign instead of separate columns. Check the running Balance movement on the Source page: a balance that drops after a transaction confirms money left the account. Swap the value into the correct Debit or Credit cell in the preview and confirm again."
         },
         {
-          "title": "Why does Excel not sort my dates chronologically?",
-          "body": "If dates were exported as text strings such as DD/MM/YYYY, Excel sorts them alphabetically rather than by calendar order. Re-export with YYYY-MM-DD selected under Export options and confirm the cells align as Excel dates rather than left-aligned text."
+          "title": "Does a password-protected PDF work?",
+          "body": "Yes, provided it is a text-based English PDF rather than a scan. Enter the document password from your bank in the local browser prompt; that document password is not your online-banking password, and neither the file nor its password is uploaded."
+        }
+      ]
+    },
+    {
+      "id": "format-pitfalls",
+      "title": "Format Pitfalls That Distort Excel Conversion Results",
+      "body": "Even when a PDF converts cleanly enough to produce an XLSX file, certain print conventions can quietly distort cells in Excel. The safest habit is to treat every exported workbook as a draft until its layout quirks have been checked against the original pages. The pitfalls below account for most surprises people meet after they convert bank statement to excel spreadsheets: numbers stored as text, negative signs that invert direction, dates split across regional conventions, and page furniture bleeding into descriptions.",
+      "items": [
+        {
+          "title": "Trailing minus signs and bracketed debits",
+          "body": "Layouts that print 412.50- or (412.50) rather than separate Debit and Credit columns can land a payment on the wrong side. Trace the running balance movement on the Source page: if the balance fell, the value belongs in Debit."
+        },
+        {
+          "title": "Wrapped descriptions and multi-line transactions",
+          "body": "A payee name that wraps onto a second printed line, or a foreign-exchange reference printed below the main entry, can split one transaction into two rows or merge two transactions into one. Compare the preview row count page by page and join or split rows against the printed source before exporting."
+        },
+        {
+          "title": "Page headers, footers, and subtotal lines",
+          "body": "Pages that repeat a summary box or 'balance brought forward' line at the top sometimes produce extra rows that look like real transactions. Search the Description column in Excel for words like balance, subtotal, or brought forward and verify each match against the Source page."
+        },
+        {
+          "title": "Day-first versus month-first date formats",
+          "body": "A sequence such as 02/03, 03/03, 04/03 may be 2 March through 4 March or February 3 through April 3. Check the statement period before choosing a date format, then prefer YYYY-MM-DD under Export options so Excel stores real date values rather than ambiguous text strings."
         }
       ]
     },
     {
       "id": "next-steps",
-      "title": "Next Steps: QBO and CSV Exports",
-      "body": "Once your checked rows are clean, the next step depends on where the ledger goes. If your bookkeeping workflow needs QuickBooks Web Connect files instead of a spreadsheet, read the [bank statement to QBO guide](/bank-statement-to-qbo/) or the [CSV to QBO converter guide](/csv-to-qbo-converter/) to prepare QBO exports and check the bank and account identifiers before import. In the converter preview itself, reviewed transactions can also be downloaded with Download QBO using the bankId, accountId, currency, and intuBid values you enter under Export options, so confirm those identifiers carefully before importing into accounting software. If you want a plain UTF-8 delimited table for another spreadsheet tool or script rather than a native workbook, choose CSV export instead — it covers comma versus semicolon delimiters and quoted descriptions. For broader reading, return to the [bank statement to Excel hub](/bank-statement-to-excel/), compare the document-focused [PDF bank statement to Excel guide](/guides/pdf-bank-statement-to-excel/) (a good companion if you searched for pdf bank statement to excel), see how to [get statements into QIF files](/bank-statement-to-qif/), read about converting [PDF bank statements to OFX at no cost](/convert-pdf-bank-statement-to-ofx-free/), or head back to the [converter home page](/).",
+      "title": "Next Steps: Move Checked Rows to CSV, QBO, or Other Formats",
+      "body": "Once your checked rows are clean, the next step depends on where the ledger goes. If your bookkeeping workflow needs QuickBooks Web Connect files instead of a spreadsheet, read the [bank statement to QBO guide](/bank-statement-to-qbo/) or open the [CSV to QBO converter guide](/csv-to-qbo-converter/) to prepare QBO exports and check bank and account identifiers before import. In the converter preview itself, reviewed transactions can also be downloaded with Download QBO using the bankId, accountId, currency, and intuBid values you enter under Export options, so confirm those identifiers carefully before importing into accounting software. If you want a plain UTF-8 delimited table for another spreadsheet tool or script rather than a native workbook, choose CSV export via [bank statement to CSV](/bank-statement-to-csv/) — it covers comma versus semicolon delimiters and quoted descriptions. For other bank-feed formats, see how to [get statements into QIF files](/bank-statement-to-qif/) or read about converting [PDF bank statements to OFX at no cost](/convert-pdf-bank-statement-to-ofx-free/). For broader reading, return to the [bank statement to Excel hub](/bank-statement-to-excel/), compare the document-focused [PDF bank statement to Excel guide](/guides/pdf-bank-statement-to-excel/), or head back to the [main converter](/) to start your next file.",
       "items": [
         {
           "title": "Need QBO for QuickBooks?",
@@ -204,7 +243,7 @@
         },
         {
           "title": "Need CSV for another tool?",
-          "body": "Use [bank statement to csv](/bank-statement-to-csv/) when a script or accounting package expects delimited text instead of an XLSX worksheet."
+          "body": "Use [bank statement to CSV](/bank-statement-to-csv/) when a script or accounting package expects delimited text instead of an XLSX worksheet."
         }
       ]
     }
@@ -233,6 +272,14 @@
     {
       "question": "Why does the Excel row count not match my statement?",
       "answer": "Wrapped descriptions, page headers, or subtotal lines can shift how lines group into transactions. Compare each PDF page's transaction count with the preview, inspect Source page snippets for flagged rows, and correct before downloading."
+    },
+    {
+      "question": "Why does Excel show #VALUE! when I subtract dates?",
+      "answer": "At least one date cell is stored as text rather than a true Excel date serial. Filter the Date column for left-aligned values, verify them against the PDF, and re-export using the YYYY-MM-DD date format option."
+    },
+    {
+      "question": "Can I import the XLSX directly into QuickBooks or Xero?",
+      "answer": "Many bookkeeping tools prefer CSV, QBO, QIF, or OFX over XLSX. Export CSV from the preview for CSV-based importers, or use Download QBO with verified bankId, accountId, currency, and intuBid settings for QuickBooks Web Connect."
     }
   ],
   "schema": {
