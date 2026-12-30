@@ -22,64 +22,166 @@
   "sections": [
     {
       "id": "direct-answer",
-      "title": "The short answer",
-      "body": "A bank statement to Tally XML converter is not something this site offers: there is no XML export here today. What does work, entirely on your device, is converting the PDF statement to CSV, reviewing it against the original, and then bringing those rows into TallyPrime through its import or bank reconciliation workflow. The [bank statement to CSV hub](/bank-statement-to-csv/) has the details of the CSV step, and the whole conversion starts from the [converter home page](/)."
+      "title": "The short answer and what this route actually produces",
+      "body": "If you searched for a bank statement to Tally XML converter, you probably have a folder of PDF statements, a TallyPrime company that needs clean vouchers or bank reconciliation lines, and very little patience for manual typing. This guide gives you a route that works in real bookkeeping practice, but it starts with an honest limitation: this website does not export Tally XML directly. What it exports is a clean tabular file, either CSV or native XLSX, generated locally in your browser. From there you review the transactions, map the columns to your Tally version's expectations, and either import through TallyPrime's banking and voucher facilities or generate XML yourself from reviewed data. Why take an extra step instead of hunting for a one-click XML button? Because the dangerous part of bank bookkeeping is not the file extension; it is silent errors in debit direction, value dates, split narrations, duplicate rows, and running balances. A transparent spreadsheet stage lets you catch those errors while they are still easy to see and fix. The whole conversion starts on the [converter home page](/) or directly at the [conversion tool](/#tool). You never need to create an account, and the PDF is parsed on your own machine rather than sent to a remote server. The steps below assume TallyPrime, but the validation logic applies to older Tally.ERP 9 workflows too. Treat any first import as a test in a backup company, reconcile a short period to the paisa, and only then process a full financial year. That habit saves far more time than any shortcut promising instant XML."
+    },
+    {
+      "id": "prepare-statement",
+      "title": "Before you convert: prepare the PDF and your Tally company",
+      "body": "A smooth import begins before you open a converter. First, download original PDF statements from your bank's net banking portal rather than printing them to PDF again or scanning paper copies. A text-based PDF keeps selectable characters and consistent column positions, which makes extraction predictable. A scanned image wrapped inside a PDF has no underlying text layer, so ordinary local parsing cannot reliably read the figures; run optical character recognition first, then check every ambiguous digit by hand. Second, collect complete statement periods. Partial pages, missing summary footers, or statements clipped at the end of a month cause opening and closing balances to disagree with your ledger. Record the opening balance, closing balance, statement start date, statement end date, account number suffix, and currency on a scratch sheet before converting anything. Third, back up your Tally company data. In TallyPrime, use the backup function to write a dated backup to a separate folder, and note which company and financial year you are working in. Confirm that the financial year covers the transaction dates you intend to import; Tally rejects or holds back vouchers dated outside the active books period. Fourth, decide how bank entries are recorded in your books. Some accountants post one bank payment or receipt voucher per transaction line with a ledger allocation; others import statement lines for bank reconciliation against vouchers already entered from bills and receipts. Those two approaches serve different purposes, and mixing them creates duplicates. Finally, open Tally's list of ledgers and note the exact spelling of your bank ledger, expense ledgers, customer or vendor ledgers, and any suspense or temporary ledger used for uncategorized lines. Exact names matter later when rows are matched or mapped."
     },
     {
       "id": "steps",
-      "title": "Step by step: PDF statement into Tally",
-      "body": "Follow the steps in order; each one protects the next.",
+      "title": "Step by step: convert the PDF locally and bring it into Tally",
+      "body": "Follow these steps in order. Each checkpoint protects the next one, so resist the temptation to skip straight from a downloaded statement to a bulk import.",
       "steps": [
         {
-          "title": "Convert the PDF to CSV locally",
-          "body": "Open the [converter](/), select a text-based English statement PDF and press Convert statement, then Download CSV. Parsing happens in your browser, so nothing is uploaded."
+          "title": "1. Run the local PDF to CSV conversion",
+          "body": "Open the [main converter tool](/#tool), choose your text-based English bank statement PDF, and press Convert statement. Review the progress indicator, then choose Download CSV for the Tally import route, or Download XLSX if you prefer working in Excel before reshaping. Parsing happens inside your browser session, so the source PDF and its transaction rows are not uploaded to an application server."
         },
         {
-          "title": "Review the CSV before it touches your books",
-          "body": "Compare the row count with the statement, use the source page and original text columns to spot wrapped descriptions, and confirm debit and credit directions. Fix problems in the CSV, not inside Tally afterwards."
+          "title": "2. Preserve a raw master copy",
+          "body": "Save the original download with a clear name such as hdfc-current-apr-2026-raw.csv in a working folder, then make a second working copy for cleanup. Never edit the only copy you downloaded. Having an untouched baseline lets you trace a disputed figure back to the source and re-run your spreadsheet formulas if a sort or filter goes wrong."
         },
         {
-          "title": "Match the CSV to TallyPrime's import expectations",
-          "body": "Check which date format, column order and amount convention your Tally version's import or banking module requires, and adjust the CSV in a spreadsheet editor. Acceptance varies between Tally versions, so test with a short period first."
+          "title": "3. Check row counts and page boundaries",
+          "body": "Open the working copy in a spreadsheet editor and compare the number of transaction rows with the statement's transaction summary where one is printed. Inspect the first and last transaction on every PDF page. Wrapped narrations sometimes spill onto a second line, and page headers or page numbers occasionally appear as stray rows. Merge wrapped description fragments into their parent transaction and remove non-transaction banner rows before doing anything else."
         },
         {
-          "title": "Import into Tally",
-          "body": "Use TallyPrime's import, or its bank statement handling for the ledger you maintain, to bring the entries in as vouchers or reconciliation lines. Keep a backup of your company data before any import."
+          "title": "4. Normalize columns, dates, and amounts",
+          "body": "Give every column a clear header such as TxnDate, ValueDate, Narration, Reference, Debit, Credit, and Balance. Convert dates into the single format Tally expects for your import method, strip currency symbols and thousands separators from numeric cells, and ensure no amount column mixes text with numbers. Keep debit and credit values positive in separate columns unless your chosen import template explicitly asks for one signed amount column."
         },
         {
-          "title": "Verify inside Tally",
-          "body": "Recount the entries against the statement, total the debits and credits, and confirm the ledger balance moves as expected before relying on the imported period."
+          "title": "5. Reconcile the arithmetic on the spreadsheet",
+          "body": "For every row, check that the previous running balance plus the credit minus the debit equals the current balance, allowing a small tolerance of 0.01 only if your bank rounds differently. Investigate every mismatch before importing. A mismatch is a clue: a skipped row, a transposed digit, a negative sign read incorrectly, or two transactions merged into one cell."
+        },
+        {
+          "title": "6. Choose your Tally import path and test a small batch",
+          "body": "Decide whether you are importing bank statement lines for reconciliation or creating accounting vouchers. Adjust the file to match that exact template, save a small test batch covering five to twenty rows, and take a fresh Tally backup. Import into a test company or restored backup first, checking the configured voucher type, bank ledger name, date interpretation, and default ledger allocations."
+        },
+        {
+          "title": "7. Import the full period and verify inside Tally",
+          "body": "Once the small batch reconciles cleanly, import the rest of the reviewed period in manageable monthly chunks. After each chunk, count vouchers or statement lines, total debits and credits, compare the closing bank balance, and open the bank book report and reconciliation screen. Only archive the working files after Tally's figures match the statement summary."
         }
       ]
     },
     {
+      "id": "field-mapping",
+      "title": "Field mapping: matching spreadsheet columns to Tally data",
+      "body": "Most failed bank imports are mapping failures rather than parser failures. Your spreadsheet may contain perfectly accurate numbers that Tally reads into the wrong fields. Start with transaction date and value date. Transaction date, sometimes called posting date or doc date, is when the bank recorded the entry; value date is when funds became effective for interest or clearing. Tally's voucher date normally follows the posting or transaction date used in your books, while value date can help explain why a cheque or NEFT appears on one day in the ledger and another day in reconciliation. Keep both columns during review even if you only map one of them. Next, handle narration carefully. Bank narrations often concatenate a channel code, a reference number, a customer name, and a UPI handle without spaces. Clean up obviously meaningless separator runs, but do not delete reference tokens that make reconciliation easier. Tally narration fields accept descriptive text, yet very long strings with embedded line breaks or unescaped control characters can behave badly during import, so flatten line breaks to single spaces. Reference fields such as cheque number, UTR, or transaction reference belong in the appropriate reference or narration position according to your voucher template; consistency matters because you will search on those strings later. Amount fields need explicit typing. Format debit and credit cells as plain numbers with two decimals, not as currency strings like Rs. 1,200.50 or INR1,200.50. Ledger names deserve their own mapping column if you are creating vouchers: map salary receipts to a salary or income ledger, bank charges to a bank charges expense ledger, and customer receipts to the right party ledger. Avoid guessing party ledgers from a partial narration alone; a wrong automatic mapping is harder to spot than an uncategorized entry parked in a review ledger. If your template uses voucher type names, write them exactly as defined in Tally, for example Payment, Receipt, or a custom bank voucher type your accountant created."
+    },
+    {
+      "id": "date-validation",
+      "title": "Date validation: the most common silent import failure",
+      "body": "Dates are the single biggest reason a CSV file produces unexpected results in accounting software. Banks frequently print dates as DD-MM-YYYY, DD/MM/YY, DD MMM YYYY, or a compact YYYY-MM-DD string. A row dated 05/04/2026 might mean 5 April or 4 May depending on who reads it. Never rely on visual guessing when converting between two-digit and four-digit years or between slash and hyphen separators. Pick one canonical working format in your spreadsheet, verify it explicitly against rows whose day exceeds twelve, and only then convert the whole column. For example, a line showing 19/04/2026 cannot be 19 April if your parser assumed month-first, so testing with days 13 through 31 exposes locale mistakes immediately. In Tally, dates are stored against the active company calendar and financial year, while data entry conventions depend on your configuration and the import format you use. Check Tally's own date display in an existing voucher, and confirm whether your import expects DD-MM-YYYY, YYYY-MM-DD, or another specific pattern. Beware spreadsheet auto-conversion as well: opening a CSV in a spreadsheet program can silently reinterpret 01-02-2026 as a serial number, drop leading zeros, or apply a US month-day order before saving. When saving your cleaned file, inspect a plain-text preview of the output rather than trusting only the grid view. Watch out for statement periods that cross a financial year boundary. A bank statement from 1 April 2025 to 31 March 2026 is tidy, but a January-to-June statement spans two Indian financial years. Split rows by financial year before importing so April-to-March vouchers land in the right books period. Also check for future-dated cheques, post-dated entries, and value dates that fall in the next month. Decide deliberately whether your books recognize the posting date or value date, apply that rule consistently across the whole period, and document the rule in your working notes so the next accountant can reproduce your import."
+    },
+    {
+      "id": "debit-credit-validation",
+      "title": "Debit, credit, and balance validation rules",
+      "body": "Bank statements speak from the bank's point of view, whereas your bank ledger in Tally is an asset account on your books. Money leaving your account is a debit on the bank statement's withdrawal column, and in your accounting books that bank ledger is credited when you pay a supplier. Many importers trip over this mirror image. If you are creating payment and receipt vouchers, a statement debit (money out) normally maps to a Payment voucher crediting the bank ledger and debiting an expense, vendor, or asset ledger; a statement credit (money in) normally maps to a Receipt voucher debiting the bank ledger and crediting a customer, income, or liability ledger. If instead you are importing statement lines into a bank statement or reconciliation module, follow that module's documented convention rather than applying voucher logic blindly. Keep the original bank Debit and Credit columns visible in your review sheet even after you add voucher-type mapping columns, so an auditor can always trace back to the printed statement. Validate three things on every row: exactly one of debit or credit is non-zero, neither amount is negative, and no transaction has both columns populated or both equal to zero. Some banks export reversals as negative debits or negative credits; convert those deliberately into the opposite positive direction and note the reversal in the narration rather than letting a minus sign invert a formula unexpectedly. Then validate the running balance. The identity is previous balance plus current credit minus current debit equals current balance. If a statement omits running balances on some rows, compute them downward from the last known good balance and flag any place where your computed figure diverges from the next printed balance. Finally, total the whole file: opening balance plus total credits minus total debits must equal the closing balance printed by the bank. Round totals to two decimal places using decimal arithmetic or spreadsheet rounding functions, because binary floating-point residue like 0.0000000001 is not an accounting discrepancy but a display trap."
+    },
+    {
+      "id": "worked-sample",
+      "title": "Worked sample: five realistic rows checked from end to end",
+      "body": "Consider a fictional current account statement for April 2026 with an opening balance of 245,830.50 and five transactions. Showing the numbers end to end makes the checks above concrete. Suppose the cleaned rows are: 2026-04-01, NEFT Salary April ACME TECH PVT LTD, credit 185,000.00, balance 430,830.50; 2026-04-02, UPI OfficeRent PropMart 4421, debit 42,600.00, balance 388,230.50; 2026-04-03, POS Stationery Mart 889102, debit 3,499.00, balance 384,731.50; 2026-04-04, Bank charges monthly maintenance, debit 354.00, balance 384,377.50; and 2026-04-05, IMPS refund overpayment vendor, credit 1,200.00, balance 385,577.50. A representative CSV text preview for these five rows looks like this in structure: TxnDate,Narration,RefNo,Debit,Credit,Balance followed by one line per transaction, with 2026-04-01, the salary narration, its reference, empty Debit, 185000.00 under Credit, and 430830.50 under Balance. Notice that thousands separators are omitted in the machine-readable numbers so no parser mistakes a comma for a delimiter. Now check the arithmetic. Total credits are 185,000.00 plus 1,200.00, which is 186,200.00. Total debits are 42,600.00 plus 3,499.00 plus 354.00, which equals 46,453.00. Net movement is 186,200.00 minus 46,453.00, or 139,747.00. Adding that net movement to the opening balance of 245,830.50 gives 385,577.50, exactly the closing balance on the final row and on the statement summary. In Tally voucher terms, row one is a receipt debiting the bank ledger by 185,000.00, row two is a payment crediting the bank ledger by 42,600.00, row three is a smaller payment, row four belongs to a bank charges ledger, and row five is a receipt whose ledger depends on what the original vendor overpayment settled. If row five was a refund of an earlier expense booked to Office Supplies, credit that expense ledger or the original vendor ledger according to your accountant's policy rather than dumping it into sales income. After importing just these five rows into a test company, open the bank ledger voucher register: the five entries should count to five, debits to the bank ledger should total 186,200.00, credits to the bank ledger should total 46,453.00, and the closing bank balance should read 385,577.50 before any pre-existing entries. This small rehearsal takes ten minutes and exposes mapping mistakes while the blast radius is tiny."
+    },
+    {
       "id": "xml-status",
-      "title": "About XML export",
-      "body": "Tally's native interchange format is XML, which is why many people search for a bank statement to Tally XML converter. This site exports CSV and XLSX only; an XML export is not available today. If your workflow strictly requires XML, generate it from your reviewed CSV with a tool you control and verify a small batch in Tally before scaling up — do not import an unverified XML file straight into your books."
+      "title": "If you specifically need Tally XML: generating it from reviewed rows",
+      "body": "Tally's native interchange format is XML, which explains why so many people search for a bank statement to Tally XML converter. This site exports CSV and XLSX only; XML export is not offered here today. That does not leave you stranded if your accounting workflow mandates XML. It means XML generation should be a deliberate, controlled step performed on data you have already verified, using a script, a spreadsheet macro, or a trusted transformation tool that you control. Conceptually, a Tally import message is an envelope containing a header that names the import object, typically vouchers, and the target company, followed by request data holding a sequence of message and voucher elements. Each voucher element describes the voucher type, date, narration, reference where applicable, and a set of ledger entries with their debit or credit signs and amounts. Field names and required tags vary by Tally release and by what you are importing, so consult Tally's own export output as your ground truth. One of the most reliable ways to learn the exact XML shape your TallyPrime build expects is to enter two or three clean vouchers manually in a test company, export those vouchers from Tally as XML, and study the resulting structure. You then generate XML with the same structure from your reviewed CSV rows instead of guessing tag names copied from an outdated forum post. Keep company name, ledger names, currency symbols, and GUID or remote identifiers consistent with your target company; never copy a remote ID from a different company file. Write numeric amounts with plain decimal notation and explicit debit or credit signs matching the sample Tally produced. Escape XML special characters such as ampersands in narrations, and save the file in UTF-8 without a corrupting byte-order mark. Generate a small test XML containing only five to ten vouchers first, import it into a restored backup company, and compare the imported vouchers side by side with Tally's own manually entered originals. Only after that test matches on date, voucher type, ledger allocation, and amount should you scale up to hundreds or thousands of rows. Never import an unverified generated XML straight into your live books."
+    },
+    {
+      "id": "import-workflows",
+      "title": "TallyPrime import workflows: vouchers versus bank statement lines",
+      "body": "Accountants use the phrase importing a bank statement to mean two quite different jobs. The first job is creating vouchers: turning each statement line into a Payment, Receipt, or Contra voucher in Tally so the bank ledger is updated in your accounting books. Choose this route when you have not yet entered the transactions from invoices, bills, or cash memos. Its main risk is duplicating vouchers that were already entered manually from source documents. Before importing a single row, search Tally's bank ledger for existing voucher references, amounts, or dates from the same period. The second job is bank reconciliation: bringing in statement transactions as bank statement lines and matching them against vouchers already present in Tally. Choose this route when your day-to-day payments and receipts are already recorded in Tally and the monthly job is confirming which items cleared the bank. A CSV formatted for voucher creation will not automatically match a bank statement import template, because the required columns and ledger semantics differ. TallyPrime's supported import paths and banking features depend on the exact release and configuration you run, so check your installed version's import menu, sample templates, and documentation before mapping columns. In both workflows, start with master-data readiness. The bank ledger itself must exist under the correct group, usually Bank Accounts, with the correct opening balance as of the day before the statement starts. Expense and party ledgers referenced by your mapping should already exist, or your import method must be explicitly configured to handle master creation in a controlled test environment. Watch out for default voucher numbering, cost centre allocations, GST or tax defaults on expense ledgers, and currency settings. An expense ledger configured with a default tax behaviour can change the accounting entry or prompt warnings if amounts do not behave as expected. Test with real rows from your own statement rather than toy data containing only round numbers like 100.00, because real narrations, decimals, and ledger names expose edge cases immediately."
+    },
+    {
+      "id": "troubleshooting",
+      "title": "Common Tally import errors and how to fix them",
+      "body": "When an import fails or imports the wrong thing, work through the specific symptom instead of repeatedly clicking Import on the same broken file. Save each corrected revision under a new filename so you can roll back cleanly.",
+      "steps": [
+        {
+          "title": "Date is invalid or outside the accounting period",
+          "body": "Tally rejects or skips vouchers whose dates cannot be parsed or fall outside the enabled books period. Open the rejected file in a plain-text editor and inspect dates around positions 10, 11, and 12 in the month or day slot. Convert every row to one unambiguous format, check that financial year settings in Tally cover the dates, and split cross-year statements into separate files per financial year."
+        },
+        {
+          "title": "Ledger name does not exist or master not found",
+          "body": "This happens when a mapped ledger name differs by punctuation, abbreviation, or casing from Tally's master, or when a party name was truncated from the bank narration. Export or copy the exact ledger list from Tally and match your ledger column against it programmatically with lookup formulas rather than typing names by hand. Decide in advance whether unknown parties go to a review ledger or stop the import."
+        },
+        {
+          "title": "Debit and credit amounts do not balance or are zero",
+          "body": "Vouchers require balanced debit and credit legs, and a row whose debit and credit both read zero, or both read non-zero, breaks voucher creation. Strip currency text, confirm numeric formatting, and check that negative amounts were normalized. If one bank line must be split across two expense ledgers, ensure each leg sums to the original bank amount before writing the file."
+        },
+        {
+          "title": "Duplicate vouchers or repeated statement lines",
+          "body": "Duplicates arise when you import overlapping date ranges, re-import a corrected file without undoing the earlier partial run, or mix voucher import with reconciliation line import. Restore your pre-import backup or delete the specific test batch using Tally's voucher filtering before re-running. Add a deterministic reference from date, amount, and bank reference so you can spot repeats quickly."
+        },
+        {
+          "title": "Garbled narrations, broken characters, or delimiter shifts",
+          "body": "Ampersands, commas, quotation marks, and non-ASCII symbols in narrations can split fields or break generated XML when encoding and escaping are sloppy. Save your CSV as UTF-8 with proper quoting around fields containing commas, flatten embedded newlines, and for XML escape special characters and verify UTF-8 encoding. Open the saved file in a text viewer to confirm columns line up row by row."
+        },
+        {
+          "title": "Wrong direction: receipts posted as payments or vice versa",
+          "body": "This is the classic bank-perspective confusion. A positive figure in the bank's withdrawal or debit column is money leaving you, not income. Re-check your mapping rule on three known transactions whose real-world meaning you are certain of, such as salary received, rent paid, and a bank fee, then test a five-row file before touching the full period."
+        },
+        {
+          "title": "Closing bank balance disagrees with the statement",
+          "body": "If totals import without error but the ending balance is wrong, compare opening balance, row count, debit total, and credit total separately. Check whether opening balance was entered twice, whether an earlier period's unpresented cheques were included, or whether Tally's bank ledger already contained manual vouchers for the same dates. Reconcile month by month to isolate the first divergent period."
+        },
+        {
+          "title": "XML import rejects the file or creates unexpected vouchers",
+          "body": "For self-generated XML, compare the envelope, company name, voucher tags, and date fields against an XML file exported from your own TallyPrime build. A mismatch in company name, malformed nesting, unescaped ampersands, or wrong date layout will cause rejection or skipped messages. Import one voucher first, inspect it manually, and only then scale the batch."
+        }
+      ]
+    },
+    {
+      "id": "reconciliation-audit",
+      "title": "Post-import reconciliation and a practical monthly checklist",
+      "body": "Import success in a dialog box is not proof of bookkeeping accuracy. Perform a four-level verification before signing off on a month. Level one is row and voucher counts. Compare the number of non-header transaction lines in your reviewed CSV with the number of vouchers created for the batch, or the number of bank statement lines imported for reconciliation. A difference of even one row means something was skipped, merged, or filtered. Level two is control totals. Compare total money out and total money in from your spreadsheet with the bank ledger's credits and debits for the corresponding voucher range, remembering that opening balances and non-bank contra entries can affect report totals if your filter is too broad. Level three is ending balance. Run the bank book or ledger balance report in Tally for the statement end date and compare it with the closing balance printed on the bank statement. If they differ, the difference is either an unreconciled timing item that genuinely belongs on the bank reconciliation statement, such as an unpresented cheque or an uncredited deposit, or an import error. Learn to distinguish the two. A timing difference appears on the statement's bank reconciliation schedule and clears in a later period; an import error never clears by itself. Level four is spot-checking narrations and allocations. Open at least ten random vouchers, including the largest receipt, the largest payment, any reversal, and one bank charge, and compare each against the original PDF line and the underlying invoice or bill where relevant. Check that narrations are readable, dates fall on the right day, and no expense landed in a personal or unrelated ledger. Once verified, lock in your process documentation: record the source statement filename, PDF page count, row count, debit and credit totals, closing balance, import file name, Tally company backup name, and the date and initials of the reviewer. For subsequent months, reuse the same cleaned mapping template and scripts so recurring narrations map consistently, and review only new or changed narration patterns manually. This turns a stressful year-end conversion project into a predictable monthly routine."
+    },
+    {
+      "id": "formats-and-links",
+      "title": "CSV, XLSX, QBO, QIF, and OFX: choosing the right output",
+      "body": "Picking the right intermediate format saves cleanup work. A [bank statement CSV conversion](/bank-statement-to-csv/) is the most flexible starting point for Tally because a plain delimited text file can be reshaped by any spreadsheet, script, or import utility. The [bank statement to Excel guide](/bank-statement-to-excel/) and the [main converter](/) show the XLSX route when you want native spreadsheet types, formulas, and multiple review columns preserved without delimiter headaches; you can still save the cleaned sheet as a fresh delimited file when an importer asks for text. Do not confuse Tally's flexible spreadsheet workflow with formats designed for specific accounting ecosystems. If your destination is QuickBooks Online rather than Tally, the [CSV to QBO converter](/csv-to-qbo-converter/) and the [bank statement to QBO page](/bank-statement-to-qbo/) explain that ecosystem's import expectations, and a QBO file is not a substitute for a Tally import template. Similarly, [bank statement to QIF](/bank-statement-to-qif/) serves tools that read Quicken Interchange Format, while the [free PDF to OFX route](/convert-pdf-bank-statement-to-ofx-free/) produces Open Financial Exchange data for software that expects OFX. Keeping these formats straight prevents wasted hours converting a file twice into the wrong specification. When your final destination is Tally, generate your reviewed tabular master first, keep one canonical spreadsheet with documented columns and validation formulas, and derive each import file from that master rather than maintaining five unrelated edits. If a correction is needed, fix it in the master, re-run your balance and date checks, and regenerate the downstream file so every copy stays consistent. For a quick start without installing anything, return to the [online conversion tool](/#tool), run a one-month statement, and apply the checklist in this guide."
     },
     {
       "id": "privacy",
-      "title": "No upload, no account",
-      "body": "The conversion runs in your browser, so your statement and its transactions never leave your device — there is no upload step to avoid, because none exists. See [file security](/security/) for the processing boundary and [privacy information](/privacy/) for the anonymous job summaries."
-    },
-    {
-      "id": "related-guides",
-      "title": "Related guides",
-      "body": "Continue with the [bank statement to CSV hub](/bank-statement-to-csv/), read how to [convert a bank statement to Excel](/bank-statement-to-excel/), follow the [QBO conversion walkthrough](/csv-to-qbo-converter/) if QuickBooks is your destination, see the [QIF output route](/bank-statement-to-qif/) or the [free PDF-to-OFX page](/convert-pdf-bank-statement-to-ofx-free/) for other import formats, or return to the [converter home page](/)."
+      "title": "Privacy and file security when preparing accounting data",
+      "body": "Bank statements contain salary details, customer names, account numbers, and spending patterns that you should not hand to an unknown web service casually. The conversion step on this site runs inside your own browser, so the PDF file itself and its parsed transaction rows are not uploaded to an application server for processing. Read [file security](/security/) for the processing boundary and [privacy information](/privacy/) for details on anonymous job summaries, which do not contain file content or transaction rows. Local processing also applies to your cleanup discipline: keep working spreadsheets on your own computer or approved company storage rather than emailing unencrypted CSV attachments between personal accounts. Restrict access to test company backups, because a Tally backup contains the whole financial dataset, not just one statement. When you share a sample with an accountant or software consultant for troubleshooting, redact account numbers, PAN or tax identifiers, customer names, and balances if they do not need to see them, or extract just five problematic rows into a dummy file. Never paste a full month's statement into a public forum when asking for help with an import error; a small synthetic example with identical structure is enough to diagnose delimiter, date, or debit-credit issues safely."
     }
   ],
   "faq": [
     {
-      "question": "Does this tool export Tally XML?",
-      "answer": "No. XML export is not available today; the exports are CSV and native XLSX. The reliable Tally route is the CSV import described on this page."
+      "question": "Does this tool export Tally XML directly?",
+      "answer": "No. XML export is not available on this site today; the available exports are CSV and native XLSX. The reliable route is converting your PDF locally, reviewing the rows in a spreadsheet, and importing through Tally's supported import workflow or generating XML from the reviewed rows with a tool you control."
     },
     {
-      "question": "Will Tally import the CSV directly?",
-      "answer": "It depends on your Tally version and its configured import mapping. Check the required date format and amount convention, test with a short period, and verify the imported vouchers against the statement."
+      "question": "Will TallyPrime import my downloaded CSV file without any changes?",
+      "answer": "Usually not as-is, because raw bank exports carry date formats, reference columns, and debit or credit layouts that must match your specific Tally import method and template. Check the required date format, column order, numeric formatting, ledger names, and amount convention, then test with a short period before importing a full year."
     },
     {
-      "question": "Is my bank statement uploaded anywhere?",
-      "answer": "No. The PDF is parsed on your device, and anonymous job summaries contain no file content or transaction rows."
+      "question": "Should I use bank debit and credit signs directly as Tally debit and credit?",
+      "answer": "Not blindly. A bank statement debit is money leaving your account. When creating accounting vouchers, money leaving usually means crediting your bank ledger in a Payment voucher, while money coming in usually means debiting your bank ledger in a Receipt voucher. Reconciliation-line imports follow their own template rules, so check which job you are doing."
+    },
+    {
+      "question": "How do I stop dates from flipping between day-first and month-first?",
+      "answer": "Normalize dates in your spreadsheet using rows with day numbers above twelve as test cases, save one explicit canonical format, and inspect the saved plain-text file rather than only the spreadsheet preview. Also confirm that your Tally financial year covers every imported date."
+    },
+    {
+      "question": "What should I do if only half of my vouchers imported?",
+      "answer": "Do not re-import the whole file immediately, because that creates duplicates for the half that succeeded. Restore your pre-import backup or isolate and remove the imported batch, read Tally's import summary or log for skipped rows, fix the specific date, ledger, or amount problem on those rows, and re-test in a backup company."
+    },
+    {
+      "question": "Is it better to create vouchers from a statement or import statement lines for reconciliation?",
+      "answer": "Create vouchers only for transactions not already recorded from source documents such as bills and receipts. If your vouchers already exist in Tally and you simply want to match them against the bank's record, use bank reconciliation and statement lines so you do not duplicate your accounting entries."
+    },
+    {
+      "question": "How can I verify that my imported amounts are correct?",
+      "answer": "Check three totals: transaction count, total money in and money out, and closing bank balance. The arithmetic identity is opening balance plus total credits minus total debits equals closing balance. Then spot-check individual vouchers against the PDF, especially reversals and charges."
+    },
+    {
+      "question": "Is my bank statement uploaded to a server during conversion?",
+      "answer": "No. The PDF is parsed locally in your browser, and anonymous job summaries contain no file content or transaction rows. Your later spreadsheet cleanup and Tally import steps remain on computers you control."
     }
   ],
   "schema": {
