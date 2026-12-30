@@ -82,6 +82,7 @@ export default function BankStatementToQboPage({content,config}:NativeRouteProps
           {s.steps?.map((step,i)=><article key={i}><h3>{step.title}</h3><p>{renderCopy(step.body)}</p></article>)}
           {s.items?.map((item,i)=><article key={i}><h3>{item.title}</h3><p>{renderCopy(item.body)}</p></article>)}
           {s.id==='worked-example' ? <EditableExample/> : null}
+          {s.id==='handoff' ? <p>Prefer to keep the delimited file itself? You can also download your <a href="/bank-statement-to-csv/">bank statement to csv</a> from the preview and open it in a spreadsheet or another importer.</p> : null}
           {s.id==='handoff' ? <a className="ss-button" href="/csv-to-qbo-converter/">Open the CSV to QBO converter</a> : null}
           {s.id==='related-guides' && content.faq?.length ? <Faq items={content.faq.map(item=>({question:item.question,answer:renderCopy(item.answer)}))}/> : null}
           {s.id==='related-guides' ? <a className="ss-button" href="#tool">{t.convert}</a> : null}

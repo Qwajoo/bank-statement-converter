@@ -196,7 +196,7 @@
     {
       "id": "next-steps",
       "title": "Next Steps: QBO and CSV Exports",
-      "body": "Once your checked rows are clean, the next step depends on where the ledger goes. If your bookkeeping workflow needs QuickBooks Web Connect files instead of a spreadsheet, read the [bank statement to QBO guide](/bank-statement-to-qbo/) or the [CSV to QBO converter guide](/csv-to-qbo-converter/) to prepare QBO exports and check the bank and account identifiers before import. In the converter preview itself, reviewed transactions can also be downloaded with Download QBO using the bankId, accountId, currency, and intuBid values you enter under Export options, so confirm those identifiers carefully before importing into accounting software. If you want a plain UTF-8 delimited table for another spreadsheet tool or script rather than a native workbook, follow the [bank statement to CSV guide](/bank-statement-to-csv/) — it covers comma versus semicolon delimiters and quoted descriptions. For broader reading, return to the [bank statement to Excel hub](/bank-statement-to-excel/), compare the document-focused [PDF bank statement to Excel guide](/guides/pdf-bank-statement-to-excel/) (a good companion if you searched for pdf bank statement to excel), see how to [get statements into QIF files](/bank-statement-to-qif/), read about converting [PDF bank statements to OFX at no cost](/convert-pdf-bank-statement-to-ofx-free/), or head back to the [converter home page](/).",
+      "body": "Once your checked rows are clean, the next step depends on where the ledger goes. If your bookkeeping workflow needs QuickBooks Web Connect files instead of a spreadsheet, read the [bank statement to QBO guide](/bank-statement-to-qbo/) or the [CSV to QBO converter guide](/csv-to-qbo-converter/) to prepare QBO exports and check the bank and account identifiers before import. In the converter preview itself, reviewed transactions can also be downloaded with Download QBO using the bankId, accountId, currency, and intuBid values you enter under Export options, so confirm those identifiers carefully before importing into accounting software. If you want a plain UTF-8 delimited table for another spreadsheet tool or script rather than a native workbook, choose CSV export instead — it covers comma versus semicolon delimiters and quoted descriptions. For broader reading, return to the [bank statement to Excel hub](/bank-statement-to-excel/), compare the document-focused [PDF bank statement to Excel guide](/guides/pdf-bank-statement-to-excel/) (a good companion if you searched for pdf bank statement to excel), see how to [get statements into QIF files](/bank-statement-to-qif/), read about converting [PDF bank statements to OFX at no cost](/convert-pdf-bank-statement-to-ofx-free/), or head back to the [converter home page](/).",
       "items": [
         {
           "title": "Need QBO for QuickBooks?",
@@ -204,7 +204,7 @@
         },
         {
           "title": "Need CSV for another tool?",
-          "body": "Use the [bank statement to CSV](/bank-statement-to-csv/) route when a script or accounting package expects delimited text instead of an XLSX worksheet."
+          "body": "Use [bank statement to csv](/bank-statement-to-csv/) when a script or accounting package expects delimited text instead of an XLSX worksheet."
         }
       ]
     }
