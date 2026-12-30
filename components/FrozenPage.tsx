@@ -28,7 +28,7 @@ export default function FrozenPage({ path }: { path: string }) {
         ? {
             "@type": "Article",
             headline: "How We Check Statement Conversions",
-            dateModified: "2026-12-29",
+            dateModified: "2026-12-30",
           }
         : {
             "@type": "BreadcrumbList",
