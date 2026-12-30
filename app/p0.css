@@ -1298,3 +1298,47 @@
     line-height: 21px;
   }
 }
+
+/* CSV route expansion: editable reconciliation summary --------------------- */
+.p0-csv-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.p0-csv-stat {
+  min-width: 0;
+  padding: 10px 12px;
+  background: var(--p0-surface);
+  border: 1px solid var(--p0-outline);
+  border-radius: var(--p0-radius);
+}
+
+.p0-csv-stat span {
+  display: block;
+  color: var(--p0-ink-3);
+  font-size: 12px;
+  line-height: 17px;
+}
+
+.p0-csv-stat strong {
+  display: block;
+  margin-top: 2px;
+  color: var(--p0-ink);
+  font-size: 18px;
+  line-height: 24px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.p0-article .p0-quiet[aria-pressed="true"] {
+  color: var(--p0-berry);
+  font-weight: 700;
+}
+
+@media (max-width: 768px) {
+  .p0-csv-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
