@@ -18,179 +18,99 @@
   "sections": [
     {
       "id": "tool",
-      "title": "Convert your statement",
-      "body": "Choose an English text-based bank statement PDF, then press Convert statement. The free converter reads one file at a time, up to 20 pages and 10 MB. Keep the original available while you review the extracted table. For spreadsheet-ready results, follow our [PDF bank statement to Excel guide](/guides/pdf-bank-statement-to-excel/) step by step.",
+      "title": "Convert your PDF",
+      "body": "Choose an English text-based PDF issued by your bank and press the convert button above. This bank statement converter reads one file at a time, up to 20 pages and 10 MB, and shows progress while pages are processed. Your bank statement stays on your device throughout parsing, and the statement converter builds a review table only from lines it can recognise. People often discover a bank statement converter after an online portal stops offering older spreadsheet downloads. Keep the original PDF open beside the results so you can compare dates, amounts and descriptions without guessing. The limits are deliberate: a clear error is more useful than an invented transaction row. For a longer walkthrough, follow our [PDF to Excel guide](/guides/pdf-bank-statement-to-excel/) after reviewing the basics here. Do not rename columns before checking totals, and do not edit a figure merely to force two balances to match.",
       "items": [
         {
           "title": "Before you start",
-          "body": "Choose a document you have permission to process. Open More options only if you need to change the output date format; otherwise dates are exported in year-month-day order."
+          "body": "Use a document you are authorised to process. Open More options only when you need a different output date order; otherwise exported dates use year-month-day format. Check that the account suffix on screen matches the account you intend to review."
         },
         {
-          "title": "Reading your statement",
-          "body": "A page counter and progress bar show how much of your document has been read. Cancel stops the current job without creating an export; you can then convert the selected file again."
+          "title": "Reading progress",
+          "body": "A page counter and progress bar show how much of the PDF has been read. Cancel stops the current job without creating a download, so you can start again cleanly. Keep the browser tab open and in the foreground during a large run."
         },
         {
-          "title": "Unable to read this file",
-          "body": "An unreadable PDF, a scan without text or a document with no recognised transactions produces an explanation rather than an invented table. Obtain a readable statement copy before trying again."
+          "title": "Unable to read a file",
+          "body": "An encrypted, damaged or image-only PDF produces an explanation rather than a fabricated table. Obtain a readable, unlocked copy you are permitted to use before trying again. Do not bypass access controls that you are not authorised to remove."
         },
         {
           "title": "Ready for review",
-          "body": "The result shows the transaction count and the extracted rows. Each row includes a Source action so you can inspect the page number and original text behind that entry."
+          "body": "A bank statement converter result is most useful when each row carries a Source action with its page number and original line. Treat that evidence as your fastest route to resolving missing, merged or duplicated entries before download."
         }
       ]
     },
     {
       "id": "local-conversion-answer",
       "title": "Local conversion without uploading",
-      "body": "A bank statement converter can read a text-based PDF statement directly in your browser without uploading the file or its transactions. This pdf bank statement converter parses the PDF locally on your device, lets you check extracted rows against their source lines, runs balance checks and exports CSV or XLSX. To [convert bank statement data in the home-page tool](/#tool), choose your PDF above and review the result before downloading.",
+      "body": "Local processing means the PDF is parsed inside your browser tab rather than sent to a remote parsing server. For a bank statement converter used on sensitive financial records, that architecture removes an entire class of transfer risk. Open the page, select your file, and watch the progress indicator while the local library decodes text positions on each page. Your bank's servers never receive a copy, because there is no document upload step at all. A bank statement reader running locally can inspect page geometry, group nearby tokens into lines, and look for leading dates and trailing amounts. Closing the tab discards the in-memory review session, so save only the files you intend to keep. Read the [local file handling notes](/security/) to separate browser processing from anonymous usage summaries. The converter still needs readable characters underneath the visual glyphs; local execution changes where parsing happens, not what the PDF format contains. When comparing tools, ask where parsing runs, whether rows leave the device, and what happens to the file after export. A bank statement converter that works offline after page load also makes those data flows easier to inspect with browser developer tools.",
       "items": [
         {
-          "title": "Parsed on your device",
-          "body": "The browser-local parser reads the PDF you select on your own device. Your statement file and transaction rows are not uploaded for parsing."
+          "title": "Step one: select and inspect",
+          "body": "Confirm the file is a text-based PDF from the correct account and period. Check selectable text in a viewer first, then choose it in the tool above. Parsing begins on your own hardware, so an ordinary laptop can handle a multi-page document without waiting in a remote processing queue."
         },
         {
-          "title": "Checked against the source",
-          "body": "Use each row's Source view to compare its amount, date and original text with the printed PDF line, and use the balance check to compare opening and closing figures. How the checks work is documented on the [methodology page](/methodology)."
+          "title": "Step two: review, balance, download",
+          "body": "Compare the transaction count with the printed activity, open Source on suspicious rows, and run the opening-to-closing balance check. Only then download CSV or XLSX. A bank statement converter review habit protects downstream bookkeeping better than any automatic cleaning rule. For technical detail, see the [methodology page](/methodology)."
+        }
+      ]
+    },
+    {
+      "id": "statement-anatomy",
+      "title": "Anatomy of a transaction record",
+      "body": "A typical bank statement packs several kinds of information onto one page, and understanding that layout prevents naive parsing mistakes. The header block identifies the account holder, masked account number, currency, cycle dates, and often an opening and closing balance summary. An issuer summary may also print separate subtotals for interest, fees, or tax withholding near the bottom. The body contains posting dates, value dates on some layouts, descriptions, reference codes, money-in or money-out columns, and a running balance. A well-designed statement converter must decide which column owns each numeric token without confusing a reference number with an amount. Page headers repeat on every page, while footer disclaimers can resemble notes between entries. When you work with a bank statement converter, keep that visual hierarchy in mind: only dated activity rows belong in the transaction table, and summary boxes belong in your reconciliation notes rather than in the export. Your bank prints those summary boxes for humans, so treat them as cross-checks rather than extra transactions. Treat any converter output as a draft until the summary figures agree. Every bank statement converter faces ambiguity when a reference code contains digits next to an amount, which is another reason Source inspection matters. Look at the left margin as well: some issuers indent continuation notes so deeply that they appear to belong to the next dated row. Knowing where headers stop and activity begins explains many apparent omissions.",
+      "items": [
+        {
+          "title": "Header and summary fields",
+          "body": "Write down the period start and end, currency, account suffix, and opening and closing balances before looking at rows. These five values frame every reconciliation check that follows. Record them at the top of your working paper before importing anything."
+        },
+        {
+          "title": "Column traps",
+          "body": "Some layouts merge debit and credit into one signed column, while others split them. Check whether minus signs or parentheses denote outflows, and never mix both conventions in one export. A bank statement converter cannot rescue a worksheet where positive outflows and negative outflows are mixed without a documented rule."
         }
       ]
     },
     {
       "id": "worked-balance-example",
       "title": "Original worked example: opening balance and three transactions",
-      "body": "Here is an original, realistic illustrative example for a checking account in USD, not a result extracted from your PDF. The opening balance is 1,200.00. Each date, amount and debit or credit direction below can be edited in the converter's review table or in your downloaded copy; after any edit, repeat the balance calculation.",
+      "body": "Here is an original, illustrative checking-account example in USD, not a result extracted from your PDF. Suppose the opening balance is 1,200.00 and three entries follow before period end. A bank statement converter should place credits in money in and outflows in money out, keeping debit and credit cells numeric. Use this toy ledger to practise checking a bank statement before trusting any automated export. Each date, description, and direction below can be edited in the review table; after any edit, repeat the running-balance arithmetic by hand. A statement converter that displays running balances still benefits from independent arithmetic, because two offsetting transcription slips can hide inside a plausible closing figure. Your bank may round interest differently, so use the exact printed fee amounts. Think of the bank statement converter review table as a transparent draft rather than a finished ledger. Once you understand this three-row example, extend the same running calculation down a full page until every intermediate figure agrees.",
       "items": [
         {
           "title": "Transaction 1 — 2026-11-03 credit",
-          "body": "Client invoice payment: date 2026-11-03, credit (money in) 450.00, debit 0.00. Running balance: 1,200.00 + 450.00 = 1,650.00."
+          "body": "Client invoice payment: date 2026-11-03, credit (money in) 450.00, debit 0.00. Running balance: 1,200.00 + 450.00 = 1,650.00. Notice that the credit increases the available balance and leaves the debit column at zero."
         },
         {
           "title": "Transaction 2 — 2026-11-06 debit",
-          "body": "Office supplies purchase: date 2026-11-06, debit (money out) 86.40, credit 0.00. Running balance: 1,650.00 − 86.40 = 1,563.60."
+          "body": "Office supplies purchase: date 2026-11-06, debit (money out) 86.40, credit 0.00. Running balance: 1,650.00 − 86.40 = 1,563.60. If this amount lands in the credit column by mistake, the balance moves up instead of down."
         },
         {
           "title": "Transaction 3 — 2026-11-12 debit",
-          "body": "Bank service fee: date 2026-11-12, debit (money out) 12.00, credit 0.00. Running balance: 1,563.60 − 12.00 = 1,551.60. These same amounts can be entered as editable rows when you [open the converter tool](/#tool)."
+          "body": "Bank service fee: date 2026-11-12, debit (money out) 12.00, credit 0.00. Running balance: 1,563.60 − 12.00 = 1,551.60. These same amounts can be entered as editable rows when you [open the review tool](/#tool)."
         }
       ]
     },
     {
       "id": "recompute-closing-balance",
       "title": "Recompute the closing balance and explain any difference",
-      "body": "Add money in separately from money out, then apply opening balance plus credits minus debits. For the example, total credits are 450.00 and total debits are 86.40 + 12.00 = 98.40, so 1,200.00 + 450.00 − 98.40 = 1,551.60.",
+      "body": "Add money in separately from money out, then apply opening balance plus credits minus debits. For the example, total credits are 450.00 and total debits are 86.40 + 12.00 = 98.40, so 1,200.00 + 450.00 − 98.40 = 1,551.60. Define difference consistently as printed closing minus recomputed closing. This single convention stops people from reporting the same gap with opposite signs in bookkeeping notes. A bank statement converter can display extracted balances, but your own spreadsheet formula should reproduce the total from the debit and credit columns alone. When reviewing a bank statement, reconcile each page subtotal first if the issuer prints one, then reconcile the whole period. A statement converter helps surface the rows quickly, yet arithmetic outside the tool remains the independent proof. Do not force agreement by plugging a balancing line; find the economic event behind the gap. If your bank credits interest at month end, confirm that line is included. People who rely on a bank statement converter for monthly close still benefit from a separate control worksheet. Keep the formula visible in the reconciliation file so a reviewer can trace where 1,551.60 came from. That simple audit trail is what turns a bank statement converter export into dependable working evidence.",
       "items": [
         {
           "title": "When the difference is zero",
-          "body": "The recomputed closing balance of 1,551.60 equals the printed closing balance of 1,551.60. Define the difference as printed closing minus recomputed closing: 1,551.60 − 1,551.60 = 0.00. Each intermediate running balance also matches."
+          "body": "The recomputed closing balance of 1,551.60 equals the printed closing balance of 1,551.60. Define the difference as printed closing minus recomputed closing: 1,551.60 − 1,551.60 = 0.00. Each intermediate running balance also matches, which rules out offsetting row-order slips."
         },
         {
           "title": "When the difference is not zero",
-          "body": "Suppose the printed closing balance were 1,563.60 instead: the difference would be 1,563.60 − 1,551.60 = +12.00, meaning the recomputed total is 12.00 lower. A duplicated 12.00 debit or a missing 12.00 credit would produce exactly that gap. Trace the suspect row against the source rather than changing a figure only to force agreement, and confirm the account, currency and statement period match."
-        }
-      ]
-    },
-    {
-      "id": "verify-amounts-dates-direction",
-      "title": "Check amounts, dates and debit or credit direction",
-      "body": "A balanced total alone does not prove every row is right: two offsetting errors can cancel out. Use line-by-line source checking in a pdf bank statement converter review table, following the row-level method described on [our methodology page](/methodology).",
-      "items": [
-        {
-          "title": "Amounts",
-          "body": "Compare every debit and credit with the printed figure and confirm decimals and thousands separators were read cleanly. Check that amount cells contain plain numbers before relying on spreadsheet totals."
+          "body": "Suppose the printed closing balance were 1,563.60 instead: the difference would be 1,563.60 − 1,551.60 = +12.00, meaning the recomputed total is 12.00 lower. A duplicated 12.00 debit or a missing 12.00 credit would produce exactly that gap. Trace the suspect row against the source rather than changing a figure only to force agreement, and confirm the account, currency and period match."
         },
         {
-          "title": "Dates",
-          "body": "Confirm each date falls within the statement period and that day and month were not swapped. The 2026-11-03 entry above is 3 November 2026 in ISO year-month-day form; compare ambiguous numeric dates with the statement heading."
-        },
-        {
-          "title": "Debit and credit direction",
-          "body": "Debit means money leaving the account and credit means money entering it. Check direction against the change in running balance: after the 86.40 debit on 2026-11-06, the balance falls from 1,650.00 to 1,563.60. Review refunds, reversals and fees with extra care."
-        }
-      ]
-    },
-    {
-      "id": "check-before-csv-xlsx-export",
-      "title": "Final checks before exporting CSV or XLSX",
-      "body": "Before you export from a bank statement converter, run one last review on the extracted table. Once the rows check out, use Download CSV for a comma-separated text table or Download XLSX for a native Excel workbook, then open the saved file from your device.",
-      "items": [
-        {
-          "title": "Check row count and totals",
-          "body": "Confirm no statement entry is missing or duplicated, all three example-style totals still reconcile after any edits, and any balance difference is explained. Re-check rows you edited in the review table."
-        },
-        {
-          "title": "Check format and destination",
-          "body": "For CSV, confirm the delimiter and quoting suit the application that will import it, and check its required column names. For XLSX, verify numeric debit and credit cells total as expected and dates display in the format you selected."
-        },
-        {
-          "title": "Reopen the downloaded file",
-          "body": "Open the saved CSV or XLSX file itself to confirm columns, dates, amounts and the balance column survived export. When you are ready to try your own statement, [return to the home-page conversion tool](/#tool)."
-        }
-      ]
-    },
-    {
-      "id": "outputs",
-      "title": "Choose your output",
-      "body": "Download CSV and Download XLSX export the same extracted transactions without requiring sign-in. Both include the source page and original text alongside the transaction fields, keeping the evidence available after you leave the converter. For step-by-step walkthroughs, see [convert a bank statement to Excel](/guides/convert-bank-statement-to-excel/) and [bank statement to Tally via CSV](/guides/bank-statement-to-tally-xml-converter/). Still choosing a converter? Compare [bank statement to excel software](/bank-statement-to-excel-software/) options for scan support, privacy, and exports. Beyond CSV and XLSX, the same on-device workflow powers a [CSV to QBO converter](/csv-to-qbo-converter/), a page about [statements as QIF files](/bank-statement-to-qif/), and [free PDF statement to OFX conversion](/convert-pdf-bank-statement-to-ofx-free/). If your next step is QuickBooks, follow the [bank statement to qbo](/bank-statement-to-qbo/) workflow after checking the same PDF rows. The free tier covers 1 page/day of CSV or XLSX export per visitor, with full PDF upload and online preview free; QBO, OFX, review report downloads, bulk work and heavier volume use the paid options on the pricing page.",
-      "items": [
-        {
-          "title": "Excel workbook",
-          "body": "XLSX is a native workbook with numeric debit, credit and balance cells for calculations. Dates are written as text in the format selected under More options, so check that format before sorting or importing them."
-        },
-        {
-          "title": "Import file",
-          "body": "CSV is a quoted, comma-separated text table with date, description, debit, credit, balance, source page and source text columns. Check your destination's required field names and amount convention before importing; acceptance varies between applications."
-        },
-        {
-          "title": "Confirm the saved file",
-          "body": "Open the download from your device and inspect its contents. A download action alone cannot confirm that a file was saved, as the [workbook export documentation](https://docs.sheetjs.com/docs/solutions/output) explains. Start again clears the selected file and result when you are finished."
-        }
-      ]
-    },
-    {
-      "id": "review-and-limits",
-      "title": "Review before export",
-      "body": "The converter recognises transaction lines that begin with a date and contain amounts. A readable document can still have an unsupported layout. Treat the extracted rows as a working table to verify, not as an audited record or a guarantee of complete accuracy.",
-      "steps": [
-        {
-          "title": "Count the entries",
-          "body": "Compare the statement's activity with the displayed transaction count. Inspect page boundaries carefully: a description or amount that continues on another line may not be recognised as part of the same transaction."
-        },
-        {
-          "title": "Follow longer descriptions",
-          "body": "Use Source on a row to read the original extracted line and its page number. Compare wrapped references with the actual PDF; the converter does not reliably join descriptions split across multiple lines."
-        },
-        {
-          "title": "Check money direction",
-          "body": "Debit means money leaving the account; credit means money entering it. Three-amount rows are read as debit, credit and balance. Simpler rows use wording and signs to infer direction, so check refunds, reversals and unfamiliar descriptions particularly carefully."
-        },
-        {
-          "title": "Resolve ambiguous dates",
-          "body": "A date such as 04/05 can mean different days in different regions. The output date setting changes presentation, not the interpretation of an ambiguous input. Compare with the statement period and correct uncertain dates in your downloaded working copy."
-        }
-      ]
-    },
-    {
-      "id": "balance-check",
-      "title": "Explain a balance difference",
-      "body": "The converter displays extracted balances but does not certify a reconciliation. Independently check that opening balance plus money in minus money out explains the closing balance for the same period. Investigate a mismatch rather than changing an entry just to make totals agree.",
-      "steps": [
-        {
-          "title": "Work a simple example",
-          "body": "For an illustrative opening amount of 1,000, receipts of 250 and payments of 80, the expected closing amount is 1,170. These are example figures, not a result produced from your file."
-        },
-        {
-          "title": "Compare like with like",
-          "body": "Use the same account, currency and statement period throughout the calculation. Pending activity outside that period does not explain a difference in the statement's posted entries."
-        },
-        {
-          "title": "Trace the discrepancy",
-          "body": "Look for a missing charge, a duplicated receipt or an entry counted in the wrong direction. Fees and interest can appear separately from the main activity, so check those parts of the original too."
+          "title": "Round to minor units",
+          "body": "Round currency comparisons to two decimal places and avoid floating-point surprises by using spreadsheet SUM formulas on numeric cells rather than text strings that look like numbers."
         }
       ]
     },
     {
       "id": "how-to-check-one-transaction",
-      "title": "How to check one transaction against the original（如何对照原文核对单笔流水）",
-      "body": "This walkthrough shows how the bank statement converter represents a single entry, so you can compare the exported row with the line printed on the original statement before trusting it. The figures below are illustrative examples, not results produced from your file, and they follow the same bank statement conversion methodology the tool applies to every extracted transaction.",
+      "title": "How to check one transaction",
+      "body": "This walkthrough shows how an exported row relates to one printed line on a bank statement. In the sample below, the source entry is dated 3 March 2026, money out is 80.00, and the resulting running balance is 920.00. A statement converter is most useful when its review table makes that comparison quick in both directions. A bank statement converter earns trust one verifiable line at a time, not through a marketing claim about accuracy. Notice how the PDF line places the balance after the amount, whereas the spreadsheet row separates money in and money out into distinct numeric columns. Check the page number stored in Source as well, because two pages can repeat an identical supermarket merchant name. Treat the figures as teaching data, not as records taken from your account. Once you can trace one row cleanly in both directions, repeat the same check on the first and last entries of every page. When a bank statement converter preserves the original line beside structured fields, that audit takes seconds.",
       "items": [
         {
           "title": "Example statement line",
@@ -203,84 +123,238 @@
         {
           "title": "Opening balance equation",
           "body": "Check the running balance with a simple equation built around this entry: opening balance 1,000.00 − this debit 80.00 = closing balance 920.00. If the printed balance differs, re-examine the direction or the amount rather than editing an entry just to make the totals agree."
+        },
+        {
+          "title": "Repeat on a full page",
+          "body": "After checking one line, total ten consecutive debits on a calculator and compare with the running balance movement. That small audit catches shifted decimal points and dropped minus signs. A bank statement converter is only as trustworthy as the spot checks you perform on it, so document discrepancies before editing."
+        }
+      ]
+    },
+    {
+      "id": "redacted-samples-columns",
+      "title": "Redacted samples and column mapping",
+      "body": "Never paste live customer data into an online forum when asking for import help. Build a redacted sample instead: replace names with Vendor A or Client B, mask all but the last four digits of any account number, shift dates by a fixed offset, and scale every amount by the same multiplier. Scaling preserves ratios and balance differences while protecting financial confidentiality. A realistic redacted bank statement keeps the exact column order, date style, thousands separators, and debit or credit layout of the original PDF, because those structural details are what an importer actually sees. When you prepare a mapping sheet, list source column, destination field, data type, example value, and transformation rule on one row. A bank statement converter export commonly starts with Date, Description, Debit, Credit, Balance, Source Page, and Source Text. The statement converter preserves raw text beside cleaned values so you can audit that mapping later. Keep Source Page and Source Text in an archive copy even when your accounting import ignores them. That habit turns a generic converter export into an auditable working paper. A bank statement converter cannot infer your chart of accounts from a redacted label. If the document uses a single signed amount column, document the sign rule explicitly and test three outflows plus one refund before importing a full month. Your bank's help desk can confirm destination field names when you describe the target software precisely. A good bank statement converter mapping table also records which columns are deliberately dropped at import time. Write down truncation lengths for memo fields and note whether payee names or references are appended. Test the mapping with five rows first so mistakes cost minutes instead of a full cleanup weekend.",
+      "items": [
+        {
+          "title": "Dates and amounts",
+          "body": "Store ISO dates or native spreadsheet dates consistently, and keep debit and credit numeric rather than text with currency symbols. Test negative signs, parentheses, and zero values on three rows. A bank statement converter handles structure, not your tax policy."
+        },
+        {
+          "title": "Descriptions and evidence",
+          "body": "Trim trailing reference noise only when you keep an untouched source column beside the cleaned memo. Save the mapping table itself so next month's import uses identical rules and another team member can repeat the process without guesswork."
+        }
+      ]
+    },
+    {
+      "id": "format-comparison",
+      "title": "CSV, XLSX and QBO compared",
+      "body": "CSV is plain delimited text, so it travels well between systems and survives almost any spreadsheet program. Its weakness is typing: a spreadsheet may reinterpret dates or strip leading zeros from reference codes unless you format columns on import. XLSX is a native workbook with typed numeric cells and separate debit, credit, and balance columns. Formulas can total XLSX figures immediately, making it the best format for manual review and reconciliation. Neither CSV nor XLSX is a native accounting ledger; both still require field mapping in your bookkeeping package. QBO is a Web Connect container intended for QuickBooks bank feeds. It carries transactions in a structured financial-data format rather than as a general worksheet, which reduces manual mapping when the file matches the application's expectations. Choose QBO when you specifically need an accounting feed and have verified the account setup; choose CSV or XLSX when you want inspection, categorisation worksheets, or custom imports. Using a bank statement converter for review before feed conversion separates extraction errors from import errors. Choose your bank statement converter output based on the next person's workflow, not on file size. The statement converter produces general tables that you review before download, so check date order and amount signs for whichever destination you pick. No export can certify that a third-party accounting package will accept every mapped field. A bank statement converted to CSV can be filtered row by row, while the same PDF converted to XLSX lets you write SUMIF checks beside the data. Do not treat a feed format as permission to skip review: duplicate periods and wrong opening balances cause trouble in any container. Compare [CSV to QBO conversion options](/csv-to-qbo-converter/) or the [QIF format guide](/bank-statement-to-qif/) when your destination specifies a particular financial-data standard. The [OFX format page](/convert-pdf-bank-statement-to-ofx-free/) explains another feed alternative for a second converter workflow. A bank statement converter review step before QBO creation also lets you catch payee typos before they multiply across rules. Feed files are compact and structured, whereas spreadsheets are forgiving canvases for human analysis. Match the format to the person receiving it and to the checks they can perform. Keep one XLSX master beside any QBO or CSV handoff so questions can be answered without regenerating data. That archive habit also helps when an import preview and posted ledger disagree.",
+      "items": [
+        {
+          "title": "When CSV wins",
+          "body": "Pick CSV for lightweight handoffs, custom scripts, and systems with strict column-order specifications. Quote text fields containing commas and verify how the receiving system handles decimal separators."
+        },
+        {
+          "title": "When XLSX wins",
+          "body": "Pick XLSX for review meetings, pivot tables, running-balance formulas, and side-by-side tick marks. It is also easier to colour-code queries without breaking a text parser."
+        },
+        {
+          "title": "When QBO wins",
+          "body": "Pick QBO for supported QuickBooks feed workflows after confirming account mapping and overlap dates. Always reconcile the feed's ending balance against the issuer's closing figure."
+        }
+      ]
+    },
+    {
+      "id": "accounting-scenarios",
+      "title": "Accounting and bookkeeping scenarios",
+      "body": "Bookkeepers usually receive documents after the month has already closed, which makes period discipline essential. Start one engagement at a time: label folders by client code, account suffix, and cycle dates rather than by download date. When a bank statement converter sits inside that routine, the review step matters more than raw speed because client ledgers amplify small errors over twelve months. For sole traders, the main job is separating business purchases from owner transfers and matching receipts to expenses. For a multi-entity practice, never combine two bank accounts in one worksheet unless each row carries an entity code and currency. Use a bank statement converter review pass to confirm that card payments and their later reimbursements are not both treated as expenses. Keep a bank statement archive with read-only originals and a dated export log so another accountant can reproduce your figures. If a client supplies a summary page instead of transaction pages, ask for the complete PDF; summary totals alone cannot support categorisation. Assign tax codes from invoices and receipts rather than from merchant names alone, since a single retailer can sell both office supplies and personal goods. A statement converter gives you clean rows, but professional judgement still decides account codes and tax treatment. Export a trial balance or ledger report after posting and compare period movement with the source document. When two months overlap on a cut-off date, check value dates versus posting dates before booking an adjustment. Reconcile foreign-currency accounts separately and record the exchange rate source used for translation. Finally, lock the reviewed working paper and note who checked it, when, and against which document version. Teams that standardise on one bank statement converter still need a short onboarding sheet for date formats and review owners. That checklist prevents new staff from skipping Source inspection under month-end pressure.",
+      "items": [
+        {
+          "title": "Month-end close",
+          "body": "Tie each exported total to a signed reconciliation schedule. Investigate uncredited deposits and unpresented cheques against the following period's opening activity rather than forcing the current month to absorb timing differences."
+        },
+        {
+          "title": "Audit enquiries",
+          "body": "A bank statement converter review column lets you cite page numbers during an audit query. Link every adjustment journal to the working paper row it corrects, and retain evidence for both the original figure and the approved change."
+        },
+        {
+          "title": "Software handoff",
+          "body": "An automated converter never signs off tax codes. Keep human review in the loop before importing CSV files into a live ledger, and archive the exact file version that was posted so later corrections can be isolated cleanly."
+        }
+      ]
+    },
+    {
+      "id": "outputs",
+      "title": "Choose your output",
+      "body": "Download CSV and Download XLSX export the same reviewed rows without sign-in. Both include source page and source text columns so evidence travels with the table. Before exporting from a bank statement converter, confirm that edited figures still reconcile and that no page boundary dropped a continuation line. Keep one untouched master export and make all client-specific edits in a dated working copy. For spreadsheet modelling, see [convert to Excel](/guides/convert-bank-statement-to-excel/) and compare the column layout with your template. If you are preparing a Tally import, the [Tally workflow guide](/guides/bank-statement-to-tally-xml-converter/) explains field mapping in more detail. A bank statement export opened in Excel can be filtered by month, category, or supplier within seconds. Check delimiter and quoting before importing CSV into software that expects semicolons or locale-specific decimals. When comparing a statement converter output with accounting software previews, map one small batch first. Your bank may provide a native spreadsheet download as well; use that instead whenever it covers the exact period you need. Pricing stays simple: CSV and XLSX downloads are free up to 1 page/day, while QBO, OFX, review report downloads, bulk work and larger volumes use the paid options on the [pricing page](/pricing/). Any converter export should be reopened from your device after download to verify that dates, amounts and columns survived. A second bank statement converter pass is unnecessary if you already archived the reviewed export and its mapping notes. Keep filenames boring and explicit: account suffix, period start, period end and review status beat creative labels every time. When a bank statement converter table looks clean, the saved file still deserves a fresh open before you share it.",
+      "items": [
+        {
+          "title": "Excel workbook",
+          "body": "XLSX is a native workbook with numeric debit, credit and balance cells for calculations. Dates are written as text in the format selected under More options, so check that format before sorting or importing them into another package."
+        },
+        {
+          "title": "Import file",
+          "body": "CSV is a quoted, comma-separated text table with date, description, debit, credit, balance, source page and source text columns. Check your destination's required field names and amount convention before importing; acceptance varies between applications."
+        },
+        {
+          "title": "Confirm the saved file",
+          "body": "Open the download from your device and inspect its contents. A download action alone cannot confirm that a file was saved correctly. Start again clears the selected file and result when you are finished with the current review session."
+        }
+      ]
+    },
+    {
+      "id": "review-and-limits",
+      "title": "Review before export",
+      "body": "The parser recognises transaction lines that begin with a date and contain amounts, yet a readable PDF can still have an unsupported layout. Treat the extracted rows as a working table to verify, not as an audited record or a guarantee of completeness. Wrapped descriptions are a common failure point: when a reference continues on the next physical line, the continuation may be skipped or attached to the wrong entry. Use Source on suspicious rows and compare the page number with the PDF viewer. A bank statement converter works from stored text positions rather than from visual columns, so unusual spacing can merge two adjacent numbers. Watch three-amount rows especially closely: the tool reads them as debit, credit and balance, while two-amount rows rely on signs and wording to infer direction. Refunds, reversals, chargebacks, and direct-debit reversals deserve manual confirmation because merchant wording varies between issuer formats. Review each bank statement page edge separately, since repeated headers and footers can hide a missing row. Keep a log of every manual correction with the reason and page reference. That log keeps the review trail repeatable if you later re-run the document. Your bank's own running balance is the fastest cross-check on direction errors, and another client's account should never be mixed into the same review table. The converter does not join every multi-line description reliably, so do not assume a neat row proves complete text. A careful bank statement converter session ends with a human sign-off, not with the first clean-looking total. Knowing these limits makes a bank statement converter more dependable, because you focus attention on the layouts most likely to hide exceptions.",
+      "steps": [
+        {
+          "title": "Count the entries",
+          "body": "Compare the document's activity with the displayed transaction count. Inspect page boundaries carefully: a description or amount that continues on another line may not be recognised as part of the same entry."
+        },
+        {
+          "title": "Follow longer descriptions",
+          "body": "Use Source on a row to read the original extracted line and its page number. Compare wrapped references with the actual PDF; the parser does not reliably join descriptions split across multiple lines."
+        },
+        {
+          "title": "Check money direction",
+          "body": "Debit means money leaving the account; credit means money entering it. Three-amount rows are read as debit, credit and balance. Simpler rows use wording and signs to infer direction, so check refunds and reversals carefully."
+        },
+        {
+          "title": "Resolve ambiguous dates",
+          "body": "A date such as 04/05 can mean different days in different regions. The output date setting changes presentation, not the interpretation of an ambiguous input. Compare with the cycle period and correct uncertain dates in your working copy."
         }
       ]
     },
     {
       "id": "file-suitability",
       "title": "Check file suitability",
-      "body": "This version reads English text-based PDF statements, not scanned statements or photographs. Text that looks clear on screen is not necessarily stored as readable characters underneath. The parser also needs a recognisable statement heading and dated transaction lines.",
+      "body": "This version reads English text-based PDFs, not scanned images or phone photographs. Text that looks sharp on screen is not necessarily stored as selectable characters underneath, so try highlighting a merchant name before you start. A document also needs a recognisable heading and dated activity lines. If a bank statement converter rejects a file cleanly, believe the error message and check suitability rather than trying ten times. Password-protected PDFs must be unlocked in your own authorised software first; the tool does not bypass access controls. Even selectable text can fail when columns overlap, when every transaction spans four unaligned lines, or when the page is rotated ninety degrees. A statement converter built around date-led lines cannot reliably reconstruct borderless tables whose amounts float far from their labels. Keep each PDF file in its original orientation and page size rather than printing and rescanning it. Rescanning turns characters into pixels and creates an OCR problem that this parser intentionally does not solve. Ask your bank for an original digital PDF from online banking, or download one yourself from the official portal. Never send unredacted financial pages to a support inbox; describe the layout and error through the [contact page](/contact/) instead. If the layout fails review, a second converter cannot fix missing source characters either. Obtain an accessible digital copy, then run a fresh bank statement converter pass from a clean tab. Confirm the issuer's English-language PDF option before concluding that your provider cannot supply suitable files. A bank statement converter suitability check saves time when done before a large batch.",
       "items": [
         {
           "title": "Check selectable text",
-          "body": "Try selecting a transaction description in a document viewer. Selectable words are a useful first check, although they do not guarantee that a particular layout will convert correctly."
+          "body": "Try selecting a transaction description in a document viewer. Selectable words are a useful first check, although they do not guarantee that a particular layout will parse correctly. Testing selection takes seconds and saves a failed bank statement converter run."
         },
         {
           "title": "Understand text order",
-          "body": "Documents can position words separately on a page instead of storing a ready-made table. [Mozilla's page-reading documentation](https://mozilla.github.io/pdf.js/api/draft/module-pdfjsLib-PDFPageProxy.html) distinguishes page content from its rendered appearance."
+          "body": "Documents can position words separately on a page instead of storing a ready-made table. [Mozilla's page-reading documentation](https://mozilla.github.io/pdf.js/api/draft/module-pdfjsLib-PDFPageProxy.html) distinguishes page content from its rendered appearance, which explains why visual columns can surprise naive extraction."
         },
         {
           "title": "Use an accessible copy",
-          "body": "If the document is damaged, blank or inaccessible, obtain a readable copy you are authorised to use. The converter does not bypass document access restrictions; remove a password in your own authorised PDF software before selecting the file."
+          "body": "If the document is damaged, blank or inaccessible, obtain a readable copy you are authorised to use. It does not bypass document access restrictions; remove a password only in your own authorised PDF software before selecting the file."
         },
         {
           "title": "When a layout fails",
-          "body": "Do not rely on a partial table when essential entries are missing. Describe the layout and the problem through [conversion support](/contact/) without sending customer transactions or an unredacted statement."
+          "body": "Do not rely on a partial table when essential entries are missing. Describe the layout and the problem through [conversion support](/contact/) without sending customer transactions or an unredacted PDF. Include the page count and error wording instead."
+        }
+      ]
+    },
+    {
+      "id": "balance-check",
+      "title": "Explain a balance difference",
+      "body": "The tool displays extracted balances, but displaying a number is not the same as certifying a reconciliation. Independently compute opening balance plus money in minus money out and compare that result with the printed closing figure for the identical period. Use the same currency and account throughout, because mixed accounts produce plausible-looking nonsense. A bank statement converter can flag where balances appear, yet only you can confirm whether the period includes a bank holiday cut-off or a value-dated entry. Define difference as printed closing minus recomputed closing so every discrepancy has one unambiguous sign. Work page by page when a difference appears: compare each running balance with the previous row to find the exact line where the chain breaks. Common causes include a duplicated fee, a dropped credit, a minus sign read as positive, or an opening balance taken from the wrong summary box. Pending card authorisations are not posted entries and should not be forced into a closed period total. When reviewing a bank statement, check fees and interest sections too, since issuers sometimes place them below the main activity table. A statement converter review table is easiest to audit when you filter nothing and hide no columns during the arithmetic check. Record the cycle period end next to the explained difference and retain that note with your working papers. Never insert a suspense row merely to hide a gap you have not understood. Experienced reviewers treat a bank statement converter balance column as a trail of clues rather than a verdict. A bank statement converter helps you locate the first broken running balance quickly once the independent formula exposes the gap.",
+      "steps": [
+        {
+          "title": "Work a simple example",
+          "body": "For an illustrative opening amount of 1,000, receipts of 250 and payments of 80, the expected closing amount is 1,170. These are example figures, not a result produced from your file."
+        },
+        {
+          "title": "Compare like with like",
+          "body": "Use the same account, currency and period throughout the calculation. Pending activity outside that period does not explain a difference in posted entries. Confirm that opening and closing figures come from the same summary block."
+        },
+        {
+          "title": "Trace the discrepancy",
+          "body": "Look for a missing charge, a duplicated receipt or an entry counted in the wrong direction. Fees and interest can appear separately from the main activity, so check those parts of the original too."
         }
       ]
     },
     {
       "id": "professional-work",
       "title": "For recurring client work",
-      "body": "Free accounts and visitors can convert and preview single files online, with CSV and XLSX exports limited to 1 page/day. Bulk batch exports, paid formats such as QBO, OFX and the review report, and higher-volume work use the paid packs and plans on the [pricing page](/pricing/), which also links to checkout options.",
+      "body": "Recurring work rewards consistent naming, clean folder structure, and a repeatable checklist more than one-off speed. Create a standard client folder template with subfolders for source PDFs, reviewed workbooks, mapping notes, and imported confirmations. Keep every account and currency separate from intake to export, and verify the account suffix before starting a new file. A bank statement converter session should begin with that metadata written at the top of your worksheet. Visitors can upload and preview full PDFs online for free, with CSV and XLSX downloads limited to 1 page/day per visitor. Bulk batch exports, paid formats such as QBO, OFX and the review report, and heavier volume use the paid packs and plans on the [pricing page](/pricing/), including checkout options and page packs. Before buying a pack for a team, estimate monthly pages after removing duplicate downloads and out-of-period documents. Track which person reviewed each export so accountability does not disappear inside a shared inbox. Retain issuer originals under your normal recordkeeping policy; a converted workbook is a derivative working paper, not the original evidence. When a client asks why two tools differ, compare row counts and source lines rather than brand claims. A statement converter is one stage in a control system that includes authorisation, reconciliation, and documented review. Ask clients to supply documents directly from their online portal where possible, which reduces misnamed email attachments. Keep client files out of personal download folders and shared desktops. Every bank relationship has its own document layout quirks, so maintain a short internal note per client about date style and column conventions. Treat any automated converter summary as a starting point for partner or senior review on high-risk engagements. Firms that train juniors on a bank statement converter should pair speed targets with quality checks. Review metrics such as unexplained balance differences and reopened Source rows reveal training gaps early.",
       "items": [
         {
           "title": "Keep client work distinct",
-          "body": "A larger workload still needs clear account ownership and period boundaries. Organise the source documents before starting so that one client's activity is not mistaken for another's. Convert and review each account separately."
+          "body": "Organise source documents before starting so that one client's activity is never mistaken for another's. Convert and review each account separately, and name files with client code, account suffix and cycle dates rather than generic labels."
         },
         {
           "title": "Keep the right evidence",
-          "body": "Retain the original statement alongside the reviewed output according to your own recordkeeping obligations. A converted table is a working derivative, not a replacement for the issuer's document or professional accounting advice."
+          "body": "Retain the original issuer PDF alongside the reviewed output according to your own recordkeeping obligations. A converted table is a working derivative, not a replacement for the issuer's document or professional accounting advice."
         }
       ]
     },
     {
       "id": "file-handling",
       "title": "Know the file boundary",
-      "body": "Statement processing takes place on your device; file contents and transactions are not uploaded. Read [file security](/security/) for handling details and [privacy information](/privacy/) for the separate support and anonymous usage records.",
+      "body": "Parsing takes place on your device; PDF contents and extracted transaction rows are not uploaded for processing. Read [file security details](/security/) for the technical boundary and [privacy information](/privacy/) for the separate anonymous job summaries and support records. Browser-local processing does not mean your laptop is automatically a safe place to work. On a shared computer, anyone with access to your profile may see downloaded workbooks even after the browser tab closes. Save exports to an encrypted, access-controlled folder rather than leaving them in a general Downloads directory. Clear the on-screen result when you finish, remembering that clearing memory never deletes files already written to disk. Empty trash or recycle bins according to your organisation's retention rules once you no longer need temporary copies. Use screen-lock shortcuts when stepping away, and avoid public Wi-Fi for downloading or organising sensitive records even though parsing itself stays local. Keep a bank statement backup only in locations covered by your recordkeeping policy, and label each archive with date ranges rather than vague names like latest. When supporting a colleague, share your redacted mapping notes instead of passing around a live transaction export. A bank statement converter keeps document bytes off a server, but good custody habits protect data after the file lands on your machine. Note who owns each exported workbook and apply the retention period required by your client agreement. Check browser download permissions and clipboard contents before pasting figures into chat or email. Never place unredacted transaction lines in screenshots used for tutorials. A bank statement converter session on a shared office machine deserves the same physical care as paper files.",
       "items": [
         {
           "title": "Working on a shared device",
-          "body": "Consider who can access your downloads and browser session. Close the task when finished and store the resulting documents somewhere appropriate for the sensitivity of the account information. Clearing the result does not delete files already saved to your device."
+          "body": "Consider who can access your downloads and browser profile. Close the task when finished and store resulting documents somewhere appropriate for the sensitivity of the account information. Clearing the on-screen result does not delete files already saved to disk."
         },
         {
           "title": "Know the operator",
-          "body": "The [about page](/about/) explains the site's scope and ownership. This service is independent and is not affiliated with the banks or software brands it names."
+          "body": "The [about page](/about/) explains the site's scope and ownership. This service is independent and is not affiliated with the financial institutions or software brands it names, so brand compatibility should always be verified on your own files."
         }
       ]
     },
     {
       "id": "return-to-tool",
-      "title": "Return to tool",
-      "body": "Choose your statement and prepare a transaction table you can check against the original."
+      "title": "Return to the tool",
+      "body": "Ready to review your own document? Open the bank statement converter form above and choose the PDF you want to inspect. After the bank statement converter finishes reading, use Source on any uncertain row, compare the opening and closing figures, and download a copy you can defend in your own records. Return here whenever you want to revisit the checking checklists or file suitability tips before preparing another account."
     }
   ],
   "faq": [
     {
-      "question": "Is Bank Statement Converter free?",
-      "answer": "Uploading a full text-based PDF and previewing all extracted results online are free, and free CSV and native XLSX exports cover 1 page/day without sign-in (single files up to 20 pages and 10 MB). QBO, OFX and review report exports are paid, and exporting beyond 1 page/day or in bulk opens upgrade options such as the $10 200-page pack or a subscription on [pricing](/pricing/)."
+      "question": "Is this bank statement converter free to use?",
+      "answer": "Uploading and online preview of a full PDF are free. CSV and native XLSX downloads are free up to 1 page/day per visitor without sign-in, for single files up to 20 pages and 10 MB. QBO, OFX and review report exports are paid, as are larger-volume and bulk jobs. Paid options on the [pricing page](/pricing/) include page packs such as the $10 200-page pack and subscription choices."
     },
     {
-      "question": "Can it convert scanned statements?",
-      "answer": "No. This version requires readable English text in a PDF. A photograph or image-only scan needs OCR before it can be used here, and even selectable text may have a layout the parser cannot recognise."
+      "question": "Does the tool upload my PDF anywhere?",
+      "answer": "No. Parsing runs locally in your browser tab, and transaction rows are not sent to a parsing server. Anonymous usage summaries do not contain your file or transaction rows. Support emails are separate, so never attach unredacted financial pages when you contact the team. People choose a bank statement converter partly for that local processing boundary."
     },
     {
-      "question": "Are my bank statements uploaded?",
-      "answer": "No. The PDF is read on your device. Anonymous job summaries do not contain your file or transaction rows. Support messages are separate: do not include unredacted financial information when contacting us."
+      "question": "Can a statement converter handle scanned PDFs?",
+      "answer": "Not in this version. The parser needs readable English text stored inside the PDF, and an image-only scan contains pixels instead. OCR software can create a text layer, but recognition mistakes and broken table geometry often follow, so review every resulting row against the image before trusting totals."
     },
     {
-      "question": "Can I import the result straight into accounting software?",
-      "answer": "Check it first. Compare row counts, dates, debit and credit direction and balances with the original. CSV and XLSX are general-purpose exports, not a guarantee of compatibility with a particular accounting application's import requirements."
+      "question": "What is the difference between CSV and XLSX?",
+      "answer": "CSV is plain delimited text that many systems can import after column mapping. XLSX is a workbook with typed numeric debit, credit and balance cells that you can total with formulas right away. Both include source page and source text for checking, and both require the same review before you rely on the numbers. Reviewing a bank statement converter export before choosing either format saves mapping rework."
+    },
+    {
+      "question": "Why is my closing balance different?",
+      "answer": "Common causes are a duplicated row, a missing fee, a credit read as a debit, or a period boundary that excludes a value-dated entry. Recompute opening balance plus credits minus debits, then trace the running balance row by row until the first mismatch appears. Correct only errors you can prove against the source. A bank statement converter table makes the row-by-row trace much faster than retyping."
+    },
+    {
+      "question": "Should I use my bank's own export first?",
+      "answer": "Yes, when your account provider offers a native CSV or Excel download covering the exact period you need. A native export avoids reconstructing a table from laid-out text. Use PDF conversion when you only have a document copy or need a period the portal no longer exports as a spreadsheet."
+    },
+    {
+      "question": "How do I avoid importing duplicates into accounting software?",
+      "answer": "Record the date range already imported and compare it with the range in your new file. Do not delete apparent duplicates by date alone; recurring rent or fee amounts can legitimately repeat. Match date, amount, direction, and reference together, and import a small test batch before committing a full month."
+    },
+    {
+      "question": "Can a bank statement be merged across two currencies?",
+      "answer": "Keep separate currencies in separate ledgers and do not add their figures as if they shared one unit. Convert only with a documented exchange-rate method appropriate to your reporting purpose, and retain the rate source. Foreign-currency fees may appear in your home currency on a separate line."
+    },
+    {
+      "question": "Why did my export miss wrapped lines?",
+      "answer": "Some PDFs store one transaction across several physical lines with inconsistent spacing, and the parser only recognises date-led lines containing amounts. Use Source to inspect the original text on that page. Correct or add missing entries in your working copy with a note explaining the change and its source location."
+    },
+    {
+      "question": "Does automated extraction decide bookkeeping categories?",
+      "answer": "No. Merchant text alone cannot prove business purpose, recoverability of tax, or asset versus expense treatment. Use invoices, contracts and client instructions to assign categories, and have a qualified professional review uncertain treatments. Keep the original document and your category notes together for future audit queries."
+    },
+    {
+      "question": "Can I use this tool for client work?",
+      "answer": "Yes, provided you review each account separately and respect client confidentiality. Keep source PDFs, reviewed workbooks and mapping notes in organised folders. A bank statement in one client's folder must never be mixed into another client's batch. Paid packs and plans on the pricing page cover heavier recurring volume beyond the free daily page allowance."
+    },
+    {
+      "question": "What should I check on a PDF before exporting?",
+      "answer": "Check the account suffix, currency, period dates and opening balance. Then compare the row count with the printed activity and verify the first and last entry on each page. Keep the statement number or cycle reference in your working-paper filename, and note who performed the review and on what date."
+    },
+    {
+      "question": "Can one converter handle every bank layout?",
+      "answer": "No. English text-based PDFs vary widely in column placement, date formats, and description wrapping. Test a new layout on a few pages first, inspect Source rows, and stop if entries are missing. Even a careful automated pass works best when you treat unfamiliar layouts as suspect until verified. Read the legend for debit and credit codes, and confirm with your bank that the file is an original digital export rather than a scan. A second converter from another vendor will face the same document geometry, so test a small sample first. A statement converter trial should prove itself on a few pages from your bank."
     }
   ],
   "schema": {
@@ -297,40 +371,7 @@
       },
       {
         "@type": "FAQPage",
-        "mainEntity": [
-          {
-            "@type": "Question",
-            "name": "Should I use a bank's own spreadsheet export instead?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Yes, if it supplies the entries and period you need. A native transaction export avoids reconstructing a table from a document."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "How do I avoid importing the same period twice?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Check the date range already present in your destination before importing. Compare references and amounts as well as dates before removing apparent duplicates."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Can I combine different currencies into one total?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Do not add amounts in different currencies as if they shared a unit. Keep separate totals, or apply a documented exchange-rate method suitable for your accounting purpose."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Does a transaction description determine its accounting category?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "No. Use invoices, receipts and client information to establish the business purpose and tax treatment of an entry."
-            }
-          }
-        ]
+        "mainEntity": []
       }
     ]
   }
