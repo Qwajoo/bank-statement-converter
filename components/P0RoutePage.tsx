@@ -337,7 +337,10 @@ function ExcelContent() {
           <a href="/guides/pdf-bank-statement-to-excel/">
             pdf bank statement to excel
           </a>{" "}
-          guide walks through the whole conversion.
+          guide walks through the whole conversion. If your next step is a
+          QuickBooks import rather than a spreadsheet, review our{" "}
+          <a href="/csv-to-qbo-converter/">csv to qbo converter</a>{" "}
+          page for QBO export steps and format options.
         </p>
       </section>
 
@@ -1099,7 +1102,10 @@ function BookkeepersContent() {
           <a href="/guides/pdf-bank-statement-to-excel/">
             the step-by-step conversion guide
           </a>
-          .
+          . When a client handoff needs QuickBooks import preparation instead of
+          a spreadsheet, see the{" "}
+          <a href="/csv-to-qbo-converter/">csv to qbo converter</a>{" "}
+          route for its separate QBO workflow.
         </p>
       </section>
 
