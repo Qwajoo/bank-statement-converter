@@ -66,6 +66,83 @@
       "id": "related-guides",
       "title": "Related guides",
       "body": "Continue with the [bank statement to CSV hub](/bank-statement-to-csv/), read how to [convert a bank statement to Excel](/bank-statement-to-excel/), follow the [QBO conversion walkthrough](/csv-to-qbo-converter/) if QuickBooks is your destination, see the [QIF output route](/bank-statement-to-qif/) or the [free PDF-to-OFX page](/convert-pdf-bank-statement-to-ofx-free/) for other import formats, or return to the [converter home page](/)."
+    },
+    {
+      "id": "why-csv-not-xml",
+      "title": "Why no direct XML export exists and how the CSV route works",
+      "body": "Here is the direct answer: if you arrived looking for a bank statement to tally xml converter, this page does not offer a direct XML export and does not pretend to generate Tally XML vouchers. The working route is the local CSV tool at the top of this page: it reads a text-based PDF in your browser, lets you preview and correct the extracted rows against the statement, and exports a clean CSV that you then map into TallyPrime. People researching how to convert bank statement to tally records quickly learn that Tally XML requires structured voucher tags, internal ledger names, party references and voucher-type rules that a printed bank PDF does not carry. Writing XML tags around unverified rows only automates mistakes. CSV keeps every field visible and editable before anything touches your books. A bank statement to tally workflow built on reviewed CSV also travels well across TallyPrime releases, because you can adapt date formats and columns in a spreadsheet rather than rewriting XML schemas. Start with [the converter tool on this page](#tool), and see the [bank statement to CSV hub](/bank-statement-to-csv/) for delimiter and column details. Free CSV downloads cover 1 page per day under the site's plan contract; the [pricing page](/pricing/) explains current allowances without locking you into a subscription."
+    },
+    {
+      "id": "prepare-text-pdf-dates",
+      "title": "Conversion preparation: text PDF versus scans and date-order settings",
+      "body": "A pdf bank statement to tally conversion succeeds or fails before you press Convert statement. The parser needs selectable English text in a digital PDF downloaded directly from your bank portal, within the supported file size and page limits shown in the tool. If you can highlight a transaction line with your mouse and copy readable words, the statement is a text PDF. Scanned image PDFs, phone photos and screenshots contain pixels instead of characters, and OCR is not supported here; OCR output also tends to merge debit and credit columns or misread decimal points, which is dangerous in a ledger. If a statement is password-protected, enter the document password in the local browser prompt — never your online-banking login. Next, check how dates are printed: 03/04/2026 means 3 April in DD/MM/YYYY order but 4 March in MM/DD/YYYY order. Open Export options before downloading and choose YYYY-MM-DD (the default), MM/DD/YYYY, or DD/MM/YYYY to match the setting TallyPrime expects, because ambiguous dates that sort wrongly can shift entries into another accounting period."
+    },
+    {
+      "id": "five-step-workflow",
+      "title": "Five steps in practice: upload, parse, reconcile source pages and export CSV",
+      "body": "Use the local tool above in five ordered steps, fixing problems before export rather than after import. First, select your digital PDF and, only if the document itself is encrypted, supply its local password. Second, press Convert statement and let the browser parse the file; your statement is not uploaded to a server, and full online preview is available so you can inspect the result. Third, reconcile the extracted table with the PDF: compare the total transaction count, open the source-page indicator on flagged rows to view the page each line came from, and use the original source text to spot wrapped descriptions or bank reference numbers that spilled onto a second line. Fourth, confirm money direction and read the balance-check line, which reports Matched, a specific difference, or unavailable when opening or closing balances are absent — it never silently rewrites figures. Fifth, open Export options to pick comma or semicolon delimiters, your date order, and whether to include the running balance column, then press Download CSV. If you need spreadsheet formulas or numeric date cells instead, the [bank statement to Excel guide](/guides/convert-bank-statement-to-excel/) covers that format."
+    },
+    {
+      "id": "worked-balance-example",
+      "title": "De-identified worked example: opening balance, three entries and closing balance",
+      "body": "The illustrative, de-identified example below is invented for checking arithmetic, not output from a real customer file. A current account opens on 2026-12-01 at 2,500.00 and prints three transactions during the period, closing at 2,800.00. Exporting with running balance enabled produces the three rows in the table, and the final Balance cell equals the printed closing figure. Recompute it step by step from the statement side: start with 2,500.00, add the single credit of 800.00 to get 3,300.00, subtract the first debit of 425.50 to get 2,874.50, and subtract the second debit of 74.50 to get 2,800.00. Cross-check by totals: credits sum to 800.00 and debits sum to 425.50 + 74.50 = 500.00, so opening balance + credits − debits is 2,500.00 + 800.00 − 500.00 = 2,800.00. The net movement is 800.00 − 500.00 = 300.00, and closing minus opening is likewise 2,800.00 − 2,500.00 = 300.00. A difference of 0.00 means the rows are internally consistent before TallyPrime sees them.",
+      "table": {
+        "caption": "De-identified three-row statement export with running balances",
+        "columns": ["Date", "Description", "Debit", "Credit", "Balance"],
+        "rows": [
+          {"cells": ["2026-12-03", "CLIENT RECEIPT INV-104", "0.00", "800.00", "3,300.00"]},
+          {"cells": ["2026-12-11", "SUPPLIER PAYMENT INV-88", "425.50", "0.00", "2,874.50"]},
+          {"cells": ["2026-12-19", "BANK CHARGES", "74.50", "0.00", "2,800.00"]}
+        ]
+      },
+      "items": [
+        {
+          "title": "Row-by-row running balance",
+          "body": "2,500.00 + 800.00 = 3,300.00; 3,300.00 − 425.50 = 2,874.50; 2,874.50 − 74.50 = 2,800.00. Each intermediate balance matches the printed Balance column."
+        },
+        {
+          "title": "CSV cells for row one",
+          "body": "With comma delimiter and YYYY-MM-DD dates, row one exports as \"2026-12-03\",\"CLIENT RECEIPT INV-104\",\"0.00\",\"800.00\",\"3300.00\" — period decimals without thousands separators."
+        }
+      ]
+    },
+    {
+      "id": "tallyprime-mapping",
+      "title": "Importing into TallyPrime: ledger mapping, debit/credit direction and currency",
+      "body": "TallyPrime imports depend on the edition and the import path you use, so confirm the required header layout in TallyPrime's own import help before loading the whole month. If you import vouchers, map Date to the voucher date, Description to the narration or bank narration, and create two dedicated columns or formulas for the amount rather than mapping both Debit and Credit onto one Amount field. Watch direction carefully: a statement Credit is money arriving in your bank, which increases a bank asset ledger (a debit to the bank ledger in double-entry terms, typically posted through a Receipt or Contra voucher that credits the customer or income ledger). A statement Debit is money leaving your bank, which reduces that bank ledger (a credit to the bank ledger, typically a Payment voucher debiting the supplier or expense ledger). Mixing statement terminology with voucher debit/credit labels is the single most common reversal. In TallyPrime, maintain a clean Bank Ledger under Bank Accounts with the exact same name you reference during mapping. Set the currency explicitly: keep plain numbers with a dot decimal separator in the CSV, remove currency symbols and thousands commas, and if the account is foreign-currency denominated, configure the currency master and rate-of-exchange rules in TallyPrime rather than typing exchange rates into narration fields. Take a backup of your company data first and test in a copy company."
+    },
+    {
+      "id": "four-pre-import-checks",
+      "title": "Four pre-import checks: count, date range, totals and running-balance continuity",
+      "body": "Run these four checks on the spreadsheet copy of your CSV immediately before importing, so the file you load is identical to the file you verified.",
+      "items": [
+        {
+          "title": "1. Transaction count",
+          "body": "Count the CSV data rows excluding the header and compare that number with the statement's activity count and the preview row count in the tool. Missing continuation lines usually show up here first."
+        },
+        {
+          "title": "2. Date range and sort order",
+          "body": "Confirm the earliest and latest dates equal the statement's period start and end, with no stray dates spilling into the next month and no day/month swaps. Keep rows sorted in statement order unless your TallyPrime import profile asks otherwise."
+        },
+        {
+          "title": "3. Debit and credit totals",
+          "body": "Sum the Debit and Credit columns separately in your spreadsheet and verify that cells imported as text (showing an alignment difference or refusing to sum) are converted to numbers. Recompute opening + total credits − total debits and match the printed closing balance."
+        },
+        {
+          "title": "4. Running-balance continuity",
+          "body": "Check each row's Balance against the previous row's Balance plus that row's Credit minus its Debit. A break between consecutive rows pinpoints the exact line where a transaction is missing, duplicated or reversed."
+        }
+      ]
+    },
+    {
+      "id": "common-errors-fixes",
+      "title": "Common errors and fixes: duplicates, reversed direction, date formats and garbled characters",
+      "body": "Duplicate transactions usually appear when the same period is imported twice, when a multi-line description splits one bank line into two rows, or when a spreadsheet filter hid rows that you thought you had deleted. Filter by reference number, date and exact amount together rather than deleting rows that merely share an amount, and record which statement dates are already posted in TallyPrime before re-importing. Reversed direction shows up when the ledger balance moves opposite to the bank statement; fix the mapping by keeping Debit as money out and Credit as money in on the statement side, then checking which side of the TallyPrime voucher each column lands on in a small test batch. Date-format failures — vouchers landing in 2026 when the statement was in another period, or imports rejecting every date — happen when the CSV order disagrees with TallyPrime's configured date format. Re-export from the tool with the matching YYYY-MM-DD, MM/DD/YYYY or DD/MM/YYYY option instead of hand-retyping dates. Garbled characters, such as broken currency symbols or accented payee names turning into question marks or boxes, point to encoding or delimiter mismatch. The exporter writes UTF-8 with a byte-order mark and quotes every field, so import with UTF-8 selected and keep the same comma or semicolon delimiter you chose at export. For other destinations, compare the [OFX export guide](/convert-pdf-bank-statement-to-ofx-free/) or the [bank statement to QBO guide](/bank-statement-to-qbo/) so you do not rename a CSV extension to force a format it is not."
+    },
+    {
+      "id": "scope-privacy-next-step",
+      "title": "Scope limits, privacy notes and returning to CSV export",
+      "body": "Treat every converted CSV as a working draft rather than an audited record or a direct bank feed. Unusual multi-column bank layouts, dense foreign-language headers, missing printed balances and image-only scans fall outside what local parsing can guarantee, and TallyPrime's acceptance of CSV columns varies by release and configuration. Your bank statement stays on your device throughout: the PDF is read locally in your browser, no upload step exists, and password prompts for encrypted PDFs do not transmit or store the document password. Anonymous job summaries never include file contents or transaction rows. Read [file security](/security/) for the processing boundary and [privacy information](/privacy/) for how anonymous summaries are handled. If you also move data between other accounting formats, the [CSV to QBO converter](/csv-to-qbo-converter/) and the [QIF route](/bank-statement-to-qif/) explain their own handoffs. When you are ready to produce or regenerate your TallyPrime import file, return to [the converter at the top of this page](#tool) or open the [converter home page](/): upload your text-based statement, confirm the preview rows against their source pages, choose your date order and delimiter, and download CSV within your plan's export allowance."
     }
   ],
   "faq": [
