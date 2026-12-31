@@ -162,6 +162,154 @@
         </aside>
       </div>
     </section>
+
+    <section class="prose-section" aria-labelledby="local-workflow-title">
+      <div class="container prose-layout">
+        <article class="prose">
+          <h2 id="local-workflow-title">A practical local workflow from PDF selection to a checked download</h2>
+          <p>A useful bank statement converter does more than turn one page into a grid. It helps you preserve the relationship between a printed transaction and the values you eventually place in a spreadsheet or accounting workflow. With this browser-local approach, the PDF is read inside your browser tab instead of being sent to a remote parsing service. That boundary is especially valuable when you handle client records, personal accounts, or files whose retention is governed by an internal policy.</p>
+          <p>Start by downloading the digital PDF directly from the account provider's portal. Keep it in a folder for unedited source documents and give the file a name that includes the account suffix and period. Before selecting it, drag across a payee name in your PDF viewer. If individual words highlight and paste into a note, the document contains selectable text. A sharp-looking scan can still consist only of pixels, and this converter intentionally reports an image-only file rather than inventing rows through unreliable recognition.</p>
+          <ol>
+            <li><strong>Select the correct account and period.</strong> Confirm the account suffix, currency, opening figure, and closing date on the first page. Mixing two accounts or overlapping periods creates errors that look plausible until reconciliation.</li>
+            <li><strong>Run conversion and keep the tab open.</strong> Choose the PDF above and start conversion. Page progress lets you see that the local reader is working. Avoid closing or refreshing the tab before saving your reviewed results, because unsaved preview data lives in browser memory.</li>
+            <li><strong>Inspect evidence before editing.</strong> Open a source reference for uncertain rows and compare the printed line with Date, Description, Debit, Credit, and Balance. Correct only what the document proves; a tidy total is not evidence if the supporting lines disagree.</li>
+            <li><strong>Export, reopen, and archive.</strong> Download XLSX for spreadsheet formulas or CSV for a plain-text handoff. Reopen the saved file from your device, then retain the untouched source PDF beside the verified export according to your recordkeeping policy.</li>
+          </ol>
+          <p>This routine also makes browser privacy checks straightforward. While converting, you can inspect your browser's Network panel and confirm that document bytes are not uploaded for parsing. Anonymous operational or analytics events are separate from file contents. For the technical boundary and retention details, read <a href="/security/">file security</a>, <a href="/privacy/">privacy information</a>, and our <a href="/methodology/">conversion methodology</a>. If a new layout produces systematic problems, stop editing individual cells and describe the structure through <a href="/contact/">conversion support</a> without sending unredacted financial pages.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="prose-section" aria-labelledby="reconciliation-guide-title">
+      <div class="container prose-layout">
+        <article class="prose">
+          <h2 id="reconciliation-guide-title">Balance reconciliation: find the cause instead of forcing a match</h2>
+          <p>Reconciliation is the independent test that turns extracted text into reliable working figures. Write down five control values before reviewing rows: period start, period end, account identifier, opening balance, and printed closing balance. Then total credits and debits separately in a spreadsheet. Using positive magnitudes in separate columns keeps the arithmetic readable: opening balance plus total credits minus total debits should equal closing balance for the same account and period.</p>
+          <p>Consider an illustrative example with an opening balance of 1,200.00, a client receipt of 450.00, an office purchase of 86.40, and a fee of 12.00. Total credits are 450.00 and total debits are 98.40, so expected closing is 1,200.00 + 450.00 − 98.40 = 1,551.60. Each intermediate balance also matters. After the receipt, the running figure is 1,650.00; after the office purchase it is 1,563.60; and after the fee it is 1,551.60. If the second amount were placed in Credit by mistake, the running balance would rise rather than fall, exposing the direction error immediately.</p>
+          <p>Define difference consistently as <strong>printed closing minus recomputed closing</strong>. That convention prevents two reviewers from describing the same gap with opposite signs. A positive difference of 12.00 in the example would mean the recomputed figure is 12.00 lower than printed, which could point to a missing credit, a duplicated payment, or an omitted adjustment. It does not justify adding a plug row. Instead, walk the running balance from the first transaction and find the earliest point where the chain breaks.</p>
+          <ul>
+            <li><strong>A one-row break:</strong> Compare that row's amount and direction with its source page. Parentheses, trailing minus signs, and a single signed amount column are common causes of reversed direction.</li>
+            <li><strong>A break at a page boundary:</strong> Look for a wrapped description, repeated header, subtotal, or carried-forward line that was merged or counted as activity.</li>
+            <li><strong>A small persistent gap:</strong> Check separate fee, interest, or tax-withholding sections below the main activity table, and confirm they are not counted twice.</li>
+            <li><strong>An unavailable automatic check:</strong> Perform the manual opening-to-closing calculation yourself and sample running balances on every page. Missing summary labels are a limitation, not proof that every row is wrong.</li>
+          </ul>
+          <p>Pending card authorisations and items outside the posting period should not be forced into a closed-period total. Where a provider explains value dates or timing differences, document that explanation beside your reconciliation. A careful bank statement converter review ends with a traceable explanation for every residual difference, not with numbers edited merely to look clean.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="prose-section" aria-labelledby="redacted-mapping-title">
+      <div class="container prose-layout">
+        <article class="prose">
+          <h2 id="redacted-mapping-title">Build a redacted column-mapping sample before importing</h2>
+          <p>When you need help with a spreadsheet template or accounting import, do not share live customer records in a forum or support ticket. Create a redacted fixture that preserves layout while hiding identity. Replace party names with Vendor A and Client B, retain only the last four digits of an account identifier, shift all dates by one fixed offset, and multiply every amount and balance by the same factor. Consistent scaling keeps ratios and balance movements intact, so you can test arithmetic and direction without exposing real activity.</p>
+          <p>Preserve the original column order, delimiter style, date pattern, and sign convention in your redacted example. Those structural details are what an importer sees. A mapping document should list source column, destination field, expected data type, an example value, and the transformation rule. For example, Date maps to transaction date as a native date; Description maps to memo as trimmed text; Debit maps to money out as a positive decimal; Credit maps to money in as a positive decimal; and Balance is used for validation or left unmapped when the destination does not need it.</p>
+          <table class="tx-table">
+            <thead>
+              <tr><th scope="col">Source field</th><th scope="col">Sample value</th><th scope="col">Mapping rule</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Date</td><td>2026-03-04</td><td>Parse with one explicit date order; export ISO to avoid locale guessing.</td></tr>
+              <tr><td>Description</td><td>Vendor A INV-204</td><td>Keep reference codes; trim only surplus spaces in a working copy.</td></tr>
+              <tr><td>Debit</td><td>80.00</td><td>Numeric money-out magnitude; never mix with negative values.</td></tr>
+              <tr><td>Credit</td><td></td><td>Leave empty when no money arrives, or use zero only where the importer requires it.</td></tr>
+              <tr><td>Balance</td><td>920.00</td><td>Validate continuity, then map only if the destination supports it.</td></tr>
+            </tbody>
+          </table>
+          <p>Archive an untouched copy of the reviewed export before preparing an import-specific file. Remove helper notes only from the import copy, and record why any column was renamed, merged, or dropped. Test five representative rows first: a customer receipt, a supplier payment, a fee, a refund or reversal, and an own-account transfer. Check that destination preview totals match your source totals and that memo lengths are not silently truncated.</p>
+          <p>Dates deserve a separate test. A value such as 03/04 can mean 3 April or 4 March, and changing the display format does not repair a mistaken interpretation. Use neighbouring transactions and the printed cycle dates to establish order, prefer YYYY-MM-DD during correction, and reopen the downloaded file to confirm that dates and amounts remained numeric. This small discipline makes a bank statement converter handoff repeatable for next month and for another team member.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="prose-section" aria-labelledby="format-choice-title">
+      <div class="container prose-layout">
+        <article class="prose">
+          <h2 id="format-choice-title">CSV, native XLSX, and QBO: choose for the next workflow</h2>
+          <p>Format choice should follow the person or program receiving the data, not the size of the download. CSV is delimited plain text. It travels well between scripts and business applications, but it carries no cell types. A receiving spreadsheet can reinterpret dates, strip leading zeros from identifiers, or split a comma-containing narrative incorrectly if the import settings are wrong. Use UTF-8, keep text fields quoted, and choose comma or semicolon deliberately in Export options before matching that choice in the import dialog.</p>
+          <p>Native XLSX is better for human review and calculation. Amounts are stored as numeric cells and dates as real date values, so SUM, SUMIF, filters, pivot tables, and running-balance formulas work without first stripping currency symbols. Keep the exported sheet intact as a master and add category or review columns to the right. When sorting, select the complete table range so a date never becomes detached from its amount.</p>
+          <p>QBO is different again: it is a QuickBooks Web Connect container rather than a general worksheet. It can reduce field mapping in a supported feed workflow, but only when bank identifiers, account identifiers, currency, date overlap, and sign conventions match the destination. A structured feed is not proof that transactions were extracted correctly, and importing overlapping periods can create duplicates in either format. Review rows and reconcile totals first; this converter's verified table is the stage where extraction problems should be caught.</p>
+          <div class="p0-content-table-wrap">
+            <table class="p0-content-table">
+              <thead><tr><th scope="col">Destination</th><th scope="col">Good choice</th><th scope="col">Check before relying on it</th></tr></thead>
+              <tbody>
+                <tr><td>Formulas, filtering, review meetings</td><td>Native XLSX</td><td>Numeric amounts, real dates, unchanged row order</td></tr>
+                <tr><td>Scripts, templates, generic table import</td><td>UTF-8 CSV</td><td>Delimiter, quoting, encoding, date and sign rules</td></tr>
+                <tr><td>Supported QuickBooks feed workflow</td><td>Reviewed QBO route</td><td>Account setup, identifiers, overlap dates, ending balance</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Never rename an .xlsx file to .csv or .qbo to imitate another format; changing the extension does not change the file structure. If your next step is QuickBooks, follow the dedicated <a href="/csv-to-qbo-converter/">CSV to QBO converter</a> guidance. For Excel-specific formulas and error repair, read the <a href="/guides/convert-bank-statement-to-excel/">Excel conversion guide</a>. For a broader overview of local formats, compare the <a href="/bank-statement-to-excel/">Excel export workflow</a> with the <a href="/bank-statement-to-csv/">CSV export workflow</a>.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="prose-section" aria-labelledby="bookkeeping-scenarios-title">
+      <div class="container prose-layout">
+        <article class="prose">
+          <h2 id="bookkeeping-scenarios-title">Bookkeeping scenarios where careful conversion pays off</h2>
+          <p><strong>Monthly close for a small business.</strong> Begin with a clean folder containing the unedited PDF and a period-specific filename. Tie transaction count and totals to the printed summary before categorising anything. Add a Category and Review Note column outside the exported range, and assign tax treatment from invoices, contracts, and client instructions rather than merchant names alone. A retailer can sell both office equipment and personal goods, so payee text is not an accounting policy.</p>
+          <p><strong>Catch-up work across several periods.</strong> Convert and reconcile one month at a time. Verify that one month's closing figure agrees with the next month's opening figure, allowing for a documented cut-off difference. When combining months into a master sheet, add a Source Period column before sorting by Date. Independent running balances do not form one continuous series merely because files are appended; recalculate from a confirmed starting balance if you need an uninterrupted check.</p>
+          <p><strong>Multiple entities and currencies.</strong> Never combine separate legal entities in one unlabelled table. If a master workbook is genuinely required, include entity code, account suffix, and currency on every row. Keep foreign-currency accounts in their own ledgers and record the exchange-rate source used for reporting. Foreign-currency fees can appear in the home currency on a separate line, so reconcile them rather than assuming every charge belongs to the same currency column.</p>
+          <p><strong>Client and audit enquiries.</strong> Bookkeepers benefit from a short evidence trail: reviewer name, review date, source filename, period, opening and closing figures, corrections made, and the page supporting each correction. When an auditor asks why an amount changed, a page reference and a note are stronger than an unexplained manual edit. Retain the original issuer PDF and the exact export version that supported an import so later adjustments can be isolated.</p>
+          <p><strong>Recurring bookkeeping handoffs.</strong> Standardise folder names and a short review checklist, then agree who handles categories and who checks arithmetic. Avoid importing the same period twice after a partial failure. Record accepted date ranges and reference numbers, isolate only missing rows into a retry batch, and import a small test batch before a full month. A dependable bank statement converter is one stage in that control system; it supports human review rather than replacing authorisation or accounting judgement.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="prose-section" aria-labelledby="conversion-troubleshooting-title">
+      <div class="container prose-layout">
+        <article class="prose">
+          <h2 id="conversion-troubleshooting-title">Troubleshoot extraction and spreadsheet errors methodically</h2>
+          <p>When a result looks wrong, fix the earliest broken layer first. If words cannot be selected in a PDF viewer, the problem is missing text, not spreadsheet formatting. Obtain the original digital document instead of rescanning it. If text selects but no transactions appear, inspect whether dates lead each line, whether pages are rotated, and whether a side-by-side layout places unrelated numbers between a date and its amount. An honest error is safer than a table that omits essential activity.</p>
+          <p>If rows are merged or split, compare a page-by-page count with the preview and open source references at page breaks. Wrapped continuation text and repeated headers are frequent causes. If SUM returns zero or a short total, test suspect cells with <code>=ISNUMBER(C2)</code> copied down the amount column. Currency symbols, non-breaking spaces, brackets, and trailing minus characters can leave a number stored as text. Correct verified extraction problems in the review table, or clean only a working copy in Excel while preserving the master download.</p>
+          <p>For <code>#VALUE!</code> errors in your own reconciliation formula, check that every operand is numeric rather than a dash or text string. For <code>#REF!</code> after deleting rows, rebuild formulas over a complete formatted table or full column ranges. If CSV opens entirely in one column, the delimiter choice disagrees with the spreadsheet's import setting; use the text import preview and select the exact delimiter chosen at export. Do not retype a whole table to solve a settings mismatch.</p>
+          <p>Finally, verify the saved artifact rather than the success message. Open the downloaded workbook or delimited file from your device, confirm its headers and last row, sort a working copy by date to test real date values, and compare total debits and credits with your reconciliation schedule. Closing or refreshing the browser tab clears unsaved review state, so complete that final check before leaving the session.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="prose-section" aria-labelledby="expanded-faq-title">
+      <div class="container prose-layout">
+        <article class="prose">
+          <h2 id="expanded-faq-title">More practical questions about statement conversion</h2>
+          <div class="faq-list">
+            <div class="faq-item">
+              <h4>Should I use my bank's own spreadsheet export when one is available?</h4>
+              <p>Yes. A native spreadsheet download covering the exact period and account is usually simpler than reconstructing a table from PDF text. Use PDF conversion when the portal offers only a document copy, no longer exports older periods, or supplies a layout you have verified row by row.</p>
+            </div>
+            <div class="faq-item">
+              <h4>Can I convert a phone photo or scanned paper statement?</h4>
+              <p>Not directly in this release. The parser requires selectable English text and does not perform OCR. Download the original digital PDF from online banking. If you use external OCR elsewhere, treat its output as a fresh draft and verify every decimal point and direction against the page image.</p>
+            </div>
+            <div class="faq-item">
+              <h4>Why can two columns that look correct still fail reconciliation?</h4>
+              <p>Two offsetting mistakes can hide inside a plausible total, such as one missing credit and one duplicated payment. Also check period boundaries, separate fee sections, and rows on page breaks. Recompute from independent Debit and Credit sums and trace running balances from the top to find the first broken link.</p>
+            </div>
+            <div class="faq-item">
+              <h4>Does choosing DD/MM/YYYY fix an ambiguous source date?</h4>
+              <p>No. The export option controls presentation; it cannot prove how an ambiguous source value was intended. Resolve 03/04-style dates using the printed statement period and neighbouring transactions first, edit them in ISO form if needed, and then choose the display order required by your destination.</p>
+            </div>
+            <div class="faq-item">
+              <h4>How can I avoid duplicates when importing into accounting software?</h4>
+              <p>Record the exact period already imported and compare overlap dates before loading another file. Match date, amount, direction, and reference together rather than deleting rows by date alone, since rent and subscription payments can legitimately repeat. After a partial import, retry only the verified missing slice.</p>
+            </div>
+            <div class="faq-item">
+              <h4>Can extraction decide which expense category or tax code applies?</h4>
+              <p>No. Payee wording cannot prove business purpose, asset treatment, or tax recoverability. Use invoices, contracts, and client instructions, and have a qualified professional review uncertain treatments. Keep category notes in a separate working column so source facts remain distinguishable from judgement.</p>
+            </div>
+            <div class="faq-item">
+              <h4>What is a safe way to ask for help with a failed layout?</h4>
+              <p>Send a description of the error wording, page count, column arrangement, and date style without attaching an unredacted document. If you need a visual example, use the redaction and scaling method described above and confirm that no account identifier, name, or real reference remains.</p>
+            </div>
+          </div>
+          <div class="arc-footer-cta">
+            <strong>Ready to apply the checklist to your own file?</strong>
+            <a class="btn btn-primary" href="#tool">Return to the local converter</a>
+          </div>
+        </article>
+      </div>
+    </section>
   </main>
 
   <!-- Footer: Fixed 9-route contract; /about/ excluded in v1 until owner bio is confirmed -->

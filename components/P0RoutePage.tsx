@@ -1,6 +1,7 @@
+import { Fragment, type ReactNode } from "react";
 import P0Tool, { type P0Format } from "./p0/P0Tool";
 import { SiteEvents } from "./SiteEvents";
-import { p0RouteInfo, type P0Key } from "@/lib/p0";
+import { p0GuideExpansions, p0RouteInfo, type P0Key } from "@/lib/p0";
 
 const toolConfig: Record<
   P0Key,
@@ -1308,6 +1309,162 @@ function SoftwareCompareContent() {
   );
 }
 
+function GuideText({ text }: { text: string }) {
+  const nodes: ReactNode[] = [];
+  const linkPattern = /\[([^\]]+)\]\(([^)\s]+)\)/g;
+  let cursor = 0;
+
+  for (const match of text.matchAll(linkPattern)) {
+    const index = match.index ?? 0;
+    if (index > cursor) {
+      nodes.push(
+        <Fragment key={`text-${cursor}`}>{text.slice(cursor, index)}</Fragment>
+      );
+    }
+    const href = match[2];
+    if (
+      href.startsWith("/") ||
+      href.startsWith("#") ||
+      href.startsWith("https://")
+    ) {
+      nodes.push(
+        <a key={`link-${index}`} href={href}>
+          {match[1]}
+        </a>
+      );
+    } else {
+      nodes.push(
+        <Fragment key={`literal-${index}`}>{match[0]}</Fragment>
+      );
+    }
+    cursor = index + match[0].length;
+  }
+
+  if (cursor < text.length) {
+    nodes.push(<Fragment key="text-end">{text.slice(cursor)}</Fragment>);
+  }
+
+  return <>{nodes}</>;
+}
+
+function GuideExpansionContent({
+  routeKey,
+}: {
+  routeKey: "guide-excel" | "guide-tally";
+}) {
+  const guide = p0GuideExpansions[routeKey];
+
+  return (
+    <article className="p0-article">
+      {guide.sections.map((section) => (
+        <section
+          key={section.id}
+          id={section.id}
+          className="p0-section"
+          aria-labelledby={`${section.id}-heading`}
+        >
+          <h2 id={`${section.id}-heading`}>{section.title}</h2>
+          {section.body.split(/\n{2,}/).map((paragraph, index) => (
+            <p key={`${section.id}-p-${index}`}>
+              <GuideText text={paragraph} />
+            </p>
+          ))}
+          {section.steps && (
+            <ol>
+              {section.steps.map((step) => (
+                <li key={step.title}>
+                  <h3>{step.title}</h3>
+                  <p>
+                    <GuideText text={step.body} />
+                  </p>
+                </li>
+              ))}
+            </ol>
+          )}
+          {section.items && (
+            <ul>
+              {section.items.map((item) => (
+                <li key={item.title}>
+                  <strong>
+                    <GuideText text={item.title} />
+                  </strong>{" "}
+                  <GuideText text={item.body} />
+                </li>
+              ))}
+            </ul>
+          )}
+          {section.table && (
+            <div className="p0-content-table-wrap">
+              <table className="p0-content-table">
+                {section.table.caption && (
+                  <caption>{section.table.caption}</caption>
+                )}
+                <thead>
+                  <tr>
+                    {section.table.columns.map((column) => (
+                      <th key={column} scope="col">
+                        {column}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {section.table.rows.map((row, rowIndex) => (
+                    <tr key={`${section.id}-row-${rowIndex}`}>
+                      {row.cells.map((cell, cellIndex) => (
+                        <td
+                          key={`${section.id}-cell-${rowIndex}-${cellIndex}`}
+                        >
+                          {cell}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      ))}
+
+      <section
+        id="guide-faq"
+        className="p0-section"
+        aria-labelledby="guide-faq-heading"
+      >
+        <p className="p0-kicker">FREQUENTLY ASKED QUESTIONS</p>
+        <h2 id="guide-faq-heading">Frequently asked questions</h2>
+        {guide.faq.map((entry) => (
+          <div key={entry.question}>
+            <h3>
+              <GuideText text={entry.question} />
+            </h3>
+            <p>
+              <GuideText text={entry.answer} />
+            </p>
+          </div>
+        ))}
+      </section>
+
+      <section
+        className="p0-section"
+        aria-labelledby="guide-continue-heading"
+      >
+        <h2 id="guide-continue-heading">Continue with related tools and guides</h2>
+        <ul>
+          {guide.ctas.map((cta) => (
+            <li key={`${cta.href}-${cta.label}`}>
+              <a href={cta.href}>{cta.label}</a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <RelatedLinks />
+    </article>
+  );
+}
+
 export default function P0RoutePage({ routeKey }: { routeKey: P0Key }) {
   const info = p0RouteInfo[routeKey];
   const copy = hero[routeKey];
@@ -1349,6 +1506,12 @@ export default function P0RoutePage({ routeKey }: { routeKey: P0Key }) {
             {routeKey === "excel" && <ExcelContent />}
             {routeKey === "csv" && <CsvContent />}
             {routeKey === "guide" && <GuideContent />}
+            {routeKey === "guide-excel" && (
+              <GuideExpansionContent routeKey="guide-excel" />
+            )}
+            {routeKey === "guide-tally" && (
+              <GuideExpansionContent routeKey="guide-tally" />
+            )}
             {routeKey === "bookkeepers" && <BookkeepersContent />}
             {routeKey === "software" && <SoftwareCompareContent />}
           </div>
